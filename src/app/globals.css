@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Design tokens — calm, neutral palette with one muted indigo accent. */
+@theme {
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-line: #e6e8ec;
+  --color-line-strong: #d5d9e0;
+
+  --color-ink: #1b1f27;
+  --color-ink-muted: #5b6372;
+  --color-ink-subtle: #8a92a0;
+
+  --color-brand-50: #f0f1fd;
+  --color-brand-100: #e1e4fb;
+  --color-brand-200: #c6cbf6;
+  --color-brand-500: #5d66d6;
+  --color-brand-600: #4b53c4;
+  --color-brand-700: #3d44a3;
+
+  --color-danger-50: #fdf2f2;
+  --color-danger-200: #f4c7c7;
+  --color-danger-600: #c53b3b;
+  --color-danger-700: #a33030;
+
+  --color-success-50: #eefaf3;
+  --color-success-200: #bfe8d0;
+  --color-success-700: #1f7a4d;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-ink;
+  }
+}
