@@ -1,0 +1,32 @@
+import { FolderKanban } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { PriorityBadge } from "@/components/ui/PriorityBadge";
+import { relativeDueLabel } from "@/lib/dashboard/dates";
+import type { DashboardTask } from "@/lib/dashboard/types";
+
+type TaskRowProps = { task: DashboardTask; today: string; projectName?: string };
+
+/** Compact task line used in dashboard lists. */
+export function TaskRow({ task, today, projectName }: TaskRowProps) {
+  const overdue = task.due_date !== null && task.due_date < today;
+  return (
+    <li className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-muted">
+      <PriorityBadge impact={task.impact} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-ink">{task.title}</p>
+        {projectName && (
+          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-subtle">
+            <FolderKanban className="size-3" aria-hidden="true" />
+            {projectName}
+          </p>
+        )}
+      </div>
+      {task.due_date && (
+        <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-600" : "text-ink-muted"}`}>
+          {relativeDueLabel(task.due_date, today)}
+        </span>
+      )}
+      {task.assignee_name && <Avatar name={task.assignee_name} size="xs" />}
+    </li>
+  );
+}

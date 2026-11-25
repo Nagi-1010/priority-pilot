@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NAV_GROUPS, SETTINGS_ITEM, isActive, type NavItem } from "./nav";
+
+type NavLinksProps = {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+};
+
+/** The grouped navigation list, shared by the desktop sidebar and the mobile drawer. */
+export function NavLinks({ collapsed = false, onNavigate }: NavLinksProps) {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="التنقل الرئيسي" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label}>
+          {collapsed ? (
+            <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden="true" />
+          ) : (
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-ink-subtle">{group.label}</p>
+          )}
+          <ul className="space-y-0.5">
+            {group.items.map((item) => (
+              <li key={item.href}>
+                <NavLink item={item} active={isActive(pathname, item.href)} collapsed={collapsed} onNavigate={onNavigate} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <div className="mt-auto border-t border-line pt-3">
+        <NavLink
+          item={SETTINGS_ITEM}
+          active={isActive(pathname, SETTINGS_ITEM.href)}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+        />
+      </div>
+    </nav>
+  );
+}
+
+function NavLink({
+  item,
+  active,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      title={collapsed ? item.label : undefined}
+      className={[
+        "group relative flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-colors outline-none",
+        "focus-visible:ring-2 focus-visible:ring-brand-200",
+        collapsed ? "justify-center px-0" : "px-3",
+        active ? "bg-brand-50 text-brand-700" : "text-ink-muted hover:bg-canvas hover:text-ink",
+      ].join(" ")}
+    >
+      {active && (
+        <span aria-hidden="true" className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand-600" />
+      )}
+      <Icon
+        className={`size-4.5 shrink-0 ${active ? "text-brand-600" : "text-ink-subtle group-hover:text-ink-muted"}`}
+        aria-hidden="true"
+      />
+      <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
+    </Link>
+  );
+}

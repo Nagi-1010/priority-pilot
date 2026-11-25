@@ -26,7 +26,7 @@ export function SignupForm() {
       <Input
         name="fullName"
         label="الاسم الكامل"
-        placeholder="مثال: سارة العتيبي"
+        placeholder="مثال: محمد عبدالله"
         autoComplete="name"
         defaultValue={state.values?.fullName}
         error={errors.fullName}

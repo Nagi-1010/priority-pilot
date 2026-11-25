@@ -12,6 +12,7 @@ conflicts (dependency clashes, overloaded assignees, impossible deadlines).
 - **Tailwind CSS v4**: design tokens live in `@theme` in `src/app/globals.css` (no tailwind.config)
 - **Supabase** (Postgres + Auth) via `@supabase/ssr`
 - Font: **IBM Plex Sans Arabic** via `next/font/google`
+- Icons: **lucide-react** (v1 names, e.g. `TriangleExclamationPoint`, `ChartColumn`, `CircleCheck`)
 - Deploy target: **Vercel**
 
 ## Run
@@ -22,7 +23,11 @@ npm run dev                         # http://localhost:3000
 npm run lint && npm run build       # must both pass before committing
 ```
 
+`.claude/launch.json` also has `prod-preview` (`next start -p 3100`) for checking a fresh build
+when a dev server from another session already holds port 3000.
+
 Database: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
+`supabase/scripts/*.sql` are one-off data fixes (not migrations), run by hand when needed.
 
 ## Folder map
 
@@ -31,15 +36,26 @@ src/
   proxy.ts                  # Next 16's "middleware": refreshes session, guards /dashboard
   app/
     layout.tsx              # <html lang="ar" dir="rtl">, font, metadata
-    (auth)/                 # /login, /signup + server actions (login, signup, logout)
-    dashboard/              # protected area
+    (auth)/                 # split layout (form + brand panel); /login, /signup + server actions
+    dashboard/
+      layout.tsx            # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
+      page.tsx              # overview: KPIs, hero, today, matrix, upcoming, alerts, projects, AI card
+      today|tasks|projects|priorities|alerts|reports|settings/
+                            # "قريبًا" placeholders (<ComingSoon>) until their step ships
   components/
-    ui/                     # Button, SubmitButton, Input, Alert, Logo, Spinner
+    ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
+                            # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner
+    shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
+                            # PageTitle, SearchField, NotificationBell, UserMenu, ComingSoon
+    dashboard/              # one file per dashboard section + DashboardSkeleton
     auth/                   # LoginForm, SignupForm, useClientValidation
   lib/
     supabase/               # client.ts (browser), server.ts (RSC/actions), proxy.ts, env.ts
     auth/                   # validation.ts, errors.ts (Arabic messages), user.ts (getCurrentUser)
+    dashboard/              # queries.ts (getDashboardData, getOverdueCount), metrics.ts (pure KPI
+                            # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
+supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 ```
 
 ## Conventions
@@ -47,8 +63,19 @@ supabase/migrations/        # SQL schema: profiles, projects, tasks, task_depend
 - **Arabic UI, RTL layout.** All user-facing text is Arabic. Use logical Tailwind utilities
   (`ps-/pe-`, `ms-/me-`, `start-/end-`, `text-start/end`), never `left/right` margins or padding.
   Email and password inputs use the `ltr` prop on `<Input>`.
-- **Design:** calm and minimal (Linear/Notion style). Use the tokens `canvas`, `surface`, `line`,
-  `ink`, `ink-muted`, `ink-subtle`, `brand-*`, `danger-*`, `success-*`. Don't use raw hex colors in components.
+- **Design:** calm, professional (Linear/Asana style), light theme only for now. Use the tokens only,
+  never raw hex colors in components:
+  - neutrals (slate): `canvas`, `surface`, `surface-muted`, `line`, `line-strong`, `ink`, `ink-muted`, `ink-subtle`
+  - accent: `brand-50…900` (indigo), plus `violet-500/600` for AI touches
+  - feedback: `danger-*`, `success-*`, `warning-*`, `info-*`; overdue uses `danger-*`
+  - priority: `critical-*` (impact 5 · حرج), `high-*` (4 · عالٍ), `medium-*` (3 · متوسط), `low-*` (1–2 · منخفض);
+    use `priorityFromImpact()` / `<PriorityBadge>` instead of re-mapping by hand
+  - `shadow-card`, `shadow-card-hover`, `shadow-popover`, `shadow-brand`; `animate-fade-in`, `animate-pop-in`,
+    `animate-drawer-in`, `animate-shimmer`; the `tabular` utility for numbers
+  - Dates: Gregorian calendar with Latin digits (`ar-u-ca-gregory-nu-latn`), "today" in `Asia/Riyadh` (`lib/dashboard/dates.ts`).
+- **Dashboard data:** sections show real DB numbers only (zeros and empty states when empty; never fake numbers).
+  Add new navigation pages to `components/shell/nav.ts`, under `/dashboard/*` so the proxy guards them.
+- **Persona:** the demo user is **محمد عبدالله** (use this name in copy, placeholders and seeds).
 - **Next 16 specifics:**
   - The middleware file is `src/proxy.ts`, exporting `proxy()`.
   - Cache Components are on, so any component that reads cookies or the session (such as `getCurrentUser()`) must render inside `<Suspense>`.
@@ -75,6 +102,8 @@ supabase/migrations/        # SQL schema: profiles, projects, tasks, task_depend
 ## Roadmap
 
 1. ✅ **Setup + auth**: scaffold, RTL/Arabic UI, Supabase email+password auth, protected dashboard, DB schema + RLS
+1.5. ✅ **Professional redesign**: app shell (collapsible sidebar, drawer, top bar), design tokens, UI kit,
+   data-ready dashboard sections, split auth pages, persona → محمد عبدالله
 2. ⬜ **Task input & display**: create/edit tasks (and projects), list them on the dashboard
 3. ⬜ **Priority scoring + "today" list**: compute `priority_score` from impact, effort, deadline and blockers; show the top tasks for today
 4. ⬜ **Claude AI explanations + conflict detection**: fill `ai_reason` ("why this task first") and flag conflicts
