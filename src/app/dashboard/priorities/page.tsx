@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/Alert";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { PrioritiesSkeleton } from "@/components/shell/PageSkeletons";
 import { ConflictsPanel } from "@/components/dashboard/ConflictsPanel";
 import { PriorityMatrix } from "@/components/dashboard/PriorityMatrix";
 import { PriorityTaskList } from "@/components/priorities/PriorityTaskList";
@@ -65,19 +65,5 @@ async function PrioritiesContent({ searchParams }: Pick<PageProps<"/dashboard/pr
 
       <PriorityTaskList tasks={open} today={today} projectNames={projectNames} />
     </>
-  );
-}
-
-function PrioritiesSkeleton() {
-  return (
-    <div className="space-y-6" aria-busy="true" aria-label="جارٍ تحميل الأولويات">
-      <div className="space-y-2">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-4 w-72" />
-      </div>
-      <Skeleton className="h-20 w-full rounded-2xl" />
-      <Skeleton className="h-56 w-full rounded-2xl" />
-      <Skeleton className="h-80 w-full rounded-2xl" />
-    </div>
   );
 }

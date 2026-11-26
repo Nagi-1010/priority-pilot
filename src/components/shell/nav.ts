@@ -14,6 +14,8 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** Shown greyed out with a «قريبًا» badge and not clickable (page not built yet). */
+  soon?: boolean;
 };
 
 export type NavGroup = { label: string; items: NavItem[] };
@@ -34,7 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/priorities", label: "الأولويات", icon: Target },
       { href: "/dashboard/alerts", label: "التنبيهات", icon: Bell },
-      { href: "/dashboard/reports", label: "التقارير", icon: ChartColumn },
+      { href: "/dashboard/reports", label: "التقارير", icon: ChartColumn, soon: true },
     ],
   },
 ];

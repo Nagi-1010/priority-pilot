@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
+import { toast } from "@/components/ui/Toast";
 import type { TaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
 import {
   EFFORT_LABELS,
@@ -36,7 +37,10 @@ const initialState: TaskFormState = {};
 export function TaskForm({ options, task, defaultProjectId, onSaved, onCancel }: TaskFormProps) {
   const [state, formAction, pending] = useActionState(async (prev: TaskFormState, fd: FormData) => {
     const next = await saveTask(prev, fd);
-    if (next.savedAt) onSaved();
+    if (next.savedAt) {
+      toast(task ? "حُفظت تعديلات المهمة" : "أُضيفت المهمة");
+      onSaved();
+    }
     return next;
   }, initialState);
 
@@ -93,7 +97,7 @@ export function TaskForm({ options, task, defaultProjectId, onSaved, onCancel }:
           maxLength={2000}
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
             name="projectId"
             label="المشروع"
@@ -134,7 +138,7 @@ export function TaskForm({ options, task, defaultProjectId, onSaved, onCancel }:
           hint="كم تحتاج من وقت وموارد؟"
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             name="dueDate"
             type="date"

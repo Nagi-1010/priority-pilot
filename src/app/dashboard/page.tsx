@@ -6,6 +6,7 @@ import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { ConflictsPanel } from "@/components/dashboard/ConflictsPanel";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { Greeting } from "@/components/dashboard/Greeting";
+import { OverdueBanner } from "@/components/dashboard/OverdueBanner";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
 import { PriorityMatrix } from "@/components/dashboard/PriorityMatrix";
 import { SeedButton } from "@/components/tasks/SeedButton";
@@ -43,6 +44,8 @@ async function DashboardContent() {
     <div className="animate-fade-in space-y-6">
       <Greeting name={user.name} today={today} message={focusMessage(metrics)} />
 
+      <OverdueBanner count={metrics.overdue.length} />
+
       {metrics.totalCount === 0 && projects.length === 0 && !loadError && process.env.NODE_ENV !== "production" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong/80 bg-surface px-4 py-3">
           <p className="text-sm text-ink-muted">بيئة تطوير: جرّب لوحة التحكم ببيانات مشروع تجريبي واقعي.</p>
@@ -54,7 +57,7 @@ async function DashboardContent() {
 
       <KpiGrid metrics={metrics} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TopTaskHero
             task={topTask}
@@ -69,7 +72,7 @@ async function DashboardContent() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TodayTasksPanel tasks={metrics.todayList} today={today} projectNames={projectNames} />
         </div>
@@ -78,7 +81,7 @@ async function DashboardContent() {
 
       <ConflictsPanel conflicts={conflicts} titles={conflictTitles} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <PriorityMatrix matrix={metrics.matrix} />
         </div>

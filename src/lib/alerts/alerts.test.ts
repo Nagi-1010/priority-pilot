@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { addDays } from "@/lib/dashboard/dates";
+import type { DependencyRow } from "@/lib/priority/score";
+import {
+  alertsCountLabel,
+  attentionCount,
+  computeAlerts,
+  groupBySeverity,
+  overdueCountLabel,
+  visibleAlerts,
+  type AlertTask,
+} from "./alerts";
+
+const TODAY = "2026-11-26";
+
+let seq = 0;
+function task(over: Partial<AlertTask> = {}): AlertTask {
+  seq += 1;
+  return {
+    id: `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`,
+    title: `مهمة ${seq}`,
+    status: "todo",
+    due_date: null,
+    impact: 3,
+    effort: 1,
+    blocks_others: false,
+    ...over,
+  };
+}
+const dep = (task: AlertTask, on: AlertTask): DependencyRow => ({ task_id: task.id, depends_on_task_id: on.id });
+const types = (tasks: AlertTask[], deps: DependencyRow[] = []) => computeAlerts(tasks, deps, TODAY).map((a) => a.type);
+
+describe("computeAlerts — due dates", () => {
+  test("overdue task → one high alert with its key, Arabic text and link", () => {
+    const t = task({ title: "مراجعة العقد", due_date: addDays(TODAY, -2) });
+    const [a, ...rest] = computeAlerts([t], [], TODAY);
+    assert.equal(rest.length, 0);
+    assert.equal(a.type, "overdue");
+    assert.equal(a.severity, "high");
+    assert.equal(a.key, `overdue:${t.id}:2026-11-24`);
+    assert.equal(a.date, "2026-11-24");
+    assert.match(a.message_ar, /«مراجعة العقد» متأخرة يومين/);
+    assert.match(a.message_ar, /24 نوفمبر/);
+    assert.equal(a.href, `/dashboard/tasks?q=${encodeURIComponent("مراجعة العقد")}`);
+  });
+
+  test("due today → medium; due in 1–2 days → low; 3 days or no date → nothing", () => {
+    const today = task({ due_date: TODAY });
+    const tomorrow = task({ due_date: addDays(TODAY, 1) });
+    const in2 = task({ due_date: addDays(TODAY, 2) });
+    const in3 = task({ due_date: addDays(TODAY, 3) });
+    const none = task({ due_date: null });
+    const alerts = computeAlerts([in3, none, in2, tomorrow, today], [], TODAY);
+    assert.deepEqual(
+      alerts.map((a) => [a.type, a.severity, a.task_id]),
+      [
+        ["due_today", "medium", today.id],
+        ["due_soon", "low", tomorrow.id],
+        ["due_soon", "low", in2.id],
+      ],
+    );
+    assert.match(alerts[1].message_ar, /مستحقة غدًا/);
+  });
+
+  test("done tasks never alert", () => {
+    assert.deepEqual(types([task({ status: "done", due_date: addDays(TODAY, -5) }), task({ status: "done", due_date: TODAY })]), []);
+  });
+});
+
+describe("computeAlerts — blocked by an overdue task", () => {
+  test("open task waiting on an overdue prerequisite → medium alert keyed by the blocker's date", () => {
+    const blocker = task({ title: "الترحيل", due_date: addDays(TODAY, -1) });
+    const waiting = task({ title: "الإطلاق", due_date: addDays(TODAY, 10) });
+    const alerts = computeAlerts([blocker, waiting], [dep(waiting, blocker)], TODAY);
+    const blocked = alerts.find((a) => a.type === "blocked_by_overdue");
+    assert.ok(blocked);
+    assert.equal(blocked.severity, "medium");
+    assert.equal(blocked.task_id, waiting.id);
+    assert.equal(blocked.key, `blocked_by_overdue:${waiting.id}:${addDays(TODAY, -1)}`);
+    assert.match(blocked.message_ar, /«الإطلاق» لا يمكن أن تبدأ: تنتظر «الترحيل» \(متأخرة منذ أمس\)/);
+  });
+
+  test("no alert when the prerequisite is done, on time, or the waiting task is done", () => {
+    const late = task({ due_date: addDays(TODAY, -3) });
+    const ontime = task({ due_date: addDays(TODAY, 5) });
+    const finished = task({ status: "done", due_date: addDays(TODAY, -3) });
+    const a = task();
+    const b = task();
+    const doneWaiting = task({ status: "done" });
+    const list = types([late, ontime, finished, a, b, doneWaiting], [dep(a, ontime), dep(b, finished), dep(doneWaiting, late)]);
+    assert.ok(!list.includes("blocked_by_overdue"));
+  });
+
+  test("several overdue prerequisites → one alert naming the earliest", () => {
+    const older = task({ title: "أقدم", due_date: addDays(TODAY, -4) });
+    const newer = task({ title: "أحدث", due_date: addDays(TODAY, -1) });
+    const waiting = task();
+    const alerts = computeAlerts([newer, older, waiting], [dep(waiting, newer), dep(waiting, older)], TODAY);
+    const blocked = alerts.filter((a) => a.type === "blocked_by_overdue");
+    assert.equal(blocked.length, 1);
+    assert.equal(blocked[0].date, older.due_date);
+    assert.match(blocked[0].message_ar, /«أقدم».*ومهمة أخرى/);
+  });
+});
+
+describe("computeAlerts — high-severity conflicts", () => {
+  test("a task due before its prerequisite → high conflict alert", () => {
+    const pre = task({ due_date: addDays(TODAY, 9) });
+    const t = task({ due_date: addDays(TODAY, 5) });
+    const conflict = computeAlerts([pre, t], [dep(t, pre)], TODAY).find((a) => a.type === "conflict");
+    assert.ok(conflict);
+    assert.equal(conflict.severity, "high");
+    assert.ok(conflict.key.startsWith("conflict.dependency_order:"));
+    assert.ok(conflict.key.endsWith(`${t.due_date}~${pre.due_date}`));
+  });
+
+  test("medium conflicts (high impact without a date) are not alerts", () => {
+    assert.deepEqual(types([task({ impact: 5, due_date: null })]), []);
+  });
+
+  test("the overdue-blocker conflict is not repeated as a conflict alert", () => {
+    const late = task({ due_date: addDays(TODAY, -2), blocks_others: true });
+    assert.deepEqual(types([late]), ["overdue"]);
+  });
+});
+
+describe("keys, order and helpers", () => {
+  test("deterministic: same input in any order → same alerts", () => {
+    const list = [
+      task({ due_date: addDays(TODAY, -1) }),
+      task({ due_date: TODAY }),
+      task({ due_date: addDays(TODAY, 2) }),
+      task({ due_date: addDays(TODAY, -6) }),
+    ];
+    const a = computeAlerts(list, [], TODAY);
+    const b = computeAlerts([...list].reverse(), [], TODAY);
+    assert.deepEqual(a, b);
+    assert.deepEqual(
+      a.map((x) => x.severity),
+      ["high", "high", "medium", "low"],
+    );
+    assert.equal(a[0].date, addDays(TODAY, -6)); // most overdue first
+  });
+
+  test("rescheduling a task changes its key, so a dismissed alert comes back", () => {
+    const t = task({ due_date: addDays(TODAY, -1) });
+    const [before] = computeAlerts([t], [], TODAY);
+    assert.deepEqual(visibleAlerts([before], [before.key]), []);
+    const [after] = computeAlerts([{ ...t, due_date: addDays(TODAY, -3) }], [], TODAY);
+    assert.notEqual(after.key, before.key);
+    assert.equal(visibleAlerts([after], [before.key]).length, 1);
+  });
+
+  test("attentionCount counts high + medium; groupBySeverity keeps order and drops empty groups", () => {
+    const alerts = computeAlerts(
+      [task({ due_date: addDays(TODAY, -1) }), task({ due_date: TODAY }), task({ due_date: addDays(TODAY, 1) })],
+      [],
+      TODAY,
+    );
+    assert.equal(attentionCount(alerts), 2);
+    assert.deepEqual(
+      groupBySeverity(alerts).map((g) => [g.severity, g.alerts.length]),
+      [
+        ["high", 1],
+        ["medium", 1],
+        ["low", 1],
+      ],
+    );
+    assert.deepEqual(groupBySeverity(alerts.slice(0, 1)).map((g) => g.severity), ["high"]);
+  });
+});
+
+test("Arabic count labels use the right plural form", () => {
+  assert.deepEqual([1, 2, 3, 10, 11].map(alertsCountLabel), ["تنبيه واحد", "تنبيهان", "3 تنبيهات", "10 تنبيهات", "11 تنبيهًا"]);
+  assert.deepEqual([1, 2, 5, 12].map(overdueCountLabel), ["مهمة متأخرة واحدة", "مهمتان متأخرتان", "5 مهام متأخرة", "12 مهمة متأخرة"]);
+});

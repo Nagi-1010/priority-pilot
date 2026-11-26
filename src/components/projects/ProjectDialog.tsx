@@ -12,6 +12,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/Spinner";
 import { Textarea } from "@/components/ui/Textarea";
+import { toast } from "@/components/ui/Toast";
 import type { DashboardProject } from "@/lib/dashboard/types";
 import { readProjectForm, validateProject } from "@/lib/tasks/validation";
 
@@ -20,7 +21,10 @@ const initialState: ProjectFormState = {};
 function ProjectForm({ project, onDone }: { project?: DashboardProject; onDone: () => void }) {
   const [state, formAction, pending] = useActionState(async (prev: ProjectFormState, fd: FormData) => {
     const next = await saveProject(prev, fd);
-    if (next.savedAt) onDone();
+    if (next.savedAt) {
+      toast(project ? "حُفظت تعديلات المشروع" : "أُنشئ المشروع");
+      onDone();
+    }
     return next;
   }, initialState);
   const { clientErrors, onSubmit: validate, onInput } = useClientValidation((fd) =>
@@ -130,6 +134,7 @@ export function ProjectCardButtons({ project, taskCount }: { project: DashboardP
             : `سيتم حذف «${project.name}» نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
         }
         confirmLabel="حذف المشروع"
+        successMessage="حُذف المشروع"
         onConfirm={() => deleteProject(project.id)}
         trigger={(open) => (
           <IconButton label="حذف المشروع" onClick={open} className="size-8 hover:bg-danger-50 hover:text-danger-600">

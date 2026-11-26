@@ -94,7 +94,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         onClick={explain}
         disabled={pending}
         aria-busy={pending}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-80 ${s.button}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-80 ${s.button}`}
       >
         {pending ? (
           <Spinner className="size-3.5" />

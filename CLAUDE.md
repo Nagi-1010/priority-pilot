@@ -20,8 +20,11 @@ conflicts (dependency clashes, overloaded assignees, impossible deadlines).
 ```bash
 cp .env.local.example .env.local   # then paste the Supabase URL + anon key
 npm run dev                         # http://localhost:3000
-npm run lint && npm run build       # must both pass before committing
+npm run lint && npm test && npm run build   # all three must pass before committing (run one at a time)
 ```
+
+`npm test` runs `src/**/*.test.ts` with Node's built-in runner (no test library): Node strips the types and
+`scripts/test-hooks.mjs` resolves `@/…` and extensionless imports. Keep tested modules pure (no Next/React imports).
 
 `.claude/launch.json` also has `prod-preview` (`next start -p 3100`) for checking a fresh build
 when a dev server from another session already holds port 3000.
@@ -36,25 +39,31 @@ Database: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
 src/
   proxy.ts                  # Next 16's "middleware": refreshes session, guards /dashboard
   app/
-    layout.tsx              # <html lang="ar" dir="rtl">, font, metadata
+    layout.tsx              # <html lang="ar" dir="rtl">, font, metadata, <Toaster />
+    icon.svg                # favicon (the Logo's three bars); not-found.tsx (Arabic 404), error.tsx
     (auth)/                 # split layout (form + brand panel); /login, /signup + server actions
     dashboard/
       layout.tsx            # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
       page.tsx              # overview: KPIs, hero, today, matrix, upcoming, alerts, projects, AI card
-      actions.ts            # Server Actions: save/delete project & task, setTaskStatus, seedDemoData (dev only)
+      actions.ts            # Server Actions: save/delete project & task, setTaskStatus, dismissAlerts, seedDemoData (dev only)
+      error.tsx, loading.tsx (+ one loading.tsx per page, skeletons in shell/PageSkeletons.tsx)
       ai-actions.ts         # Server Actions: explainTaskAction (saves ai_reason + priority_score), analyzeConflictsAction
       tasks/                # "كل المهام": list + filters (?q, ?project, ?status), edit/delete/quick status
       projects/             # project cards with progress, create/edit/delete
       priorities/           # project select + «افحص التعارضات», ConflictsPanel (+AI), impact × urgency matrix,
                             # open tasks by score with «اشرح بالذكاء الاصطناعي» per task (?project=<id>|none)
-      today|alerts|reports|settings/
-                            # "قريبًا" placeholders (<ComingSoon>) until their step ships
+      alerts/               # AlertsBoard grouped by severity, «تمت المراجعة» / «مراجعة الكل»
+      today|reports|settings/
+                            # "قريبًا" placeholders (<ComingSoon>); «التقارير» is a disabled nav item (`soon: true`)
   components/
     ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
                             # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner,
-                            # Dialog (native <dialog>), ConfirmDialog, Select, Textarea, SegmentedControl, Switch
+                            # Dialog (native <dialog>), ConfirmDialog, Select, Textarea, SegmentedControl, Switch,
+                            # Toast (`toast("…")` from any client component + <Toaster> in the root layout)
     shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
-                            # PageTitle, SearchField, NotificationBell, UserMenu, ComingSoon
+                            # PageTitle, SearchField, NotificationBell + BellMenu (top-5 dropdown), UserMenu,
+                            # ComingSoon, PageSkeletons, StatusScreen + ErrorView (404/error pages)
+    alerts/                 # AlertsBoard (optimistic dismiss), alertStyle (icon per type, look per severity)
     dashboard/              # one file per dashboard section + DashboardSkeleton
     ai/                     # ExplainPanel (tone dark = hero, light = lists); ConflictsPanel lives in dashboard/
     priorities/             # PriorityTaskList (ranked open tasks + reasons + ExplainPanel)
@@ -72,6 +81,7 @@ src/
     priority/               # score.ts: pure scoreTask() → { score 0–100, level, reasons[] }, weights as
                             # constants; withPriority() (scores a list + `blocked`), byPriority sort
                             # conflicts.ts: pure detectConflicts() (5 rule types, Arabic message + suggestion)
+    alerts/                 # alerts.ts: pure computeAlerts() (+ alerts.test.ts), queries.ts: getAlerts() (minus dismissed)
     ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, Arabic failure notices),
                             # explain.ts (why-first prompt), conflicts.ts (JSON schema + validation/merge)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
@@ -114,6 +124,15 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
   - "+ مهمة جديدة" opens a modal on any page: `TopBar` renders `<NewTaskLauncher>` (loads form options) inside `<Suspense>`.
   - The seed button ("إضافة بيانات تجريبية") and `seedDemoData()` are dev-only (`NODE_ENV !== "production"`).
   - `saveTask` replaces the task's dependency rows and rejects circular dependencies.
+  - Show an Arabic `toast()` after every save, delete, status change and review (errors stay inline in forms).
+- **Alerts (Step 5, rule-based, no AI):** `computeAlerts()` in `lib/alerts/alerts.ts` → overdue (high), due today
+  (medium), due in 1–2 days (low), waiting on an overdue task (medium), high-severity conflicts except `overdue_blocker`
+  (high). Key = `type:task_id:date`; «تمت المراجعة» stores it in `dismissed_alerts`, so a rescheduled task gets a new
+  key and its alert comes back. The bell counts not-reviewed high + medium; the dashboard shows `<OverdueBanner>`.
+  A missing `dismissed_alerts` table degrades to "nothing dismissed" with an inline notice.
+- **UI polish rules:** single-column grids use `grid-cols-1` (minmax(0,1fr)) so long rows can't widen the page on
+  mobile; one global `:focus-visible` outline in `globals.css` for links/buttons without their own ring;
+  `ink-subtle` is slate-500 (AA contrast). Check 390px and 1440px for horizontal overflow after layout changes.
 - **Claude AI (Step 4):**
   - Only `lib/ai/*` talks to Claude, only from Server Actions/Components. Env: `ANTHROPIC_API_KEY` (never
     `NEXT_PUBLIC_`), `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`). 20 s timeout, no retries, `effort: "low"`.
@@ -141,6 +160,7 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 - `tasks(id, owner_id, project_id, title, description, assignee_name, impact 1–5, effort 1–5,
   due_date, status todo|in_progress|done, blocks_others, priority_score, ai_reason, created_at, updated_at)`
 - `task_dependencies(task_id, depends_on_task_id)`: PK on the pair; a task can't depend on itself.
+- `dismissed_alerts(user_id, alert_key, created_at)`: PK on the pair; RLS select/insert/delete own rows.
 
 ## Roadmap
 
@@ -153,6 +173,7 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
    score sort in "كل المهام", hero + top-5 "مهام اليوم" from unblocked tasks, impact × effort matrix
 4. ✅ **Claude AI explanations + conflict detection**: `@anthropic-ai/sdk` on the server, «اشرح بالذكاء الاصطناعي»
    saves `ai_reason`, rule-based conflicts + «حلّل بالذكاء الاصطناعي» (validated JSON), graceful fallbacks
-5. ⬜ **Overdue alerts + design polish**
+5. ✅ **Overdue alerts + design polish**: rule-based alerts page + bell dropdown + dashboard banner, `dismissed_alerts`,
+   unit tests, toasts, loading/error/404 pages, favicon, AA contrast, mobile overflow fixes, «التقارير» disabled
 6. ⬜ **Deploy (Vercel) + realistic demo data**
 7. ⬜ **Pitch prep**

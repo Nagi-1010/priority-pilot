@@ -56,6 +56,29 @@ function NavLink({
   onNavigate?: () => void;
 }) {
   const Icon = item.icon;
+  if (item.soon) {
+    return (
+      <span
+        aria-disabled="true"
+        title={collapsed ? `${item.label} — قريبًا` : undefined}
+        className={`flex h-9 cursor-not-allowed items-center gap-3 rounded-lg text-sm font-medium text-ink-subtle select-none ${
+          collapsed ? "justify-center px-0" : "px-3"
+        }`}
+      >
+        <Icon className="size-4.5 shrink-0 opacity-70" aria-hidden="true" />
+        {collapsed ? (
+          <span className="sr-only">{item.label} (قريبًا)</span>
+        ) : (
+          <>
+            <span className="truncate">{item.label}</span>
+            <span className="ms-auto rounded-md bg-canvas px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted ring-1 ring-line ring-inset">
+              قريبًا
+            </span>
+          </>
+        )}
+      </span>
+    );
+  }
   return (
     <Link
       href={item.href}

@@ -65,7 +65,7 @@ function TaskListRow({
       <div className="flex min-w-0 items-start gap-3">
         <PriorityBadge level={task.priority.level} score={task.priority.score} />
         <div className="min-w-0 flex-1">
-          <p className={`truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>
+          <p className={`line-clamp-2 text-sm font-medium lg:line-clamp-1 ${done ? "text-ink-subtle line-through" : "text-ink"}`}>
             {task.title}
           </p>
           {(task.blocks_others || task.depends_on.length > 0 || task.description) && (

@@ -5,6 +5,7 @@ import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Spinner } from "./Spinner";
+import { toast } from "./Toast";
 
 type ConfirmDialogProps = {
   /** Renders the trigger; call `open()` to show the dialog. */
@@ -12,12 +13,21 @@ type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel?: string;
+  /** Toast shown after a successful confirm. */
+  successMessage?: string;
   /** Resolves with an Arabic error message on failure. */
   onConfirm: () => Promise<{ error?: string }>;
 };
 
 /** Arabic "are you sure?" dialog for destructive actions. */
-export function ConfirmDialog({ trigger, title, message, confirmLabel = "حذف", onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  trigger,
+  title,
+  message,
+  confirmLabel = "حذف",
+  successMessage,
+  onConfirm,
+}: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -53,6 +63,7 @@ export function ConfirmDialog({ trigger, title, message, confirmLabel = "حذف"
                 } else {
                   setOpen(false);
                   setError(undefined);
+                  if (successMessage) toast(successMessage);
                 }
               })
             }

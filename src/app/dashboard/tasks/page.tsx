@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ListTodo, SearchX } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { TasksSkeleton } from "@/components/shell/PageSkeletons";
 import { NewTaskButton } from "@/components/tasks/NewTaskButton";
 import { SeedButton } from "@/components/tasks/SeedButton";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
@@ -78,25 +78,5 @@ async function TasksContent({ searchParams }: Pick<PageProps<"/dashboard/tasks">
         <TaskList tasks={tasks} today={today} projectNames={projectNames} options={options} />
       )}
     </>
-  );
-}
-
-function TasksSkeleton() {
-  return (
-    <div className="space-y-5" aria-busy="true" aria-label="جارٍ تحميل المهام">
-      <div className="flex items-end justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-4 w-48" />
-        </div>
-        <Skeleton className="h-9 w-28 rounded-lg" />
-      </div>
-      <Skeleton className="h-9 w-full rounded-lg" />
-      <div className="space-y-px overflow-hidden rounded-2xl border border-line">
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-16 w-full rounded-none" />
-        ))}
-      </div>
-    </div>
   );
 }

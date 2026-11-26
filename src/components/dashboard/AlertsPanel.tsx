@@ -1,4 +1,5 @@
-import { Clock, ShieldCheck, Sparkles, TriangleExclamationPoint } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Clock, ShieldCheck, Sparkles, TriangleExclamationPoint } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -44,6 +45,15 @@ export function AlertsPanel({ overdue, today, conflictsCount }: AlertsPanelProps
             {overdue.length > SHOW && (
               <li className="text-center text-xs text-ink-subtle">+{overdue.length - SHOW} مهام متأخرة أخرى</li>
             )}
+            <li>
+              <Link
+                href="/dashboard/alerts"
+                className="inline-flex items-center gap-1 rounded text-xs font-medium text-brand-600 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+              >
+                كل التنبيهات
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+              </Link>
+            </li>
           </ul>
         )}
 

@@ -161,6 +161,30 @@ export async function setTaskStatus(id: string, status: string): Promise<ActionR
   return {};
 }
 
+// ── Alerts («تمت المراجعة») ─────────────────────────────────────────────────
+
+/** "type:task-uuid:date" as built by `alertKey()` in lib/alerts/alerts.ts. */
+const ALERT_KEY = /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/;
+const MAX_ALERT_KEYS = 200;
+
+export async function dismissAlerts(keys: string[]): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  const unique = [...new Set(Array.isArray(keys) ? keys : [])];
+  if (!unique.length || unique.length > MAX_ALERT_KEYS || !unique.every((k) => typeof k === "string" && ALERT_KEY.test(k))) {
+    return { error: "التنبيه غير صالح." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("dismissed_alerts")
+    .upsert(
+      unique.map((alert_key) => ({ user_id: user.id, alert_key })),
+      { onConflict: "user_id,alert_key", ignoreDuplicates: true },
+    );
+  if (error) return { error: dbError(error, "تعذّر حفظ المراجعة. حاول مرة أخرى.") };
+  refresh();
+  return {};
+}
+
 // ── Dev-only demo data ──────────────────────────────────────────────────────
 
 export async function seedDemoData(): Promise<ActionResult> {

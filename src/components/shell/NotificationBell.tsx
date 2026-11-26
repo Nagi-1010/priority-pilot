@@ -1,24 +1,22 @@
-import Link from "next/link";
 import { Bell } from "lucide-react";
+import Link from "next/link";
 import { iconButtonClasses } from "@/components/ui/IconButton";
-import { getOverdueCount } from "@/lib/dashboard/queries";
+import { getAlerts } from "@/lib/alerts/queries";
+import { BellMenu } from "./BellMenu";
 
-/** Bell with a badge for overdue open tasks (hidden at zero). Render inside <Suspense>. */
+const MENU_SIZE = 5;
+
+/** Bell with the real count of not-reviewed high + medium alerts. Render inside <Suspense>. */
 export async function NotificationBell() {
-  const count = await getOverdueCount();
-  return <BellLink count={count} />;
+  const { visible, attention } = await getAlerts();
+  return <BellMenu count={attention} alerts={visible.slice(0, MENU_SIZE)} total={visible.length} />;
 }
 
-export function BellLink({ count = 0 }: { count?: number }) {
-  const label = count > 0 ? `التنبيهات — ${count} مهام متأخرة` : "التنبيهات";
+/** Static fallback while the count streams in: a plain link to the alerts page. */
+export function BellLink() {
   return (
-    <Link href="/dashboard/alerts" aria-label={label} title={label} className={iconButtonClasses}>
+    <Link href="/dashboard/alerts" aria-label="التنبيهات" title="التنبيهات" className={iconButtonClasses}>
       <Bell className="size-4.5" aria-hidden="true" />
-      {count > 0 && (
-        <span className="tabular absolute -top-0.5 -end-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-600 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-surface">
-          {count > 99 ? "99+" : count}
-        </span>
-      )}
     </Link>
   );
 }

@@ -6,6 +6,7 @@ import { deleteTask, setTaskStatus } from "@/app/dashboard/actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IconButton } from "@/components/ui/IconButton";
 import { Select } from "@/components/ui/Select";
+import { toast } from "@/components/ui/Toast";
 import type { TaskStatus } from "@/components/ui/StatusBadge";
 import type { TaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
 import { STATUS_LABELS, TASK_STATUSES } from "@/lib/tasks/validation";
@@ -32,6 +33,7 @@ export function StatusSelect({ task }: { task: TaskDetail }) {
             setOptimistic(next);
             const res = await setTaskStatus(task.id, next);
             setError(res.error);
+            if (!res.error) toast(`الحالة الآن: ${STATUS_LABELS[next]}`);
           });
         }}
       >
@@ -67,6 +69,7 @@ export function TaskRowButtons({ task, options }: { task: TaskDetail; options: T
         title="حذف المهمة؟"
         message={`سيتم حذف «${task.title}» وتبعياتها نهائيًا. لا يمكن التراجع عن هذا الإجراء.`}
         confirmLabel="حذف المهمة"
+        successMessage="حُذفت المهمة"
         onConfirm={() => deleteTask(task.id)}
         trigger={(open) => (
           <IconButton label="حذف المهمة" onClick={open} className="hover:bg-danger-50 hover:text-danger-600">

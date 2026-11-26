@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { ProjectsGridSkeleton } from "@/components/shell/PageSkeletons";
 import { deadlineBadge } from "@/components/dashboard/ProjectProgress";
 import { NewProjectButton, ProjectCardButtons } from "@/components/projects/ProjectDialog";
 import { SeedButton } from "@/components/tasks/SeedButton";
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
         </div>
         <NewProjectButton />
       </header>
-      <Suspense fallback={<ProjectsSkeleton />}>
+      <Suspense fallback={<ProjectsGridSkeleton />}>
         <ProjectsContent />
       </Suspense>
     </div>
@@ -63,7 +63,7 @@ async function ProjectsContent() {
   return (
     <>
       {loadError && <Alert tone="error">تعذّر تحميل بعض البيانات. حدّث الصفحة أو حاول لاحقًا.</Alert>}
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {progress.map(({ project, total, done, percent, daysLeft }) => {
           const d = deadlineBadge(daysLeft);
           const open = openByProject.get(project.id) ?? 0;
@@ -128,15 +128,5 @@ async function ProjectsContent() {
         })}
       </ul>
     </>
-  );
-}
-
-function ProjectsSkeleton() {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="جارٍ تحميل المشاريع">
-      {Array.from({ length: 3 }, (_, i) => (
-        <Skeleton key={i} className="h-52 rounded-2xl" />
-      ))}
-    </div>
   );
 }

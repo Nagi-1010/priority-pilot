@@ -1,5 +1,4 @@
 import { cache } from "react";
-import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/user";
 import type { DependencyRow } from "@/lib/priority/score";
@@ -38,20 +37,3 @@ export const getDashboardData = cache(async () => {
 });
 
 export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
-
-/** Open tasks past their due date — powers the bell badge on every page. */
-export const getOverdueCount = cache(async (): Promise<number> => {
-  await connection();
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("tasks")
-    .select("id", { count: "exact", head: true })
-    .neq("status", "done")
-    .lt("due_date", todayISO());
-
-  if (error) {
-    console.error("[shell] overdue count failed:", error.message);
-    return 0;
-  }
-  return count ?? 0;
-});

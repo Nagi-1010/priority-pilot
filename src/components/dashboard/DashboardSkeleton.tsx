@@ -24,7 +24,7 @@ export function DashboardSkeleton() {
         <Skeleton className="h-8 w-60" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <Skeleton className="h-4 w-24" />
@@ -33,11 +33,11 @@ export function DashboardSkeleton() {
           </div>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Skeleton className="h-56 rounded-2xl lg:col-span-2" />
         <PanelSkeleton rows={2} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <PanelSkeleton rows={4} className="lg:col-span-2" />
         <PanelSkeleton rows={3} />
       </div>

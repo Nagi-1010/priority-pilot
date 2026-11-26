@@ -5,6 +5,7 @@ import { DatabaseZap } from "lucide-react";
 import { seedDemoData } from "@/app/dashboard/actions";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 
 /** Dev-only: fills the account with one realistic demo project. Renders nothing in production. */
 export function SeedButton() {
@@ -24,6 +25,7 @@ export function SeedButton() {
           startTransition(async () => {
             const res = await seedDemoData();
             setError(res.error);
+            if (!res.error) toast("أُضيفت البيانات التجريبية");
           })
         }
       >
