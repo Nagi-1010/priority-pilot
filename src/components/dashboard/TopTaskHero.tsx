@@ -1,4 +1,8 @@
-import { CalendarClock, GitMerge, Gauge, Target, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CalendarClock, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
+import { PriorityBadge } from "@/components/ui/PriorityBadge";
+import { relativeDueLabel } from "@/lib/dashboard/dates";
+import type { DashboardTask } from "@/lib/dashboard/types";
 
 const FACTORS = [
   { label: "الأثر", icon: Target },
@@ -9,9 +13,11 @@ const FACTORS = [
 
 /**
  * "المهمة الأعلى أثرًا الآن" — the single task to start with.
- * Empty state for now: the priority score that picks it is computed in Step 3.
+ * Until the priority score lands (Step 3) it shows the first open task by due date, then impact.
  */
-export function TopTaskHero({ hasTasks }: { hasTasks: boolean }) {
+type TopTaskHeroProps = { task?: DashboardTask; projectName?: string; today: string };
+
+export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
   return (
     <section
       aria-labelledby="hero-heading"
@@ -30,11 +36,50 @@ export function TopTaskHero({ hasTasks }: { hasTasks: boolean }) {
         <h2 id="hero-heading" className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
           المهمة الأعلى أثرًا الآن
         </h2>
-        <p className="mt-2 max-w-lg text-sm leading-6 text-brand-100">
-          {hasTasks
-            ? "يجري تجهيز محرّك الأولويات: قريبًا ستظهر هنا المهمة التي تستحق انتباهك أولًا مع درجة أولويتها."
-            : "أضف مهام مشروعك، وسيختار لك موجّه الأولويات هنا المهمة التي تستحق أن تبدأ بها."}
-        </p>
+        {task ? (
+          <div className="mt-4 rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-base font-semibold leading-7">{task.title}</p>
+              <span className="rounded-md bg-white ring-1 ring-white/20">
+                <PriorityBadge impact={task.impact} />
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-100">
+              {projectName && (
+                <span className="inline-flex items-center gap-1">
+                  <FolderKanban className="size-3.5" aria-hidden="true" />
+                  {projectName}
+                </span>
+              )}
+              {task.due_date && (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarClock className="size-3.5" aria-hidden="true" />
+                  {relativeDueLabel(task.due_date, today)}
+                </span>
+              )}
+              {task.assignee_name && (
+                <span className="inline-flex items-center gap-1">
+                  <User className="size-3.5" aria-hidden="true" />
+                  {task.assignee_name}
+                </span>
+              )}
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
+              <span>مؤقتًا حسب الموعد والأثر — محرّك الأولويات قادم قريبًا.</span>
+              <Link
+                href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:underline"
+              >
+                التفاصيل
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2 max-w-lg text-sm leading-6 text-brand-100">
+            أضف مهام مشروعك، وسيختار لك موجّه الأولويات هنا المهمة التي تستحق أن تبدأ بها.
+          </p>
+        )}
 
         <div className="mt-6">
           <p className="text-xs text-brand-200">تُحسب الأولوية من:</p>

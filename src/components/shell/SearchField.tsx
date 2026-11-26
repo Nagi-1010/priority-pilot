@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
-/** Global search box. Ctrl/⌘+K focuses it; results live on "كل المهام" (Step 2). */
+/** Global search box. Ctrl/⌘+K focuses it; results open on "كل المهام" (?q=). */
 export function SearchField() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);

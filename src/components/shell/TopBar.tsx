@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Plus } from "lucide-react";
-import { buttonClasses } from "@/components/ui/Button";
+import { NewTaskButtonFallback } from "@/components/tasks/NewTaskButton";
+import { NewTaskLauncher } from "@/components/tasks/NewTaskLauncher";
 import { MobileNav } from "./MobileNav";
 import { PageTitle } from "./PageTitle";
 import { SearchField } from "./SearchField";
@@ -22,12 +21,9 @@ export function TopBar() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Task creation arrives in Step 2; "كل المهام" holds it until then. */}
-          <Link href="/dashboard/tasks" className={`${buttonClasses("primary", false, "sm")} shadow-brand`}>
-            <Plus className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">مهمة جديدة</span>
-            <span className="sr-only sm:hidden">مهمة جديدة</span>
-          </Link>
+          <Suspense fallback={<NewTaskButtonFallback />}>
+            <NewTaskLauncher />
+          </Suspense>
           <Suspense fallback={<BellLink />}>
             <NotificationBell />
           </Suspense>

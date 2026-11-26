@@ -25,6 +25,7 @@ npm run lint && npm run build       # must both pass before committing
 
 `.claude/launch.json` also has `prod-preview` (`next start -p 3100`) for checking a fresh build
 when a dev server from another session already holds port 3000.
+The project lives on the G: drive (slow filesystem): `npm run build` takes ~2 min, so run checks one at a time.
 
 Database: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
 `supabase/scripts/*.sql` are one-off data fixes (not migrations), run by hand when needed.
@@ -40,20 +41,29 @@ src/
     dashboard/
       layout.tsx            # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
       page.tsx              # overview: KPIs, hero, today, matrix, upcoming, alerts, projects, AI card
-      today|tasks|projects|priorities|alerts|reports|settings/
+      actions.ts            # Server Actions: save/delete project & task, setTaskStatus, seedDemoData (dev only)
+      tasks/                # "كل المهام": list + filters (?q, ?project, ?status), edit/delete/quick status
+      projects/             # project cards with progress, create/edit/delete
+      today|priorities|alerts|reports|settings/
                             # "قريبًا" placeholders (<ComingSoon>) until their step ships
   components/
     ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
-                            # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner
+                            # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner,
+                            # Dialog (native <dialog>), ConfirmDialog, Select, Textarea, SegmentedControl, Switch
     shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
                             # PageTitle, SearchField, NotificationBell, UserMenu, ComingSoon
     dashboard/              # one file per dashboard section + DashboardSkeleton
-    auth/                   # LoginForm, SignupForm, useClientValidation
+    auth/                   # LoginForm, SignupForm, useClientValidation (generic, reused by task/project forms)
+    tasks/                  # TaskForm, TaskDialog, NewTaskButton, NewTaskLauncher (top bar), TaskList,
+                            # TaskActions (StatusSelect, edit/delete), TaskFilters, SeedButton
+    projects/               # ProjectDialog (form, NewProjectButton, ProjectCardButtons)
   lib/
     supabase/               # client.ts (browser), server.ts (RSC/actions), proxy.ts, env.ts
     auth/                   # validation.ts, errors.ts (Arabic messages), user.ts (getCurrentUser)
     dashboard/              # queries.ts (getDashboardData, getOverdueCount), metrics.ts (pure KPI
                             # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats)
+    tasks/                  # validation.ts (project/task validators + Arabic labels), queries.ts
+                            # (getTaskFormOptions, getTasksPage, parseTaskFilters), seed.ts (demo data)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
 supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 ```
@@ -81,7 +91,13 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
   - Cache Components are on, so any component that reads cookies or the session (such as `getCurrentUser()`) must render inside `<Suspense>`.
   - Read `node_modules/next/dist/docs/` before using an unfamiliar API.
 - **Mutations** go through Server Actions (`"use server"`). Forms use `useActionState` and show
-  per-field errors plus one general `<Alert>`. Validators in `lib/auth/validation.ts` are shared by the client and the server.
+  per-field errors plus one general `<Alert>`. Validators in `lib/auth/validation.ts` and `lib/tasks/validation.ts`
+  are shared by the client and the server. Every action calls `getCurrentUser()` and ends with `refresh()` (`next/cache`).
+  - Dialog forms submit manually (`startTransition(() => formAction(fd))` in `onSubmit`) so React doesn't reset the
+    fields when the server returns an error.
+  - "+ مهمة جديدة" opens a modal on any page: `TopBar` renders `<NewTaskLauncher>` (loads form options) inside `<Suspense>`.
+  - The seed button ("إضافة بيانات تجريبية") and `seedDemoData()` are dev-only (`NODE_ENV !== "production"`).
+  - `saveTask` replaces the task's dependency rows and rejects circular dependencies.
 - **Supabase:**
   - Only create clients through `lib/supabase/*`, and create a new server client per request.
   - Protect pages in two places: in the proxy, and again on the server with `getCurrentUser()`.
@@ -104,7 +120,8 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 1. ✅ **Setup + auth**: scaffold, RTL/Arabic UI, Supabase email+password auth, protected dashboard, DB schema + RLS
 1.5. ✅ **Professional redesign**: app shell (collapsible sidebar, drawer, top bar), design tokens, UI kit,
    data-ready dashboard sections, split auth pages, persona → محمد عبدالله
-2. ⬜ **Task input & display**: create/edit tasks (and projects), list them on the dashboard
+2. ✅ **Task input & display**: project + task CRUD (modal forms, dependencies, quick status), "كل المهام" with
+   filters/search, dev seed, dashboard fed by real data (hero picks by due date + impact until Step 3)
 3. ⬜ **Priority scoring + "today" list**: compute `priority_score` from impact, effort, deadline and blockers; show the top tasks for today
 4. ⬜ **Claude AI explanations + conflict detection**: fill `ai_reason` ("why this task first") and flag conflicts
 5. ⬜ **Overdue alerts + design polish**

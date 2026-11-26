@@ -8,7 +8,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { daysLabel, formatShortDate } from "@/lib/dashboard/dates";
 import type { ProjectProgress as Progress } from "@/lib/dashboard/metrics";
 
-function deadline(daysLeft: number | null): { label: string; tone: BadgeTone } | null {
+export function deadlineBadge(daysLeft: number | null): { label: string; tone: BadgeTone } | null {
   if (daysLeft === null) return null;
   if (daysLeft < 0) return { label: `متأخر ${daysLabel(-daysLeft)}`, tone: "danger" };
   if (daysLeft === 0) return { label: "التسليم اليوم", tone: "danger" };
@@ -41,7 +41,7 @@ export function ProjectProgress({ projects }: { projects: Progress[] }) {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {projects.map(({ project, total, done, percent, daysLeft }) => {
-              const d = deadline(daysLeft);
+              const d = deadlineBadge(daysLeft);
               return (
                 <li
                   key={project.id}

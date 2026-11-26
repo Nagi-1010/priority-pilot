@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FolderKanban } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
@@ -10,7 +11,11 @@ type TaskRowProps = { task: DashboardTask; today: string; projectName?: string }
 export function TaskRow({ task, today, projectName }: TaskRowProps) {
   const overdue = task.due_date !== null && task.due_date < today;
   return (
-    <li className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-surface-muted">
+    <li>
+      <Link
+        href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
+        className="flex items-center gap-3 px-5 py-3 transition-colors outline-none hover:bg-surface-muted focus-visible:bg-surface-muted"
+      >
       <PriorityBadge impact={task.impact} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink">{task.title}</p>
@@ -27,6 +32,7 @@ export function TaskRow({ task, today, projectName }: TaskRowProps) {
         </span>
       )}
       {task.assignee_name && <Avatar name={task.assignee_name} size="xs" />}
+      </Link>
     </li>
   );
 }

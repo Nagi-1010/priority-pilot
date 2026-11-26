@@ -1,0 +1,40 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { DatabaseZap } from "lucide-react";
+import { seedDemoData } from "@/app/dashboard/actions";
+import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
+
+/** Dev-only: fills the account with one realistic demo project. Renders nothing in production. */
+export function SeedButton() {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
+
+  if (process.env.NODE_ENV === "production") return null;
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={pending}
+        aria-busy={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const res = await seedDemoData();
+            setError(res.error);
+          })
+        }
+      >
+        {pending ? <Spinner /> : <DatabaseZap className="size-4" aria-hidden="true" />}
+        إضافة بيانات تجريبية
+      </Button>
+      {error && (
+        <p role="alert" className="text-xs text-danger-700">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
