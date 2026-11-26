@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import type { ProjectOption } from "@/lib/tasks/queries";
 import { STATUS_LABELS, TASK_STATUSES } from "@/lib/tasks/validation";
 
-/** Search + project/status filters for "كل المهام". State lives in the URL (?q, ?project, ?status). */
+/** Search + project/status filters and sort for "كل المهام". State lives in the URL (?q, ?project, ?status, ?sort). */
 export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -18,6 +18,7 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
   const q = params.get("q") ?? "";
   const project = params.get("project") ?? "";
   const status = params.get("status") ?? "";
+  const sort = params.get("sort") === "due" ? "due" : "";
   const active = Boolean(q || project || status);
 
   function update(next: Record<string, string>) {
@@ -87,6 +88,18 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
                 {STATUS_LABELS[s]}
               </option>
             ))}
+          </Select>
+        </div>
+        <div className="flex-1 sm:w-40 sm:flex-none">
+          <Select
+            name="sort"
+            aria-label="ترتيب المهام"
+            size="sm"
+            value={sort}
+            onChange={(e) => update({ sort: e.target.value })}
+          >
+            <option value="">الأعلى أولوية</option>
+            <option value="due">الأقرب موعدًا</option>
           </Select>
         </div>
         {pending ? (

@@ -3,11 +3,11 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { formatShortDate, relativeDueLabel } from "@/lib/dashboard/dates";
-import type { TaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
+import type { ScoredTaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
 import { StatusSelect, TaskRowButtons } from "./TaskActions";
 
 type TaskListProps = {
-  tasks: TaskDetail[];
+  tasks: ScoredTaskDetail[];
   today: string;
   projectNames: Map<string, string>;
   options: TaskFormOptions;
@@ -51,7 +51,7 @@ function TaskListRow({
   projectName,
   options,
 }: {
-  task: TaskDetail;
+  task: ScoredTaskDetail;
   today: string;
   projectName?: string;
   options: TaskFormOptions;
@@ -63,7 +63,7 @@ function TaskListRow({
     <li className={`relative px-5 py-4 transition-colors hover:bg-surface-muted/60 lg:py-3 ${COLS}`}>
       {/* Title + badges */}
       <div className="flex min-w-0 items-start gap-3">
-        <PriorityBadge impact={task.impact} />
+        <PriorityBadge level={task.priority.level} score={task.priority.score} />
         <div className="min-w-0 flex-1">
           <p className={`truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>
             {task.title}
@@ -77,7 +77,7 @@ function TaskListRow({
                 </span>
               )}
               {task.depends_on.length > 0 && (
-                <span className="inline-flex items-center gap-1">
+                <span className={`inline-flex items-center gap-1 ${task.blocked && !done ? "text-warning-700" : ""}`}>
                   <GitMerge className="size-3.5" aria-hidden="true" />
                   تعتمد على {task.depends_on.length}
                 </span>

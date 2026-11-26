@@ -29,7 +29,7 @@ export function KpiGrid({ metrics: m }: { metrics: DashboardMetrics }) {
       <KpiCard
         label="حرجة"
         value={m.criticalCount}
-        hint="مهام مفتوحة بأعلى أثر (5 من 5)"
+        hint="مهام مفتوحة بدرجة أولوية 70 فأكثر"
         icon={Flame}
         tone="critical"
         alert={m.criticalCount > 0}

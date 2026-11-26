@@ -2,7 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { formatShortDate, formatWeekday } from "@/lib/dashboard/dates";
 import type { DashboardMetrics } from "@/lib/dashboard/metrics";
-import { priorityFromImpact } from "@/components/ui/PriorityBadge";
+import { PRIORITY_TONE } from "@/components/ui/PriorityBadge";
 
 const DOT: Record<string, string> = {
   critical: "bg-critical-500",
@@ -53,7 +53,7 @@ export function UpcomingTimeline({ days, today }: { days: DashboardMetrics["upco
                     {day.tasks.slice(0, SHOW).map((t) => (
                       <li key={t.id} className="flex items-center gap-1.5 text-xs text-ink-muted">
                         <span
-                          className={`size-1.5 shrink-0 rounded-full ${DOT[priorityFromImpact(t.impact)]}`}
+                          className={`size-1.5 shrink-0 rounded-full ${DOT[PRIORITY_TONE[t.priority.level]]}`}
                           aria-hidden="true"
                         />
                         <span className="truncate">{t.title}</span>

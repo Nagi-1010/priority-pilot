@@ -3,9 +3,9 @@ import { FolderKanban } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
-import type { DashboardTask } from "@/lib/dashboard/types";
+import type { ScoredTask } from "@/lib/dashboard/types";
 
-type TaskRowProps = { task: DashboardTask; today: string; projectName?: string };
+type TaskRowProps = { task: ScoredTask; today: string; projectName?: string };
 
 /** Compact task line used in dashboard lists. */
 export function TaskRow({ task, today, projectName }: TaskRowProps) {
@@ -16,7 +16,7 @@ export function TaskRow({ task, today, projectName }: TaskRowProps) {
         href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
         className="flex items-center gap-3 px-5 py-3 transition-colors outline-none hover:bg-surface-muted focus-visible:bg-surface-muted"
       >
-      <PriorityBadge impact={task.impact} />
+      <PriorityBadge level={task.priority.level} score={task.priority.score} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink">{task.title}</p>
         {projectName && (

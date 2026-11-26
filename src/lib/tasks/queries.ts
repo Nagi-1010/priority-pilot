@@ -3,11 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/user";
 import { todayISO } from "@/lib/dashboard/dates";
 import type { DashboardProject, DashboardTask } from "@/lib/dashboard/types";
+import { byPriority, withPriority, type DependencyRow, type PriorityResult } from "@/lib/priority/score";
 import type { TaskStatus } from "@/components/ui/StatusBadge";
 import { isTaskStatus, isUuid } from "./validation";
 
 /** A task with everything the edit form needs. */
 export type TaskDetail = DashboardTask & { description: string | null; depends_on: string[] };
+
+/** A task row in "كل المهام": the detail plus its computed priority. */
+export type ScoredTaskDetail = TaskDetail & { priority: PriorityResult; blocked: boolean };
 
 export type TaskOption = { id: string; title: string; project_id: string | null };
 export type ProjectOption = { id: string; name: string };
@@ -29,7 +33,8 @@ export const getTaskFormOptions = cache(async (): Promise<TaskFormOptions> => {
   return { projects: projects.data ?? [], tasks: tasks.data ?? [] };
 });
 
-export type TaskFilters = { q: string; project: string; status: TaskStatus | "" };
+export type TaskSort = "priority" | "due";
+export type TaskFilters = { q: string; project: string; status: TaskStatus | ""; sort: TaskSort };
 
 export function parseTaskFilters(sp: Record<string, string | string[] | undefined>): TaskFilters {
   const one = (k: string) => {
@@ -42,6 +47,7 @@ export function parseTaskFilters(sp: Record<string, string | string[] | undefine
     q: one("q").slice(0, 100),
     project: project === "none" || isUuid(project) ? project : "",
     status: isTaskStatus(status) ? status : "",
+    sort: one("sort") === "due" ? "due" : "priority",
   };
 }
 
@@ -60,6 +66,7 @@ export async function getTasksPage(filters: TaskFilters) {
     .select(DETAIL_COLUMNS)
     .order("due_date", { ascending: true, nullsFirst: false })
     .order("impact", { ascending: false });
+  // Sorting by score happens below, after scoring.
   if (filters.project === "none") query = query.is("project_id", null);
   else if (filters.project) query = query.eq("project_id", filters.project);
   if (filters.status) query = query.eq("status", filters.status);
@@ -72,10 +79,11 @@ export async function getTasksPage(filters: TaskFilters) {
     query,
     supabase.from("projects").select("id, name, goal, delivery_date").order("created_at", { ascending: true }),
     supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
-    supabase.from("tasks").select("id", { count: "exact", head: true }),
+    // Every task's status (not just the filtered ones), so blocked/score stay right under filters.
+    supabase.from("tasks").select("id, status"),
   ]);
 
-  for (const r of [tasksRes, projectsRes, depsRes]) {
+  for (const r of [tasksRes, projectsRes, depsRes, totalRes]) {
     if (r.error) console.error("[tasks] page query failed:", r.error.message);
   }
 
@@ -84,16 +92,24 @@ export async function getTasksPage(filters: TaskFilters) {
     deps.set(d.task_id, [...(deps.get(d.task_id) ?? []), d.depends_on_task_id]);
   }
 
-  const tasks: TaskDetail[] = ((tasksRes.data ?? []) as Omit<TaskDetail, "depends_on">[]).map((t) => ({
+  const details: TaskDetail[] = ((tasksRes.data ?? []) as Omit<TaskDetail, "depends_on">[]).map((t) => ({
     ...t,
     depends_on: deps.get(t.id) ?? [],
   }));
 
+  const all = totalRes.data ?? [];
+  const statusById = new Map(all.map((t) => [t.id as string, t.status as string]));
+  const today = todayISO();
+  const tasks: ScoredTaskDetail[] = withPriority(details, (depsRes.data ?? []) as DependencyRow[], today, statusById);
+  // Done tasks always sink to the bottom; the query already returned due-date order.
+  const doneLast = (a: ScoredTaskDetail, b: ScoredTaskDetail) => Number(a.status === "done") - Number(b.status === "done");
+  tasks.sort(filters.sort === "due" ? doneLast : (a, b) => doneLast(a, b) || byPriority(a, b));
+
   return {
-    today: todayISO(),
+    today,
     tasks,
     projects: (projectsRes.data ?? []) as DashboardProject[],
-    totalCount: totalRes.count ?? 0,
-    loadError: Boolean(tasksRes.error || projectsRes.error || depsRes.error),
+    totalCount: all.length,
+    loadError: Boolean(tasksRes.error || projectsRes.error || depsRes.error || totalRes.error),
   };
 }

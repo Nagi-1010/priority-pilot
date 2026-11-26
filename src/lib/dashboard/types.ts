@@ -1,4 +1,5 @@
 import type { TaskStatus } from "@/components/ui/StatusBadge";
+import type { PriorityResult } from "@/lib/priority/score";
 
 /** The task columns the dashboard reads (see supabase/migrations). */
 export type DashboardTask = {
@@ -13,6 +14,9 @@ export type DashboardTask = {
   blocks_others: boolean;
   updated_at: string;
 };
+
+/** A task with its computed priority. `blocked` = waits on a not-done dependency. */
+export type ScoredTask = DashboardTask & { priority: PriorityResult; blocked: boolean };
 
 export type DashboardProject = {
   id: string;

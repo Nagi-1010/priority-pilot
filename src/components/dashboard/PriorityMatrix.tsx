@@ -1,37 +1,37 @@
 import { Grid2x2 } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import type { DashboardMetrics, Quadrant } from "@/lib/dashboard/metrics";
-import { IMPORTANT_MIN_IMPACT, URGENT_WITHIN_DAYS } from "@/lib/dashboard/metrics";
+import { HIGH_IMPACT_MIN, LOW_EFFORT_MAX } from "@/lib/dashboard/metrics";
 
 const QUADRANTS: { key: Quadrant; title: string; hint: string; box: string; dot: string; count: string }[] = [
   {
-    key: "do",
-    title: "عاجل ومهم",
-    hint: "نفّذها الآن",
+    key: "quick",
+    title: "مكاسب سريعة",
+    hint: "أثر عالٍ بجهد قليل — ابدأ بها",
     box: "bg-critical-50/70 ring-critical-200/70",
     dot: "bg-critical-500",
     count: "bg-critical-600 text-white",
   },
   {
-    key: "plan",
-    title: "مهم غير عاجل",
-    hint: "خطّط لها وحدّد موعدًا",
+    key: "major",
+    title: "مهام كبرى",
+    hint: "أثر عالٍ بجهد كبير — خطّط لها",
     box: "bg-brand-50/80 ring-brand-200/70",
     dot: "bg-brand-500",
     count: "bg-brand-600 text-white",
   },
   {
-    key: "expedite",
-    title: "عاجل أقل أهمية",
-    hint: "أنجزها بسرعة أو فوّضها",
+    key: "fill",
+    title: "مهام خفيفة",
+    hint: "أثر أقل بجهد قليل — في أوقات الفراغ",
     box: "bg-warning-50/80 ring-warning-200/70",
     dot: "bg-warning-500",
     count: "bg-warning-600 text-white",
   },
   {
-    key: "later",
-    title: "لاحقًا",
-    hint: "أجّلها أو أعد تقييمها",
+    key: "thankless",
+    title: "أعد تقييمها",
+    hint: "أثر أقل بجهد كبير — أجّلها أو فوّضها",
     box: "bg-low-50 ring-low-200",
     dot: "bg-low-500",
     count: "bg-low-600 text-white",
@@ -40,7 +40,7 @@ const QUADRANTS: { key: Quadrant; title: string; hint: string; box: string; dot:
 
 const SHOW = 3;
 
-/** 2×2 impact × urgency matrix. In RTL the urgent column sits on the right. */
+/** 2×2 impact × effort matrix (open tasks, highest score first). In RTL the low-effort column sits on the right. */
 export function PriorityMatrix({ matrix }: { matrix: DashboardMetrics["matrix"] }) {
   return (
     <Card aria-labelledby="matrix-heading">
@@ -48,12 +48,12 @@ export function PriorityMatrix({ matrix }: { matrix: DashboardMetrics["matrix"] 
         id="matrix-heading"
         icon={Grid2x2}
         title="مصفوفة الأولويات"
-        description={`مهم: أثر ${IMPORTANT_MIN_IMPACT} فأكثر · عاجل: مستحق خلال ${URGENT_WITHIN_DAYS} أيام`}
+        description={`أثر عالٍ: ${HIGH_IMPACT_MIN} فأكثر · جهد قليل: ${LOW_EFFORT_MAX} فأقل (من 5)`}
       />
       <div className="px-5 pb-5">
         <div className="mb-2 grid grid-cols-2 gap-3 text-center text-[11px] font-semibold tracking-wide text-ink-subtle">
-          <span>عاجل</span>
-          <span>غير عاجل</span>
+          <span>جهد قليل</span>
+          <span>جهد كبير</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {QUADRANTS.map((q) => {

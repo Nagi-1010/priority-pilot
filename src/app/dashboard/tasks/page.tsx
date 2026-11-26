@@ -44,7 +44,7 @@ async function TasksContent({ searchParams }: Pick<PageProps<"/dashboard/tasks">
               </>
             ) : (
               <>
-                <span className="tabular">{totalCount}</span> مهمة، الأقرب موعدًا أولًا
+                <span className="tabular">{totalCount}</span> مهمة، {filters.sort === "due" ? "الأقرب موعدًا أولًا" : "الأعلى أولوية أولًا"}
               </>
             )}
           </p>

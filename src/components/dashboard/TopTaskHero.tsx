@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
+import { ArrowLeft, CalendarClock, Check, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
-import type { DashboardTask } from "@/lib/dashboard/types";
+import type { ScoredTask } from "@/lib/dashboard/types";
 
 const FACTORS = [
   { label: "الأثر", icon: Target },
@@ -12,10 +12,10 @@ const FACTORS = [
 ];
 
 /**
- * "المهمة الأعلى أثرًا الآن" — the single task to start with.
- * Until the priority score lands (Step 3) it shows the first open task by due date, then impact.
+ * "المهمة الأعلى أثرًا الآن" — the highest-scoring open task that isn't waiting on another one,
+ * with the reasons from `scoreTask()`.
  */
-type TopTaskHeroProps = { task?: DashboardTask; projectName?: string; today: string };
+type TopTaskHeroProps = { task?: ScoredTask; projectName?: string; today: string };
 
 export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
   return (
@@ -41,7 +41,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             <div className="flex items-start justify-between gap-3">
               <p className="text-base font-semibold leading-7">{task.title}</p>
               <span className="rounded-md bg-white ring-1 ring-white/20">
-                <PriorityBadge impact={task.impact} />
+                <PriorityBadge level={task.priority.level} score={task.priority.score} />
               </span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-100">
@@ -64,8 +64,23 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
                 </span>
               )}
             </div>
+            {task.priority.reasons.length > 0 && (
+              <div className="mt-3 border-t border-white/15 pt-3">
+                <p className="text-xs font-medium text-brand-200">لماذا هذه المهمة أولًا؟</p>
+                <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                  {task.priority.reasons.map((r) => (
+                    <li key={r} className="inline-flex items-center gap-1 text-xs text-white">
+                      <Check className="size-3.5 text-brand-200" aria-hidden="true" />
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
-              <span>مؤقتًا حسب الموعد والأثر — محرّك الأولويات قادم قريبًا.</span>
+              <span>
+                درجة الأولوية <span className="tabular font-semibold text-white">{task.priority.score}</span> من 100
+              </span>
               <Link
                 href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
                 className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:underline"

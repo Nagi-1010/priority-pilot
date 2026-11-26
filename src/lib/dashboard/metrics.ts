@@ -1,12 +1,16 @@
+import { byPriority, withPriority, type DependencyRow } from "@/lib/priority/score";
 import { addDays, daysBetween, weekRange } from "./dates";
-import type { DashboardProject, DashboardTask } from "./types";
+import type { DashboardProject, DashboardTask, ScoredTask } from "./types";
 
-/** Due within this many days (or overdue) counts as "urgent" in the matrix. */
-export const URGENT_WITHIN_DAYS = 3;
-/** Impact at or above this counts as "important". */
-export const IMPORTANT_MIN_IMPACT = 4;
+/** Impact at or above this counts as "high impact" in the matrix. */
+export const HIGH_IMPACT_MIN = 4;
+/** Effort at or below this counts as "low effort" in the matrix. */
+export const LOW_EFFORT_MAX = 2;
+/** How many tasks "مهام اليوم" shows. */
+export const TODAY_LIMIT = 5;
 
-export type Quadrant = "do" | "plan" | "expedite" | "later";
+/** Impact × effort quadrants. */
+export type Quadrant = "quick" | "major" | "fill" | "thankless";
 
 export type ProjectProgress = {
   project: DashboardProject;
@@ -23,50 +27,42 @@ export type DashboardMetrics = {
   overdueCount: number;
   criticalCount: number;
   week: { done: number; total: number; percent: number | null };
-  todayList: DashboardTask[];
-  overdue: DashboardTask[];
-  matrix: Record<Quadrant, DashboardTask[]>;
-  upcoming: { date: string; tasks: DashboardTask[] }[];
+  /** Highest-scoring open task that isn't waiting on another one. */
+  topTask: ScoredTask | undefined;
+  /** Top unblocked open tasks by score. */
+  todayList: ScoredTask[];
+  overdue: ScoredTask[];
+  matrix: Record<Quadrant, ScoredTask[]>;
+  upcoming: { date: string; tasks: ScoredTask[] }[];
   projects: ProjectProgress[];
 };
 
-const isOpen = (t: DashboardTask) => t.status !== "done";
-
-/** Earlier due date first, then higher impact. Tasks without a date go last. */
-export function byDueThenImpact(a: DashboardTask, b: DashboardTask) {
-  if (a.due_date !== b.due_date) {
-    if (!a.due_date) return 1;
-    if (!b.due_date) return -1;
-    return a.due_date < b.due_date ? -1 : 1;
-  }
-  return b.impact - a.impact;
-}
-
-export function quadrantOf(task: DashboardTask, today: string): Quadrant {
-  const important = task.impact >= IMPORTANT_MIN_IMPACT;
-  const urgent = task.due_date !== null && daysBetween(today, task.due_date) <= URGENT_WITHIN_DAYS;
-  if (urgent && important) return "do";
-  if (important) return "plan";
-  if (urgent) return "expedite";
-  return "later";
+export function quadrantOf(task: Pick<DashboardTask, "impact" | "effort">): Quadrant {
+  const high = task.impact >= HIGH_IMPACT_MIN;
+  const easy = task.effort <= LOW_EFFORT_MAX;
+  if (high) return easy ? "quick" : "major";
+  return easy ? "fill" : "thankless";
 }
 
 export function computeMetrics(
   tasks: DashboardTask[],
   projects: DashboardProject[],
+  dependencies: DependencyRow[],
   today: string,
 ): DashboardMetrics {
-  const open = tasks.filter(isOpen).sort(byDueThenImpact);
+  const open = withPriority(tasks, dependencies, today)
+    .filter((t) => t.status !== "done")
+    .sort(byPriority);
+  const ready = open.filter((t) => !t.blocked);
 
   const overdue = open.filter((t) => t.due_date !== null && t.due_date < today);
-  const todayList = open.filter((t) => t.due_date !== null && t.due_date <= today);
 
   const { start, end } = weekRange(today);
   const thisWeek = tasks.filter((t) => t.due_date !== null && t.due_date >= start && t.due_date <= end);
   const weekDone = thisWeek.filter((t) => t.status === "done").length;
 
-  const matrix: Record<Quadrant, DashboardTask[]> = { do: [], plan: [], expedite: [], later: [] };
-  for (const t of open) matrix[quadrantOf(t, today)].push(t);
+  const matrix: Record<Quadrant, ScoredTask[]> = { quick: [], major: [], fill: [], thankless: [] };
+  for (const t of open) matrix[quadrantOf(t)].push(t);
 
   const upcoming = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(today, i);
@@ -92,13 +88,14 @@ export function computeMetrics(
     openCount: open.length,
     dueTodayCount: open.filter((t) => t.due_date === today).length,
     overdueCount: overdue.length,
-    criticalCount: open.filter((t) => t.impact >= 5).length,
+    criticalCount: open.filter((t) => t.priority.level === "حرجة").length,
     week: {
       done: weekDone,
       total: thisWeek.length,
       percent: thisWeek.length ? Math.round((weekDone / thisWeek.length) * 100) : null,
     },
-    todayList,
+    topTask: ready[0],
+    todayList: ready.slice(0, TODAY_LIMIT),
     overdue,
     matrix,
     upcoming,
@@ -110,7 +107,7 @@ export function computeMetrics(
 export function focusMessage(m: DashboardMetrics): string {
   if (m.totalCount === 0) return "ابدأ بإضافة مشروعك الأول ومهامه، وسنرتّبها لك حسب الأثر والموعد النهائي.";
   if (m.overdueCount > 0) return `لديك مهام متأخرة (${m.overdueCount}) — ابدأ بها قبل أي شيء آخر.`;
-  if (m.dueTodayCount > 0) return `مهام مستحقة اليوم: ${m.dueTodayCount}. ركّز على الأعلى أثرًا أولًا.`;
+  if (m.dueTodayCount > 0) return `مهام مستحقة اليوم: ${m.dueTodayCount}. ركّز على الأعلى أولوية أولًا.`;
   if (m.openCount === 0) return "أنجزت كل مهامك المفتوحة — عمل رائع!";
   return "لا مهام عاجلة اليوم — وقت مناسب للتقدّم في المهام المهمة غير العاجلة.";
 }

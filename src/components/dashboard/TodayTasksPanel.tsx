@@ -2,22 +2,19 @@ import Link from "next/link";
 import { ArrowLeft, CalendarCheck, Coffee } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { DashboardTask } from "@/lib/dashboard/types";
+import type { ScoredTask } from "@/lib/dashboard/types";
 import { TaskRow } from "./TaskRow";
 
-const LIMIT = 6;
-
-type Props = { tasks: DashboardTask[]; today: string; projectNames: Map<string, string> };
+type Props = { tasks: ScoredTask[]; today: string; projectNames: Map<string, string> };
 
 export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
-  const shown = tasks.slice(0, LIMIT);
   return (
     <Card aria-labelledby="today-heading" className="flex flex-col">
       <CardHeader
         id="today-heading"
         icon={CalendarCheck}
         title="مهام اليوم"
-        description="المستحقة اليوم والمتأخرة، الأقدم موعدًا أولًا"
+        description="أعلى المهام أولوية مما يمكن البدء به الآن"
         action={
           <Link
             href="/dashboard/today"
@@ -28,17 +25,17 @@ export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
           </Link>
         }
       />
-      {shown.length === 0 ? (
+      {tasks.length === 0 ? (
         <div className="px-5 pb-5">
           <EmptyState
             icon={Coffee}
-            title="لا مهام مستحقة اليوم"
-            description="عندما تضيف مهامًا بمواعيد نهائية، ستظهر هنا مهام اليوم والمتأخر منها."
+            title="لا مهام جاهزة للتنفيذ"
+            description="أضف مهامًا مفتوحة، أو أنجز المهام التي تنتظرها غيرها، لتظهر هنا مرتّبة حسب الأولوية."
           />
         </div>
       ) : (
         <ul className="divide-y divide-line border-t border-line">
-          {shown.map((t) => (
+          {tasks.map((t) => (
             <TaskRow
               key={t.id}
               task={t}
@@ -46,9 +43,6 @@ export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
               projectName={t.project_id ? projectNames.get(t.project_id) : undefined}
             />
           ))}
-          {tasks.length > LIMIT && (
-            <li className="px-5 py-2.5 text-center text-xs text-ink-subtle">و{tasks.length - LIMIT} مهام أخرى</li>
-          )}
         </ul>
       )}
     </Card>

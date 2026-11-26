@@ -12,7 +12,7 @@ import { ProjectProgress } from "@/components/dashboard/ProjectProgress";
 import { TodayTasksPanel } from "@/components/dashboard/TodayTasksPanel";
 import { TopTaskHero } from "@/components/dashboard/TopTaskHero";
 import { UpcomingTimeline } from "@/components/dashboard/UpcomingTimeline";
-import { byDueThenImpact, computeMetrics, focusMessage } from "@/lib/dashboard/metrics";
+import { computeMetrics, focusMessage } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
 
 export const metadata: Metadata = { title: "لوحة التحكم" };
@@ -28,11 +28,10 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const { user, today, tasks, projects, loadError } = await getDashboardData();
-  const metrics = computeMetrics(tasks, projects, today);
+  const { user, today, tasks, projects, dependencies, loadError } = await getDashboardData();
+  const metrics = computeMetrics(tasks, projects, dependencies, today);
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
-  // Placeholder pick until Step 3's priority score: open tasks are already sorted by due date, then impact.
-  const topTask = metrics.todayList[0] ?? tasks.filter((t) => t.status !== "done").sort(byDueThenImpact)[0];
+  const topTask = metrics.topTask;
 
   return (
     <div className="animate-fade-in space-y-6">

@@ -64,6 +64,8 @@ src/
                             # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats)
     tasks/                  # validation.ts (project/task validators + Arabic labels), queries.ts
                             # (getTaskFormOptions, getTasksPage, parseTaskFilters), seed.ts (demo data)
+    priority/               # score.ts: pure scoreTask() → { score 0–100, level, reasons[] }, weights as
+                            # constants; withPriority() (scores a list + `blocked`), byPriority sort
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
 supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 ```
@@ -78,12 +80,17 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
   - neutrals (slate): `canvas`, `surface`, `surface-muted`, `line`, `line-strong`, `ink`, `ink-muted`, `ink-subtle`
   - accent: `brand-50…900` (indigo), plus `violet-500/600` for AI touches
   - feedback: `danger-*`, `success-*`, `warning-*`, `info-*`; overdue uses `danger-*`
-  - priority: `critical-*` (impact 5 · حرج), `high-*` (4 · عالٍ), `medium-*` (3 · متوسط), `low-*` (1–2 · منخفض);
-    use `priorityFromImpact()` / `<PriorityBadge>` instead of re-mapping by hand
+  - priority: `critical-*` (حرجة), `high-*` (عالية), `medium-*` (متوسطة), `low-*` (منخفضة), from the computed level;
+    use `<PriorityBadge level score?>` / `PRIORITY_TONE[level]` instead of re-mapping by hand
   - `shadow-card`, `shadow-card-hover`, `shadow-popover`, `shadow-brand`; `animate-fade-in`, `animate-pop-in`,
     `animate-drawer-in`, `animate-shimmer`; the `tabular` utility for numbers
   - Dates: Gregorian calendar with Latin digits (`ar-u-ca-gregory-nu-latn`), "today" in `Asia/Riyadh` (`lib/dashboard/dates.ts`).
 - **Dashboard data:** sections show real DB numbers only (zeros and empty states when empty; never fake numbers).
+- **Priority:** computed on the server on every request with `withPriority()` from `lib/priority/score.ts`
+  (impact 40 + effort 15 + urgency ≤30 + "تعطّل مهام أخرى" 15 − 25 if waiting on an unfinished dependency;
+  levels at 70/50/30). The `priority_score` / `ai_reason` columns are not written yet. "Blocked" = has a not-done
+  prerequisite; the hero and "مهام اليوم" (top 5) skip blocked tasks. "كل المهام" sorts by score (`?sort=due` for date),
+  done tasks last. The matrix is impact (≥4) × effort (≤2).
   Add new navigation pages to `components/shell/nav.ts`, under `/dashboard/*` so the proxy guards them.
 - **Persona:** the demo user is **محمد عبدالله** (use this name in copy, placeholders and seeds).
 - **Next 16 specifics:**
@@ -122,7 +129,8 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
    data-ready dashboard sections, split auth pages, persona → محمد عبدالله
 2. ✅ **Task input & display**: project + task CRUD (modal forms, dependencies, quick status), "كل المهام" with
    filters/search, dev seed, dashboard fed by real data (hero picks by due date + impact until Step 3)
-3. ⬜ **Priority scoring + "today" list**: compute `priority_score` from impact, effort, deadline and blockers; show the top tasks for today
+3. ✅ **Priority scoring + "today" list**: pure `scoreTask()` (score, level, Arabic reasons), real levels in every badge,
+   score sort in "كل المهام", hero + top-5 "مهام اليوم" from unblocked tasks, impact × effort matrix
 4. ⬜ **Claude AI explanations + conflict detection**: fill `ai_reason` ("why this task first") and flag conflicts
 5. ⬜ **Overdue alerts + design polish**
 6. ⬜ **Deploy (Vercel) + realistic demo data**

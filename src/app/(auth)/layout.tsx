@@ -12,9 +12,9 @@ const BENEFITS = [
 
 // Illustrative preview only (decorative, hidden from assistive tech).
 const PREVIEW = [
-  { title: "اعتماد تصميم واجهة الدفع", impact: 5 },
-  { title: "مراجعة عقد المورّد", impact: 4 },
-  { title: "تحديث خطة الإطلاق", impact: 3 },
+  { title: "اعتماد تصميم واجهة الدفع", level: "حرجة" as const },
+  { title: "مراجعة عقد المورّد", level: "عالية" as const },
+  { title: "تحديث خطة الإطلاق", level: "متوسطة" as const },
 ];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -72,7 +72,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.title}</span>
-                  <PriorityBadge impact={p.impact} />
+                  <PriorityBadge level={p.level} />
                 </li>
               ))}
             </ul>

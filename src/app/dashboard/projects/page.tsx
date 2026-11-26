@@ -34,8 +34,8 @@ export default function ProjectsPage() {
 }
 
 async function ProjectsContent() {
-  const { tasks, projects, today, loadError } = await getDashboardData();
-  const progress = computeMetrics(tasks, projects, today).projects;
+  const { tasks, projects, dependencies, today, loadError } = await getDashboardData();
+  const progress = computeMetrics(tasks, projects, dependencies, today).projects;
   const openByProject = new Map<string, number>();
   for (const t of tasks) {
     if (t.project_id && t.status !== "done") openByProject.set(t.project_id, (openByProject.get(t.project_id) ?? 0) + 1);

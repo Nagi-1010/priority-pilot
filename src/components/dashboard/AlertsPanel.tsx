@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
-import type { DashboardTask } from "@/lib/dashboard/types";
+import type { ScoredTask } from "@/lib/dashboard/types";
 
 const SHOW = 4;
 
@@ -11,7 +11,7 @@ const SHOW = 4;
  * Overdue tasks (real data) + AI-detected conflicts.
  * Conflict detection (dependency clashes, overloaded assignees, impossible deadlines) arrives in Step 4.
  */
-export function AlertsPanel({ overdue, today }: { overdue: DashboardTask[]; today: string }) {
+export function AlertsPanel({ overdue, today }: { overdue: ScoredTask[]; today: string }) {
   return (
     <Card aria-labelledby="alerts-heading" className="flex flex-col">
       <CardHeader

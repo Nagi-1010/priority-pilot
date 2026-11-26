@@ -1,27 +1,20 @@
+import type { PriorityLevel } from "@/lib/priority/score";
 import { Badge, type BadgeTone } from "./Badge";
 
-export type PriorityLevel = "critical" | "high" | "medium" | "low";
-
-export const PRIORITY_LABELS: Record<PriorityLevel, string> = {
-  critical: "حرج",
-  high: "عالٍ",
-  medium: "متوسط",
-  low: "منخفض",
+/** Badge tone (and `critical-*`… token family) for each computed priority level. */
+export const PRIORITY_TONE: Record<PriorityLevel, "critical" | "high" | "medium" | "low"> = {
+  حرجة: "critical",
+  عالية: "high",
+  متوسطة: "medium",
+  منخفضة: "low",
 };
 
-/** Maps a task's impact (1–5) to a priority level. */
-export function priorityFromImpact(impact: number): PriorityLevel {
-  if (impact >= 5) return "critical";
-  if (impact === 4) return "high";
-  if (impact === 3) return "medium";
-  return "low";
-}
-
-export function PriorityBadge({ impact }: { impact: number }) {
-  const level = priorityFromImpact(impact);
+/** Shows the level from `scoreTask()`; pass `score` to show the number too ("حرجة · 86"). */
+export function PriorityBadge({ level, score }: { level: PriorityLevel; score?: number }) {
   return (
-    <Badge tone={level as BadgeTone} dot>
-      {PRIORITY_LABELS[level]}
+    <Badge tone={PRIORITY_TONE[level] as BadgeTone} dot>
+      {level}
+      {score !== undefined && <span className="tabular opacity-70">· {score}</span>}
     </Badge>
   );
 }
