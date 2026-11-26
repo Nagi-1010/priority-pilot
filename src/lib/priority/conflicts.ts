@@ -1,0 +1,166 @@
+import { daysBetween, formatShortDate, relativeDueLabel } from "@/lib/dashboard/dates";
+import type { DependencyRow } from "./score";
+
+/**
+ * Deterministic conflict detection (no AI). Pure: same input → same output.
+ * Claude only rewrites/ranks what this finds; it never sees the whole database.
+ */
+
+export const CONFLICT_TYPES = [
+  "dependency_order", // a task is due before a task it depends on
+  "circular_dependency",
+  "overloaded_day", // open effort due on one day > DAY_CAPACITY_HOURS
+  "missing_deadline", // high impact, no due date
+  "overdue_blocker", // overdue and other tasks wait on it
+] as const;
+export type ConflictType = (typeof CONFLICT_TYPES)[number];
+export type Severity = "high" | "medium" | "low";
+
+export type Conflict = {
+  type: ConflictType;
+  task_ids: string[];
+  severity: Severity;
+  message_ar: string;
+  suggestion_ar: string;
+  /** Machine-readable facts sent to Claude along with the message (dates, hours…). */
+  facts: Record<string, string | number>;
+};
+
+/** Effort scale 1–5 → estimated hours (سهل جدًا ≈ ساعة … كبير جدًا ≈ يوم عمل). */
+export const EFFORT_HOURS = [1, 2, 4, 6, 8] as const;
+export const DAY_CAPACITY_HOURS = 6;
+export const HIGH_IMPACT_MIN = 4;
+
+export type ConflictTask = {
+  id: string;
+  title: string;
+  status: string;
+  due_date: string | null;
+  impact: number;
+  effort: number;
+  blocks_others: boolean;
+};
+
+export const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
+
+const hoursOf = (effort: number) => EFFORT_HOURS[Math.min(5, Math.max(1, Math.round(effort))) - 1];
+const quote = (t: ConflictTask) => `«${t.title}»`;
+const othersLabel = (n: number) =>
+  n === 0 ? "مهام أخرى" : n === 1 ? "مهمة أخرى" : n === 2 ? "مهمتين أخريين" : n <= 10 ? `${n} مهام أخرى` : `${n} مهمة أخرى`;
+
+/** Each cycle once, as a list of task ids in dependency order. */
+function findCycles(deps: DependencyRow[], ids: Set<string>): string[][] {
+  const graph = new Map<string, string[]>();
+  for (const d of deps) {
+    if (!ids.has(d.task_id) || !ids.has(d.depends_on_task_id)) continue;
+    graph.set(d.task_id, [...(graph.get(d.task_id) ?? []), d.depends_on_task_id]);
+  }
+  const state = new Map<string, "visiting" | "done">();
+  const stack: string[] = [];
+  const cycles = new Map<string, string[]>();
+
+  const visit = (id: string) => {
+    state.set(id, "visiting");
+    stack.push(id);
+    for (const next of graph.get(id) ?? []) {
+      if (state.get(next) === "visiting") {
+        const cycle = stack.slice(stack.indexOf(next));
+        cycles.set([...cycle].sort().join("|"), cycle);
+      } else if (!state.has(next)) visit(next);
+    }
+    stack.pop();
+    state.set(id, "done");
+  };
+  for (const id of graph.keys()) if (!state.has(id)) visit(id);
+  return [...cycles.values()];
+}
+
+export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], today: string): Conflict[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const isOpen = (t: ConflictTask) => t.status !== "done";
+  const conflicts: Conflict[] = [];
+
+  // أ) Due before one of its prerequisites.
+  for (const d of deps) {
+    const task = byId.get(d.task_id);
+    const pre = byId.get(d.depends_on_task_id);
+    if (!task || !pre || !isOpen(task) || !isOpen(pre) || !task.due_date || !pre.due_date) continue;
+    if (task.due_date >= pre.due_date) continue;
+    conflicts.push({
+      type: "dependency_order",
+      task_ids: [task.id, pre.id],
+      severity: "high",
+      message_ar: `${quote(task)} مستحقة في ${formatShortDate(task.due_date)}، لكنها تعتمد على ${quote(pre)} المستحقة لاحقًا في ${formatShortDate(pre.due_date)}.`,
+      suggestion_ar: `قدّم موعد ${quote(pre)} أو أخّر موعد ${quote(task)} إلى ما بعده.`,
+      facts: { task_due: task.due_date, prerequisite_due: pre.due_date },
+    });
+  }
+
+  // ب) Circular dependencies (saveTask blocks new ones, but old/imported data may have them).
+  for (const cycle of findCycles(deps, new Set(byId.keys()))) {
+    const names = cycle.map((id) => quote(byId.get(id)!)).join(" ← ");
+    conflicts.push({
+      type: "circular_dependency",
+      task_ids: cycle,
+      severity: "high",
+      message_ar: `اعتماد دائري: ${names} — لا يمكن أن تبدأ أي منها قبل الأخرى.`,
+      suggestion_ar: "احذف أحد روابط الاعتماد بينها لكسر الحلقة.",
+      facts: { cycle_length: cycle.length },
+    });
+  }
+
+  // ج) Days (today onward) with more open effort due than one person-day.
+  const byDay = new Map<string, ConflictTask[]>();
+  for (const t of tasks) {
+    if (!isOpen(t) || !t.due_date || t.due_date < today) continue;
+    byDay.set(t.due_date, [...(byDay.get(t.due_date) ?? []), t]);
+  }
+  for (const [day, list] of [...byDay].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const hours = list.reduce((sum, t) => sum + hoursOf(t.effort), 0);
+    if (hours <= DAY_CAPACITY_HOURS || list.length < 2) continue;
+    conflicts.push({
+      type: "overloaded_day",
+      task_ids: list.map((t) => t.id),
+      severity: hours >= DAY_CAPACITY_HOURS * 2 ? "high" : "medium",
+      message_ar: `يوم ${formatShortDate(day)} مزدحم: ${list.length} مهام بجهد تقديري ${hours} ساعات (الحد ${DAY_CAPACITY_HOURS}).`,
+      suggestion_ar: "وزّع بعض هذه المهام على أيام أخرى أو على أعضاء آخرين في الفريق.",
+      facts: { day, estimated_hours: hours, capacity_hours: DAY_CAPACITY_HOURS },
+    });
+  }
+
+  // د) High impact without a deadline.
+  for (const t of tasks) {
+    if (!isOpen(t) || t.due_date || t.impact < HIGH_IMPACT_MIN) continue;
+    conflicts.push({
+      type: "missing_deadline",
+      task_ids: [t.id],
+      severity: "medium",
+      message_ar: `${quote(t)} أثرها ${t.impact >= 5 ? "حرج" : "عالٍ"} (${t.impact}/5) لكن بلا موعد نهائي، فقد تتأخر دون أن يلاحظ أحد.`,
+      suggestion_ar: "حدّد لها موعدًا نهائيًا واقعيًا.",
+      facts: { impact: t.impact },
+    });
+  }
+
+  // هـ) Overdue and blocking other open tasks.
+  const openDependents = new Map<string, number>();
+  for (const d of deps) {
+    const dependent = byId.get(d.task_id);
+    if (dependent && isOpen(dependent)) openDependents.set(d.depends_on_task_id, (openDependents.get(d.depends_on_task_id) ?? 0) + 1);
+  }
+  for (const t of tasks) {
+    if (!isOpen(t) || !t.due_date || t.due_date >= today) continue;
+    const waiting = openDependents.get(t.id) ?? 0;
+    if (!waiting && !t.blocks_others) continue;
+    const blockedIds = deps.filter((d) => d.depends_on_task_id === t.id && byId.get(d.task_id) && isOpen(byId.get(d.task_id)!)).map((d) => d.task_id);
+    conflicts.push({
+      type: "overdue_blocker",
+      task_ids: [t.id, ...blockedIds],
+      severity: "high",
+      message_ar: `${quote(t)} ${relativeDueLabel(t.due_date, today)} وتعطّل ${othersLabel(waiting)}.`,
+      suggestion_ar: "عالج سبب التأخير اليوم، أو أعد جدولة المهام المعتمدة عليها.",
+      facts: { due: t.due_date, overdue_days: daysBetween(t.due_date, today), waiting_tasks: waiting },
+    });
+  }
+
+  return conflicts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+}

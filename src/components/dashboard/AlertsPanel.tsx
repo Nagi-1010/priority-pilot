@@ -7,11 +7,10 @@ import type { ScoredTask } from "@/lib/dashboard/types";
 
 const SHOW = 4;
 
-/**
- * Overdue tasks (real data) + AI-detected conflicts.
- * Conflict detection (dependency clashes, overloaded assignees, impossible deadlines) arrives in Step 4.
- */
-export function AlertsPanel({ overdue, today }: { overdue: ScoredTask[]; today: string }) {
+/** Overdue tasks (real data) + a link to «تعارضات تحتاج انتباهك» below. */
+type AlertsPanelProps = { overdue: ScoredTask[]; today: string; conflictsCount: number };
+
+export function AlertsPanel({ overdue, today, conflictsCount }: AlertsPanelProps) {
   return (
     <Card aria-labelledby="alerts-heading" className="flex flex-col">
       <CardHeader
@@ -48,13 +47,18 @@ export function AlertsPanel({ overdue, today }: { overdue: ScoredTask[]; today: 
           </ul>
         )}
 
-        <div className="mt-auto flex items-start gap-2.5 rounded-xl border border-dashed border-brand-200 bg-brand-50/50 px-3 py-2.5">
+        <a
+          href="#conflicts"
+          className="mt-auto flex items-start gap-2.5 rounded-xl border border-dashed border-brand-200 bg-brand-50/50 px-3 py-2.5 hover:bg-brand-50"
+        >
           <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden="true" />
           <p className="text-xs leading-5 text-ink-muted">
-            <span className="font-medium text-brand-700">كشف التعارضات الذكي قريبًا:</span> تبعيات متضاربة، ضغط على
-            شخص واحد، ومواعيد يستحيل تحقيقها.
+            <span className="font-medium text-brand-700">
+              {conflictsCount > 0 ? `${conflictsCount} تعارضات تحتاج انتباهك` : "لا تعارضات في الجدول"}
+            </span>{" "}
+            — تبعيات متضاربة، أيام مزدحمة، ومهام مهمة بلا موعد.
           </p>
-        </div>
+        </a>
       </div>
     </Card>
   );

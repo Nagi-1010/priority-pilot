@@ -13,6 +13,10 @@ export type DashboardTask = {
   assignee_name: string | null;
   blocks_others: boolean;
   updated_at: string;
+  /** Score at the time Claude explained the task (Postgres numeric → may arrive as a string). */
+  priority_score: number | string | null;
+  /** Claude's saved "why this task first"; only written by the explain button. */
+  ai_reason: string | null;
 };
 
 /** A task with its computed priority. `blocked` = waits on a not-done dependency. */

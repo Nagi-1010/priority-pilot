@@ -1,8 +1,15 @@
-import { Sparkles } from "lucide-react";
+import { ArrowLeft, GitPullRequestArrow, Sparkles, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 
-/** Placeholder for Claude's "why this task first" insight (Step 4). */
-export function AiInsightCard() {
+type AiInsightCardProps = {
+  /** Whether the server has a Claude key (only the boolean reaches the page, never the key). */
+  enabled: boolean;
+  conflictsCount: number;
+  highConflicts: number;
+};
+
+/** What Claude does in the app, and where to trigger it. Calls happen only on the buttons. */
+export function AiInsightCard({ enabled, conflictsCount, highConflicts }: AiInsightCardProps) {
   return (
     <section
       aria-labelledby="ai-heading"
@@ -19,19 +26,38 @@ export function AiInsightCard() {
               رؤية الذكاء الاصطناعي
             </h2>
           </div>
-          <Badge tone="brand">قريبًا</Badge>
+          <Badge tone={enabled ? "success" : "neutral"} dot>
+            {enabled ? "مفعّل" : "غير مفعّل"}
+          </Badge>
         </div>
 
         <p className="relative mt-4 text-sm leading-6 text-ink-muted">
-          سيحلّل Claude مهامك ويشرح لك بلغة واضحة <span className="font-medium text-ink">لماذا تبدأ بمهمة دون أخرى</span>،
-          وينبّهك إلى التعارضات قبل أن تؤخّر التسليم.
+          يشرح Claude <span className="font-medium text-ink">لماذا تبدأ بمهمة دون أخرى</span>، ويرتّب التعارضات مع
+          اقتراح عملي لكل منها. لا يُستدعى إلا حين تضغط الزر.
         </p>
 
-        <div className="relative mt-5 space-y-2" aria-hidden="true">
-          <div className="h-2 w-11/12 rounded-full bg-gradient-to-l from-brand-100 to-transparent" />
-          <div className="h-2 w-3/4 rounded-full bg-gradient-to-l from-brand-100 to-transparent" />
-          <div className="h-2 w-1/2 rounded-full bg-gradient-to-l from-brand-100 to-transparent" />
-        </div>
+        <ul className="relative mt-4 space-y-2 text-sm">
+          <li className="flex items-center gap-2 text-ink-muted">
+            <Zap className="size-4 text-brand-500" aria-hidden="true" />
+            «اشرح بالذكاء الاصطناعي» في بطاقة المهمة الأعلى أثرًا
+          </li>
+          <li>
+            <a href="#conflicts" className="flex items-center gap-2 text-ink-muted hover:text-ink">
+              <GitPullRequestArrow className="size-4 text-violet-600" aria-hidden="true" />
+              <span>
+                تعارضات مكتشفة: <span className="tabular font-semibold text-ink">{conflictsCount}</span>
+                {highConflicts > 0 && <span className="text-danger-700"> ({highConflicts} عالية)</span>}
+              </span>
+              <ArrowLeft className="ms-auto size-3.5" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+
+        {!enabled && (
+          <p className="relative mt-auto pt-4 text-xs leading-5 text-ink-subtle">
+            أضف ANTHROPIC_API_KEY في إعدادات الخادم لتفعيله. حتى ذلك الحين تعرض اللوحة التحليل المحسوب تلقائيًا.
+          </p>
+        )}
       </div>
     </section>
   );

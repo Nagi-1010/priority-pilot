@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, CalendarClock, Check, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
+import { ExplainPanel } from "@/components/ai/ExplainPanel";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
 import type { ScoredTask } from "@/lib/dashboard/types";
@@ -77,6 +78,13 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
                 </ul>
               </div>
             )}
+            <ExplainPanel
+              key={task.id}
+              taskId={task.id}
+              savedReason={task.ai_reason}
+              savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
+              currentScore={task.priority.score}
+            />
             <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
               <span>
                 درجة الأولوية <span className="tabular font-semibold text-white">{task.priority.score}</span> من 100

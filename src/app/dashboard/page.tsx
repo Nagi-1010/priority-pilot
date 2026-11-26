@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { AiInsightCard } from "@/components/dashboard/AiInsightCard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
+import { ConflictsPanel } from "@/components/dashboard/ConflictsPanel";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { Greeting } from "@/components/dashboard/Greeting";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
@@ -14,6 +15,7 @@ import { TopTaskHero } from "@/components/dashboard/TopTaskHero";
 import { UpcomingTimeline } from "@/components/dashboard/UpcomingTimeline";
 import { computeMetrics, focusMessage } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
+import { detectConflicts } from "@/lib/priority/conflicts";
 
 export const metadata: Metadata = { title: "لوحة التحكم" };
 
@@ -32,6 +34,16 @@ async function DashboardContent() {
   const metrics = computeMetrics(tasks, projects, dependencies, today);
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
   const topTask = metrics.topTask;
+  // Rule-based conflicts on every request (no AI); Claude only runs from the panel button.
+  const conflicts = detectConflicts(tasks, dependencies, today).map((c) => ({
+    type: c.type,
+    task_ids: c.task_ids,
+    severity: c.severity,
+    message_ar: c.message_ar,
+    suggestion_ar: c.suggestion_ar,
+    source: "rules" as const,
+  }));
+  const highConflicts = conflicts.filter((c) => c.severity === "high").length;
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -56,15 +68,21 @@ async function DashboardContent() {
             today={today}
           />
         </div>
-        <AiInsightCard />
+        <AiInsightCard
+          enabled={Boolean(process.env.ANTHROPIC_API_KEY)}
+          conflictsCount={conflicts.length}
+          highConflicts={highConflicts}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TodayTasksPanel tasks={metrics.todayList} today={today} projectNames={projectNames} />
         </div>
-        <AlertsPanel overdue={metrics.overdue} today={today} />
+        <AlertsPanel overdue={metrics.overdue} today={today} conflictsCount={conflicts.length} />
       </div>
+
+      <ConflictsPanel conflicts={conflicts} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

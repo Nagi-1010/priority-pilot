@@ -22,7 +22,17 @@ export const LEVEL_THRESHOLDS = { critical: 70, high: 50, medium: 30 } as const;
 export type PriorityLevel = "حرجة" | "عالية" | "متوسطة" | "منخفضة";
 export type Urgency = keyof typeof URGENCY_POINTS;
 
-export type PriorityResult = { score: number; level: PriorityLevel; reasons: string[] };
+/** Points each factor contributed (before clamping to 0–100). Sent to Claude for "لماذا أولًا؟". */
+export type ScoreBreakdown = {
+  impact: number;
+  urgency: number;
+  urgencyKind: Urgency;
+  blocksOthers: number;
+  effort: number;
+  dependencyPenalty: number;
+};
+
+export type PriorityResult = { score: number; level: PriorityLevel; reasons: string[]; breakdown: ScoreBreakdown };
 
 export type ScoreInput = {
   impact: number;
@@ -100,8 +110,18 @@ export function scoreTask(task: ScoreInput, today: string, openDependencies = 0)
   if (urgency === "none") reasons.push("بلا موعد نهائي");
   if (effort >= 5) reasons.push("تحتاج جهدًا كبيرًا");
 
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const breakdown: ScoreBreakdown = {
+    impact: round1(parts[0].points),
+    urgency: parts[1].points,
+    urgencyKind: urgency,
+    blocksOthers: parts[2].points,
+    effort: round1(parts[3].points),
+    dependencyPenalty: openDependencies > 0 ? -OPEN_DEPENDENCY_PENALTY : 0,
+  };
+
   score = Math.round(Math.min(100, Math.max(0, score)));
-  return { score, level: levelOf(score), reasons };
+  return { score, level: levelOf(score), reasons, breakdown };
 }
 
 export type DependencyRow = { task_id: string; depends_on_task_id: string };

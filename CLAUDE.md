@@ -42,6 +42,7 @@ src/
       layout.tsx            # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
       page.tsx              # overview: KPIs, hero, today, matrix, upcoming, alerts, projects, AI card
       actions.ts            # Server Actions: save/delete project & task, setTaskStatus, seedDemoData (dev only)
+      ai-actions.ts         # Server Actions: explainTaskAction (saves ai_reason + priority_score), analyzeConflictsAction
       tasks/                # "كل المهام": list + filters (?q, ?project, ?status), edit/delete/quick status
       projects/             # project cards with progress, create/edit/delete
       today|priorities|alerts|reports|settings/
@@ -53,6 +54,7 @@ src/
     shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
                             # PageTitle, SearchField, NotificationBell, UserMenu, ComingSoon
     dashboard/              # one file per dashboard section + DashboardSkeleton
+    ai/                     # ExplainPanel («اشرح بالذكاء الاصطناعي» inside the hero; ConflictsPanel lives in dashboard/)
     auth/                   # LoginForm, SignupForm, useClientValidation (generic, reused by task/project forms)
     tasks/                  # TaskForm, TaskDialog, NewTaskButton, NewTaskLauncher (top bar), TaskList,
                             # TaskActions (StatusSelect, edit/delete), TaskFilters, SeedButton
@@ -66,6 +68,9 @@ src/
                             # (getTaskFormOptions, getTasksPage, parseTaskFilters), seed.ts (demo data)
     priority/               # score.ts: pure scoreTask() → { score 0–100, level, reasons[] }, weights as
                             # constants; withPriority() (scores a list + `blocked`), byPriority sort
+                            # conflicts.ts: pure detectConflicts() (5 rule types, Arabic message + suggestion)
+    ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, Arabic failure notices),
+                            # explain.ts (why-first prompt), conflicts.ts (JSON schema + validation/merge)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
 supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 ```
@@ -88,7 +93,7 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
 - **Dashboard data:** sections show real DB numbers only (zeros and empty states when empty; never fake numbers).
 - **Priority:** computed on the server on every request with `withPriority()` from `lib/priority/score.ts`
   (impact 40 + effort 15 + urgency ≤30 + "تعطّل مهام أخرى" 15 − 25 if waiting on an unfinished dependency;
-  levels at 70/50/30). The `priority_score` / `ai_reason` columns are not written yet. "Blocked" = has a not-done
+  levels at 70/50/30); `breakdown` holds each factor's points. "Blocked" = has a not-done
   prerequisite; the hero and "مهام اليوم" (top 5) skip blocked tasks. "كل المهام" sorts by score (`?sort=due` for date),
   done tasks last. The matrix is impact (≥4) × effort (≤2).
   Add new navigation pages to `components/shell/nav.ts`, under `/dashboard/*` so the proxy guards them.
@@ -105,6 +110,17 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
   - "+ مهمة جديدة" opens a modal on any page: `TopBar` renders `<NewTaskLauncher>` (loads form options) inside `<Suspense>`.
   - The seed button ("إضافة بيانات تجريبية") and `seedDemoData()` are dev-only (`NODE_ENV !== "production"`).
   - `saveTask` replaces the task's dependency rows and rejects circular dependencies.
+- **Claude AI (Step 4):**
+  - Only `lib/ai/*` talks to Claude, only from Server Actions/Components. Env: `ANTHROPIC_API_KEY` (never
+    `NEXT_PUBLIC_`), `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`). 20 s timeout, no retries, `effort: "low"`.
+  - Claude is called **only on a button click** (cost). Pages show the saved `ai_reason` and the rule-based conflicts.
+  - Send the minimum: one task + its score breakdown/reasons + names of tasks it blocks/depends on; for conflicts,
+    only the detected list. Never the whole database. User text is wrapped and marked as data in the prompt.
+  - No key / error / timeout / bad JSON → return an Arabic notice (`AI_FAILURE_MESSAGES`) and keep the rule-based
+    output; never throw to the page. Buttons show a spinner and ignore repeat clicks while pending.
+  - Conflict rules (`lib/priority/conflicts.ts`): due before a prerequisite, circular dependency, a day with > 6 h of
+    open effort (effort 1–5 ≈ 1/2/4/6/8 h), impact ≥ 4 without a due date, overdue task that blocks others.
+    Claude's JSON must keep each conflict's `type` + `task_ids`; invalid items fall back to the rule's own text.
 - **Supabase:**
   - Only create clients through `lib/supabase/*`, and create a new server client per request.
   - Protect pages in two places: in the proxy, and again on the server with `getCurrentUser()`.
@@ -131,7 +147,8 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
    filters/search, dev seed, dashboard fed by real data (hero picks by due date + impact until Step 3)
 3. ✅ **Priority scoring + "today" list**: pure `scoreTask()` (score, level, Arabic reasons), real levels in every badge,
    score sort in "كل المهام", hero + top-5 "مهام اليوم" from unblocked tasks, impact × effort matrix
-4. ⬜ **Claude AI explanations + conflict detection**: fill `ai_reason` ("why this task first") and flag conflicts
+4. ✅ **Claude AI explanations + conflict detection**: `@anthropic-ai/sdk` on the server, «اشرح بالذكاء الاصطناعي»
+   saves `ai_reason`, rule-based conflicts + «حلّل بالذكاء الاصطناعي» (validated JSON), graceful fallbacks
 5. ⬜ **Overdue alerts + design polish**
 6. ⬜ **Deploy (Vercel) + realistic demo data**
 7. ⬜ **Pitch prep**

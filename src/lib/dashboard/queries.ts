@@ -7,7 +7,7 @@ import { todayISO } from "./dates";
 import type { DashboardProject, DashboardTask } from "./types";
 
 const TASK_COLUMNS =
-  "id, title, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at";
+  "id, title, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at, priority_score, ai_reason";
 
 /**
  * Everything the dashboard needs, in two queries. RLS limits both to the
