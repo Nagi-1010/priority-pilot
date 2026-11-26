@@ -15,7 +15,7 @@ import { TopTaskHero } from "@/components/dashboard/TopTaskHero";
 import { UpcomingTimeline } from "@/components/dashboard/UpcomingTimeline";
 import { computeMetrics, focusMessage } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
-import { detectConflicts } from "@/lib/priority/conflicts";
+import { detectConflicts, taskTitles, toPanelConflict } from "@/lib/priority/conflicts";
 
 export const metadata: Metadata = { title: "لوحة التحكم" };
 
@@ -35,14 +35,8 @@ async function DashboardContent() {
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
   const topTask = metrics.topTask;
   // Rule-based conflicts on every request (no AI); Claude only runs from the panel button.
-  const conflicts = detectConflicts(tasks, dependencies, today).map((c) => ({
-    type: c.type,
-    task_ids: c.task_ids,
-    severity: c.severity,
-    message_ar: c.message_ar,
-    suggestion_ar: c.suggestion_ar,
-    source: "rules" as const,
-  }));
+  const conflicts = detectConflicts(tasks, dependencies, today).map(toPanelConflict);
+  const conflictTitles = taskTitles(tasks, conflicts);
   const highConflicts = conflicts.filter((c) => c.severity === "high").length;
 
   return (
@@ -82,7 +76,7 @@ async function DashboardContent() {
         <AlertsPanel overdue={metrics.overdue} today={today} conflictsCount={conflicts.length} />
       </div>
 
-      <ConflictsPanel conflicts={conflicts} />
+      <ConflictsPanel conflicts={conflicts} titles={conflictTitles} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">

@@ -45,7 +45,9 @@ src/
       ai-actions.ts         # Server Actions: explainTaskAction (saves ai_reason + priority_score), analyzeConflictsAction
       tasks/                # "كل المهام": list + filters (?q, ?project, ?status), edit/delete/quick status
       projects/             # project cards with progress, create/edit/delete
-      today|priorities|alerts|reports|settings/
+      priorities/           # project select + «افحص التعارضات», ConflictsPanel (+AI), impact × urgency matrix,
+                            # open tasks by score with «اشرح بالذكاء الاصطناعي» per task (?project=<id>|none)
+      today|alerts|reports|settings/
                             # "قريبًا" placeholders (<ComingSoon>) until their step ships
   components/
     ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
@@ -54,7 +56,8 @@ src/
     shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
                             # PageTitle, SearchField, NotificationBell, UserMenu, ComingSoon
     dashboard/              # one file per dashboard section + DashboardSkeleton
-    ai/                     # ExplainPanel («اشرح بالذكاء الاصطناعي» inside the hero; ConflictsPanel lives in dashboard/)
+    ai/                     # ExplainPanel (tone dark = hero, light = lists); ConflictsPanel lives in dashboard/
+    priorities/             # PriorityTaskList (ranked open tasks + reasons + ExplainPanel)
     auth/                   # LoginForm, SignupForm, useClientValidation (generic, reused by task/project forms)
     tasks/                  # TaskForm, TaskDialog, NewTaskButton, NewTaskLauncher (top bar), TaskList,
                             # TaskActions (StatusSelect, edit/delete), TaskFilters, SeedButton
@@ -95,7 +98,8 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
   (impact 40 + effort 15 + urgency ≤30 + "تعطّل مهام أخرى" 15 − 25 if waiting on an unfinished dependency;
   levels at 70/50/30); `breakdown` holds each factor's points. "Blocked" = has a not-done
   prerequisite; the hero and "مهام اليوم" (top 5) skip blocked tasks. "كل المهام" sorts by score (`?sort=due` for date),
-  done tasks last. The matrix is impact (≥4) × effort (≤2).
+  done tasks last. The dashboard matrix is impact (≥4) × effort (≤2); «الأولويات» uses
+  `<PriorityMatrix mode="urgency">` (urgent = overdue or due within 7 days, `urgencyMatrix()` in metrics.ts).
   Add new navigation pages to `components/shell/nav.ts`, under `/dashboard/*` so the proxy guards them.
 - **Persona:** the demo user is **محمد عبدالله** (use this name in copy, placeholders and seeds).
 - **Next 16 specifics:**

@@ -18,7 +18,7 @@ export type ProjectOption = { id: string; name: string };
 export type TaskFormOptions = { projects: ProjectOption[]; tasks: TaskOption[] };
 
 const DETAIL_COLUMNS =
-  "id, title, description, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at";
+  "id, title, description, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at, priority_score, ai_reason";
 
 /** Projects and tasks for the selects in the task form. Reads the session → inside <Suspense>. */
 export const getTaskFormOptions = cache(async (): Promise<TaskFormOptions> => {

@@ -11,13 +11,39 @@ type ExplainPanelProps = {
   savedReason: string | null;
   savedScore: number | null;
   currentScore: number;
+  /** "dark" = on the brand hero, "light" = in a normal card/list row. */
+  tone?: "dark" | "light";
 };
 
 /**
  * «اشرح بالذكاء الاصطناعي» inside the (dark) top-task hero. Claude is called only on click;
  * failures keep the rule-based reasons above it and show a gentle note.
  */
-export function ExplainPanel({ taskId, savedReason, savedScore, currentScore }: ExplainPanelProps) {
+const STYLES = {
+  dark: {
+    wrap: "mt-3 border-t border-white/15 pt-3",
+    box: "mb-3 rounded-lg bg-white/10 p-3 ring-1 ring-white/15",
+    label: "text-brand-100",
+    stale: "text-brand-200",
+    text: "text-white",
+    notice: "text-brand-100",
+    button:
+      "h-8 bg-white text-brand-700 shadow-sm hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-white/60",
+  },
+  light: {
+    wrap: "",
+    box: "mb-2 rounded-lg bg-violet-500/5 p-3 ring-1 ring-violet-500/15",
+    label: "text-violet-600",
+    stale: "text-ink-subtle",
+    text: "text-ink",
+    notice: "text-ink-muted",
+    button:
+      "h-8 border border-line bg-surface text-ink shadow-sm hover:border-line-strong hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-brand-200",
+  },
+};
+
+export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, tone = "dark" }: ExplainPanelProps) {
+  const s = STYLES[tone];
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
   const [notice, setNotice] = useState<string>();
@@ -44,20 +70,20 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore }: 
   }
 
   return (
-    <div className="mt-3 border-t border-white/15 pt-3">
+    <div className={s.wrap}>
       {reason && (
-        <div className="mb-3 rounded-lg bg-white/10 p-3 ring-1 ring-white/15">
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-100">
+        <div className={s.box}>
+          <p className={`inline-flex flex-wrap items-center gap-1.5 text-xs font-medium ${s.label}`}>
             <Sparkles className="size-3.5" aria-hidden="true" />
             شرح Claude
-            {stale && <span className="text-brand-200">· الدرجة تغيّرت منذ هذا الشرح</span>}
+            {stale && <span className={s.stale}>· الدرجة تغيّرت منذ هذا الشرح</span>}
           </p>
-          <p className="mt-1.5 text-sm leading-6 text-white">{reason}</p>
+          <p className={`mt-1.5 text-sm leading-6 ${s.text}`}>{reason}</p>
         </div>
       )}
 
       {notice && (
-        <p role="status" className="mb-3 flex items-start gap-1.5 text-xs leading-5 text-brand-100">
+        <p role="status" className={`mb-2 flex items-start gap-1.5 text-xs leading-5 ${s.notice}`}>
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {notice}
         </p>
@@ -68,9 +94,13 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore }: 
         onClick={explain}
         disabled={pending}
         aria-busy={pending}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-brand-700 shadow-sm transition-colors outline-none hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-80"
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-80 ${s.button}`}
       >
-        {pending ? <Spinner className="size-3.5" /> : <Sparkles className="size-3.5" aria-hidden="true" />}
+        {pending ? (
+          <Spinner className="size-3.5" />
+        ) : (
+          <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-600" : ""}`} aria-hidden="true" />
+        )}
         {pending ? "Claude يحلّل…" : reason ? "حدّث الشرح بالذكاء الاصطناعي" : "اشرح بالذكاء الاصطناعي"}
       </button>
     </div>

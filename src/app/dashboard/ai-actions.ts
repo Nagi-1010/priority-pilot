@@ -7,19 +7,26 @@ import { todayISO } from "@/lib/dashboard/dates";
 import { AI_FAILURE_MESSAGES } from "@/lib/ai/client";
 import { analyzeConflictsWithAi, type AiConflict } from "@/lib/ai/conflicts";
 import { explainPriority } from "@/lib/ai/explain";
-import { detectConflicts, type ConflictTask } from "@/lib/priority/conflicts";
+import { conflictsForProject, toPanelConflict, type ConflictTask } from "@/lib/priority/conflicts";
 import { withPriority, type DependencyRow } from "@/lib/priority/score";
 import { isUuid } from "@/lib/tasks/validation";
 
 export type ExplainResult = { ok: true; reason: string } | { ok: false; message: string };
-export type AnalyzeResult = { ok: true; conflicts: AiConflict[] } | { ok: false; message: string };
+export type ConflictsResult =
+  | { ok: true; conflicts: AiConflict[]; titles: Record<string, string> }
+  | { ok: false; message: string };
 
-type TaskRow = ConflictTask & { description: string | null; assignee_name: string | null };
+type TaskRow = ConflictTask & { description: string | null; assignee_name: string | null; project_id: string | null };
+
+/** "" = all projects, "none" = tasks without a project, otherwise a project id. */
+const isProjectFilter = (v: string) => v === "" || v === "none" || isUuid(v);
 
 async function loadTasks() {
   const supabase = await createClient();
   const [tasksRes, depsRes] = await Promise.all([
-    supabase.from("tasks").select("id, title, description, assignee_name, impact, effort, due_date, status, blocks_others"),
+    supabase
+      .from("tasks")
+      .select("id, title, description, assignee_name, project_id, impact, effort, due_date, status, blocks_others"),
     supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
   ]);
   if (tasksRes.error || depsRes.error) {
@@ -65,17 +72,35 @@ export async function explainTaskAction(taskId: string): Promise<ExplainResult> 
   return { ok: true, reason: result.data };
 }
 
-/** «حلّل بالذكاء الاصطناعي»: rules find the conflicts, Claude only rewrites and ranks them. */
-export async function analyzeConflictsAction(): Promise<AnalyzeResult> {
-  await getCurrentUser();
+/** Rule-based conflicts for one project (or all), plus the titles needed to link each task. */
+async function detect(projectId: string) {
   const data = await loadTasks();
-  if (!data) return { ok: false, message: AI_FAILURE_MESSAGES.error };
-
-  const conflicts = detectConflicts(data.tasks, data.deps, todayISO());
-  if (conflicts.length === 0) return { ok: true, conflicts: [] };
-
+  if (!data) return null;
+  const conflicts = conflictsForProject(data.tasks, data.deps, todayISO(), projectId);
   const involved = new Set(conflicts.flatMap((c) => c.task_ids));
-  const titles = new Map(data.tasks.filter((t) => involved.has(t.id)).map((t) => [t.id, t.title]));
-  const result = await analyzeConflictsWithAi(conflicts, titles);
-  return result.ok ? { ok: true, conflicts: result.data } : { ok: false, message: AI_FAILURE_MESSAGES[result.reason] };
+  const titles = Object.fromEntries(data.tasks.filter((t) => involved.has(t.id)).map((t) => [t.id, t.title]));
+  return { conflicts, titles };
+}
+
+/** «افحص التعارضات»: re-runs the rules on fresh data. No AI, no cost. */
+export async function checkConflictsAction(projectId = ""): Promise<ConflictsResult> {
+  await getCurrentUser();
+  if (!isProjectFilter(projectId)) return { ok: false, message: "المشروع غير موجود." };
+  const found = await detect(projectId);
+  if (!found) return { ok: false, message: "تعذّر فحص التعارضات الآن. حاول مرة أخرى." };
+  return { ok: true, conflicts: found.conflicts.map(toPanelConflict), titles: found.titles };
+}
+
+/** «حلّل بالذكاء الاصطناعي»: rules find the conflicts, Claude only rewrites and ranks them. */
+export async function analyzeConflictsAction(projectId = ""): Promise<ConflictsResult> {
+  await getCurrentUser();
+  if (!isProjectFilter(projectId)) return { ok: false, message: "المشروع غير موجود." };
+  const found = await detect(projectId);
+  if (!found) return { ok: false, message: AI_FAILURE_MESSAGES.error };
+  if (found.conflicts.length === 0) return { ok: true, conflicts: [], titles: {} };
+
+  const result = await analyzeConflictsWithAi(found.conflicts, new Map(Object.entries(found.titles)));
+  return result.ok
+    ? { ok: true, conflicts: result.data, titles: found.titles }
+    : { ok: false, message: AI_FAILURE_MESSAGES[result.reason] };
 }

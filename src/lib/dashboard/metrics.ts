@@ -1,4 +1,4 @@
-import { byPriority, withPriority, type DependencyRow } from "@/lib/priority/score";
+import { byPriority, urgencyOf, withPriority, type DependencyRow } from "@/lib/priority/score";
 import { addDays, daysBetween, weekRange } from "./dates";
 import type { DashboardProject, DashboardTask, ScoredTask } from "./types";
 
@@ -110,4 +110,18 @@ export function focusMessage(m: DashboardMetrics): string {
   if (m.dueTodayCount > 0) return `مهام مستحقة اليوم: ${m.dueTodayCount}. ركّز على الأعلى أولوية أولًا.`;
   if (m.openCount === 0) return "أنجزت كل مهامك المفتوحة — عمل رائع!";
   return "لا مهام عاجلة اليوم — وقت مناسب للتقدّم في المهام المهمة غير العاجلة.";
+}
+
+/** Impact × urgency quadrants (الأولويات page). Urgent = overdue or due within 7 days. */
+export type UrgencyQuadrant = "do" | "plan" | "squeeze" | "later";
+
+export function urgencyMatrix(open: ScoredTask[], today: string): Record<UrgencyQuadrant, ScoredTask[]> {
+  const matrix: Record<UrgencyQuadrant, ScoredTask[]> = { do: [], plan: [], squeeze: [], later: [] };
+  for (const t of open) {
+    const high = t.impact >= HIGH_IMPACT_MIN;
+    const u = urgencyOf(t.due_date, today);
+    const urgent = u === "overdue" || u === "today" || u === "week";
+    matrix[high ? (urgent ? "do" : "plan") : urgent ? "squeeze" : "later"].push(t);
+  }
+  return matrix;
 }

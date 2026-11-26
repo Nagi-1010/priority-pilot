@@ -1,7 +1,7 @@
-import { CONFLICT_TYPES, SEVERITY_ORDER, type Conflict, type Severity } from "@/lib/priority/conflicts";
+import { CONFLICT_TYPES, SEVERITY_ORDER, type Conflict, type PanelConflict, type Severity, toPanelConflict } from "@/lib/priority/conflicts";
 import { AI_MODEL, failureOf, getAnthropic, textOf, type AiResult } from "./client";
 
-export type AiConflict = Omit<Conflict, "facts"> & { source: "ai" | "rules" };
+export type AiConflict = PanelConflict;
 
 const SEVERITIES: Severity[] = ["high", "medium", "low"];
 
@@ -80,7 +80,7 @@ export function mergeAiConflicts(raw: unknown, rules: Conflict[]): AiConflict[] 
   if (fromAi.size === 0) return null;
 
   return rules
-    .map((c): AiConflict => fromAi.get(keyOf(c)) ?? { ...c, source: "rules" })
+    .map((c): AiConflict => fromAi.get(keyOf(c)) ?? toPanelConflict(c))
     .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
 

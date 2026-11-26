@@ -164,3 +164,41 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
 
   return conflicts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
+
+/** What the UI shows: no internal facts; `source` says whether Claude rewrote the text. */
+export type PanelConflict = Omit<Conflict, "facts"> & { source: "ai" | "rules" };
+
+export function toPanelConflict(c: Conflict): PanelConflict {
+  return {
+    type: c.type,
+    task_ids: c.task_ids,
+    severity: c.severity,
+    message_ar: c.message_ar,
+    suggestion_ar: c.suggestion_ar,
+    source: "rules",
+  };
+}
+
+/**
+ * Conflicts touching one project. Detection runs over all tasks (dependencies and busy days cross
+ * projects), then keeps the conflicts that involve at least one task of the project.
+ * `projectId`: "" = all, "none" = tasks without a project.
+ */
+export function conflictsForProject(
+  tasks: (ConflictTask & { project_id: string | null })[],
+  deps: DependencyRow[],
+  today: string,
+  projectId: string,
+): Conflict[] {
+  const all = detectConflicts(tasks, deps, today);
+  if (!projectId) return all;
+  const wanted = projectId === "none" ? null : projectId;
+  const inProject = new Set(tasks.filter((t) => t.project_id === wanted).map((t) => t.id));
+  return all.filter((c) => c.task_ids.some((id) => inProject.has(id)));
+}
+
+/** id → title for every task the conflicts mention (for links in the panel). */
+export function taskTitles(tasks: { id: string; title: string }[], conflicts: { task_ids: string[] }[]) {
+  const involved = new Set(conflicts.flatMap((c) => c.task_ids));
+  return Object.fromEntries(tasks.filter((t) => involved.has(t.id)).map((t) => [t.id, t.title]));
+}
