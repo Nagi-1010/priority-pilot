@@ -18,7 +18,7 @@ conflicts (dependency clashes, overloaded assignees, impossible deadlines).
 ## Run
 
 ```bash
-cp .env.local.example .env.local   # then paste the Supabase URL + anon key
+cp .env.example .env.local         # then paste the Supabase URL + anon key
 npm run dev                         # http://localhost:3000
 npm run lint && npm test && npm run build   # all three must pass before committing (run one at a time)
 ```
