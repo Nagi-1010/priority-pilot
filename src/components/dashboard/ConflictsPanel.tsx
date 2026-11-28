@@ -113,7 +113,6 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
           id="conflicts-heading"
           icon={GitPullRequestArrow}
           title="تعارضات تحتاج انتباهك"
-          description="مرتّبة بالخطورة: تبعيات متضاربة، أيام مزدحمة، ومهام مهمة بلا موعد."
           action={
             <div className="flex flex-wrap items-center gap-2">
               {!projects && list.length > 0 && (

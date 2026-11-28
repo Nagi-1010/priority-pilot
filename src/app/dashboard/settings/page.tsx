@@ -61,7 +61,7 @@ const CONFLICT_RULES = [
 
 export default function SettingsPage() {
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-8">
       <header>
         <h1 className="text-xl font-semibold tracking-tight text-ink">الإعدادات</h1>
         <p className="mt-1 text-sm text-ink-muted">
@@ -69,7 +69,7 @@ export default function SettingsPage() {
         </p>
       </header>
 
-      <Suspense fallback={<Skeleton className="h-28 w-full rounded-2xl" />}>
+      <Suspense fallback={<Skeleton className="h-28 w-full rounded-xl" />}>
         <AccountCard />
       </Suspense>
 
@@ -116,7 +116,6 @@ export default function SettingsPage() {
             id="conflict-rules-heading"
             icon={GitMerge}
             title="قواعد كشف التعارضات"
-            description="خمس قواعد تُفحص تلقائيًا بلا ذكاء اصطناعي."
           />
           <ol className="space-y-2 px-5 pb-5">
             {CONFLICT_RULES.map((r, i) => (
@@ -135,7 +134,6 @@ export default function SettingsPage() {
             id="ai-heading"
             icon={Sparkles}
             title="دور الذكاء الاصطناعي (Claude)"
-            description="يشرح ويكشف، ولا يغيّر الترتيب."
             action={
               process.env.ANTHROPIC_API_KEY ? <Badge tone="success" dot>مفعّل</Badge> : <Badge tone="neutral">غير مفعّل</Badge>
             }

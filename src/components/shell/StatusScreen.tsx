@@ -19,7 +19,7 @@ export function StatusScreen({ icon: Icon, code, title, description, tone = "bra
     <div className="mx-auto flex max-w-md animate-fade-in flex-col items-center px-4 py-16 text-center sm:py-24">
       <div className="relative">
         <div aria-hidden="true" className={`absolute -inset-6 rounded-full blur-2xl ${glow}`} />
-        <span className={`relative grid size-16 place-items-center rounded-2xl border border-line bg-surface shadow-card ${iconTone}`}>
+        <span className={`relative grid size-16 place-items-center rounded-xl border border-line bg-surface shadow-card ${iconTone}`}>
           <Icon className="size-7" aria-hidden="true" />
         </span>
       </div>

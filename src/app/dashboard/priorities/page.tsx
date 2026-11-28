@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "الأولويات" };
 
 export default function PrioritiesPage({ searchParams }: PageProps<"/dashboard/priorities">) {
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-8">
       <Suspense fallback={<PrioritiesSkeleton />}>
         <PrioritiesContent searchParams={searchParams} />
       </Suspense>

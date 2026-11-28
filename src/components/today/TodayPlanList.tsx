@@ -41,7 +41,6 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
         id="plan-heading"
         icon={CalendarCheck}
         title="خطة اليوم"
-        description="غيّر الحالة إلى «منجزة» لتخرج المهمة من الخطة، واطلب من Claude شرح سبب ترتيب أي مهمة."
       />
       <div className="border-t border-line">
         {GROUPS.map((g) => {

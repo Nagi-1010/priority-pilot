@@ -14,7 +14,6 @@ export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
         id="today-heading"
         icon={CalendarCheck}
         title="مهام اليوم"
-        description="أعلى المهام أولوية مما يمكن البدء به الآن"
         action={
           <Link
             href="/dashboard/today"

@@ -36,7 +36,7 @@ export function Dialog({ open, onClose, title, description, children, size = "md
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${SIZES[size]} animate-pop-in overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-popover backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${SIZES[size]} animate-pop-in overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-popover backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">

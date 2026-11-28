@@ -41,7 +41,7 @@ async function DashboardContent() {
   const highConflicts = conflicts.filter((c) => c.severity === "high").length;
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-8">
       <Greeting name={user.name} today={today} message={focusMessage(metrics)} />
 
       <OverdueBanner count={metrics.overdue.length} />
@@ -57,7 +57,7 @@ async function DashboardContent() {
 
       <KpiGrid metrics={metrics} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TopTaskHero
             task={topTask}
@@ -72,7 +72,7 @@ async function DashboardContent() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TodayTasksPanel tasks={metrics.todayList} today={today} projectNames={projectNames} />
         </div>
@@ -81,7 +81,7 @@ async function DashboardContent() {
 
       <ConflictsPanel conflicts={conflicts} titles={conflictTitles} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <PriorityMatrix matrix={metrics.matrix} />
         </div>

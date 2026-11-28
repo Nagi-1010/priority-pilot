@@ -13,7 +13,7 @@ const TONES: Record<Tone, string> = {
 type KpiCardProps = {
   label: string;
   value: string | number;
-  hint: string;
+  hint?: string;
   icon: LucideIcon;
   tone: Tone;
   /** Optional extra row under the hint (e.g. a progress bar). */
@@ -24,11 +24,11 @@ type KpiCardProps = {
 
 export function KpiCard({ label, value, hint, icon: Icon, tone, footer, alert = false }: KpiCardProps) {
   return (
-    <div className="group rounded-2xl border border-line bg-surface p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover sm:p-5">
+    <div className="group lift rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <p className="text-xs leading-5 font-medium text-ink-muted sm:text-sm">{label}</p>
         <span className={`grid size-8 shrink-0 place-items-center rounded-xl ring-1 sm:size-9 ${TONES[tone]}`}>
-          <Icon className="size-4 sm:size-4.5" aria-hidden="true" />
+          <Icon className="lift-icon size-4 sm:size-4.5" aria-hidden="true" />
         </span>
       </div>
       <p
@@ -38,7 +38,7 @@ export function KpiCard({ label, value, hint, icon: Icon, tone, footer, alert = 
       >
         {value}
       </p>
-      <p className="mt-1 text-xs text-ink-subtle">{hint}</p>
+      {hint && <p className="mt-1 text-xs text-ink-subtle">{hint}</p>}
       {footer && <div className="mt-3">{footer}</div>}
     </div>
   );

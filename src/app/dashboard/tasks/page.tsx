@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "كل المهام" };
 
 export default function TasksPage({ searchParams }: PageProps<"/dashboard/tasks">) {
   return (
-    <div className="animate-fade-in space-y-5">
+    <div className="animate-fade-in space-y-8">
       <Suspense fallback={<TasksSkeleton />}>
         <TasksContent searchParams={searchParams} />
       </Suspense>

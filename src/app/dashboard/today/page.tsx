@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "مهام اليوم" };
 
 export default function TodayPage() {
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-8">
       <Suspense fallback={<TodaySkeleton />}>
         <TodayContent />
       </Suspense>
@@ -38,8 +38,7 @@ async function TodayContent() {
       <header>
         <h1 className="text-xl font-semibold tracking-tight text-ink">مهام اليوم</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          {formatLongDate(today)} · خطة يومك بقواعد واضحة: المتأخرة أولًا، ثم مستحقة اليوم، ثم الأعلى درجة حتى تمتلئ
-          ساعات اليوم.
+          {formatLongDate(today)}
         </p>
       </header>
 
@@ -71,7 +70,6 @@ async function TodayContent() {
         <KpiCard
           label="أنجزت اليوم"
           value={plan.doneToday}
-          hint="مهام تغيّرت حالتها إلى «منجزة» اليوم"
           icon={CircleCheck}
           tone="success"
         />

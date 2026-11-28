@@ -23,7 +23,6 @@ export function ProjectProgress({ projects }: { projects: Progress[] }) {
         id="projects-heading"
         icon={FolderKanban}
         title="تقدّم المشاريع"
-        description="نسبة المهام المنجزة وموعد التسليم لكل مشروع"
       />
       <div className="px-5 pb-5">
         {projects.length === 0 ? (
@@ -45,7 +44,7 @@ export function ProjectProgress({ projects }: { projects: Progress[] }) {
               return (
                 <li
                   key={project.id}
-                  className="rounded-xl border border-line bg-surface p-4 transition-all duration-200 hover:border-line-strong hover:shadow-card-hover"
+                  className="group lift rounded-xl border border-line bg-surface p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

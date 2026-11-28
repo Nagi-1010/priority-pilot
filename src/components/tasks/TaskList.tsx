@@ -18,7 +18,7 @@ const COLS = "lg:grid lg:grid-cols-[minmax(0,1fr)_10rem_9rem_8.5rem_8.5rem_5rem]
 /** "كل المهام": a table on large screens, stacked cards on small ones. */
 export function TaskList({ tasks, today, projectNames, options }: TaskListProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <div
         className={`hidden border-b border-line bg-surface-muted px-5 py-2.5 text-xs font-medium text-ink-subtle ${COLS}`}
         aria-hidden="true"

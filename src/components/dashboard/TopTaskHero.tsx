@@ -22,15 +22,15 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-white shadow-card sm:p-7"
+      className="relative overflow-hidden rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-on-brand shadow-card sm:p-7"
     >
       {/* Decorative rings */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-white/10" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-10 -end-2 size-44 rounded-full border border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-on-brand/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-10 -end-2 size-44 rounded-full border border-on-brand/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-violet-500/30 blur-3xl" />
 
       <div className="relative">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-100 ring-1 ring-white/15">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-on-brand/10 px-2.5 py-1 text-xs font-medium text-brand-100 ring-1 ring-on-brand/15">
           <Zap className="size-3.5" aria-hidden="true" />
           ركّز هنا أولًا
         </p>
@@ -38,10 +38,10 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
           المهمة الأعلى أثرًا الآن
         </h2>
         {task ? (
-          <div className="mt-4 rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
+          <div className="mt-4 rounded-xl bg-on-brand/10 p-4 ring-1 ring-on-brand/15 backdrop-blur-sm">
             <div className="flex items-start justify-between gap-3">
               <p className="text-base font-semibold leading-7">{task.title}</p>
-              <span className="rounded-md bg-white ring-1 ring-white/20">
+              <span className="rounded-md bg-on-brand ring-1 ring-on-brand/20">
                 <PriorityBadge level={task.priority.level} score={task.priority.score} />
               </span>
             </div>
@@ -66,11 +66,11 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
               )}
             </div>
             {task.priority.reasons.length > 0 && (
-              <div className="mt-3 border-t border-white/15 pt-3">
+              <div className="mt-3 border-t border-on-brand/15 pt-3">
                 <p className="text-xs font-medium text-brand-200">لماذا هذه المهمة أولًا؟</p>
                 <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                   {task.priority.reasons.map((r) => (
-                    <li key={r} className="inline-flex items-center gap-1 text-xs text-white">
+                    <li key={r} className="inline-flex items-center gap-1 text-xs text-on-brand">
                       <Check className="size-3.5 text-brand-200" aria-hidden="true" />
                       {r}
                     </li>
@@ -87,11 +87,11 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             />
             <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
               <span>
-                درجة الأولوية <span className="tabular font-semibold text-white">{task.priority.score}</span> من 100
+                درجة الأولوية <span className="tabular font-semibold text-on-brand">{task.priority.score}</span> من 100
               </span>
               <Link
                 href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
-                className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-on-brand hover:underline"
               >
                 التفاصيل
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -110,7 +110,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             {FACTORS.map(({ label, icon: Icon }) => (
               <li
                 key={label}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-on-brand/10 px-2.5 py-1.5 text-xs font-medium ring-1 ring-on-brand/15 backdrop-blur-sm"
               >
                 <Icon className="size-3.5 text-brand-200" aria-hidden="true" />
                 {label}

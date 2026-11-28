@@ -23,7 +23,7 @@ export function UpcomingTimeline({ days, today }: { days: DashboardMetrics["upco
         id="upcoming-heading"
         icon={CalendarClock}
         title="المواعيد القادمة"
-        description={total ? `${total} مستحقة خلال 7 أيام` : "لا مواعيد خلال الأيام السبعة القادمة"}
+        action={total > 0 && <span className="tabular text-sm font-semibold text-ink-muted">{total}</span>}
       />
       <ol className="px-5 pb-4">
         {days.map((day, i) => {

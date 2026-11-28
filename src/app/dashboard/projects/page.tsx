@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "المشاريع" };
 
 export default function ProjectsPage() {
   return (
-    <div className="animate-fade-in space-y-5">
+    <div className="animate-fade-in space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink">المشاريع</h1>
@@ -70,12 +70,12 @@ async function ProjectsContent() {
           return (
             <li
               key={project.id}
-              className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-card transition-shadow hover:shadow-card-hover"
+              className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card group lift"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">
-                    <FolderKanban className="size-4" aria-hidden="true" />
+                    <FolderKanban className="lift-icon size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-semibold text-ink">{project.name}</h2>

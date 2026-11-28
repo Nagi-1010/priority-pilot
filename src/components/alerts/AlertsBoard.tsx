@@ -50,7 +50,7 @@ export function AlertsBoard({ alerts, reviewedCount }: AlertsBoardProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card">
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted" aria-label="ملخص التنبيهات">
           {groups.map((g) => (
             <li key={g.severity} className="flex items-center gap-1.5">
@@ -96,7 +96,7 @@ function AlertItem({ alert, onReview }: { alert: TaskAlert; onReview: () => void
   const showDate = alert.type !== "conflict" && alert.date;
 
   return (
-    <li className="flex animate-fade-in flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card transition-shadow hover:shadow-card-hover sm:flex-row sm:items-center">
+    <li className="flex animate-fade-in flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-card-hover sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${style.icon}`}>
           <Icon className="size-4.5" aria-hidden="true" />

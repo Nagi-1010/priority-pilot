@@ -17,7 +17,6 @@ export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskLis
         id="ranked-heading"
         icon={ListOrdered}
         title="المهام حسب درجة الأولوية"
-        description="المهام المفتوحة من الأعلى درجة إلى الأدنى. الشرح المحفوظ يظهر فورًا، والزر يطلب شرحًا جديدًا من Claude."
       />
       {tasks.length === 0 ? (
         <div className="px-5 pb-5">

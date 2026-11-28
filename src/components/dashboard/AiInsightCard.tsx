@@ -13,13 +13,13 @@ export function AiInsightCard({ enabled, conflictsCount, highConflicts }: AiInsi
   return (
     <section
       aria-labelledby="ai-heading"
-      className="rounded-2xl bg-gradient-to-br from-brand-300 via-violet-500 to-brand-500 p-px shadow-card"
+      className="rounded-xl bg-gradient-to-br from-brand-300 via-violet-500 to-brand-500 p-px shadow-card"
     >
-      <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(1rem-1px)] bg-surface p-5">
+      <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(0.75rem-1px)] bg-surface p-5">
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -start-16 size-40 rounded-full bg-brand-100/70 blur-3xl" />
         <div className="relative flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-brand">
+            <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-violet-600 text-on-brand shadow-brand">
               <Sparkles className="size-4" aria-hidden="true" />
             </span>
             <h2 id="ai-heading" className="text-sm font-semibold text-ink">

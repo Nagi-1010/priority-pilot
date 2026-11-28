@@ -58,7 +58,7 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
       >
         <Bell className="size-4.5" aria-hidden="true" />
         {count > 0 && (
-          <span className="tabular absolute -top-0.5 -end-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-600 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-surface">
+          <span className="tabular absolute -top-0.5 -end-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-600 px-1 text-[10px] leading-none font-semibold text-on-brand ring-2 ring-surface">
             {count > 99 ? "99+" : count}
           </span>
         )}

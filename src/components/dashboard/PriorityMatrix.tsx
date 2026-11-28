@@ -7,10 +7,10 @@ import { HIGH_IMPACT_MIN, LOW_EFFORT_MAX } from "@/lib/dashboard/metrics";
 type QuadrantDef = { key: string; title: string; hint: string; box: string; dot: string; count: string };
 
 const TONES = {
-  critical: { box: "bg-critical-50/70 ring-critical-200/70", dot: "bg-critical-500", count: "bg-critical-600 text-white" },
-  brand: { box: "bg-brand-50/80 ring-brand-200/70", dot: "bg-brand-500", count: "bg-brand-600 text-white" },
-  warning: { box: "bg-warning-50/80 ring-warning-200/70", dot: "bg-warning-500", count: "bg-warning-600 text-white" },
-  low: { box: "bg-low-50 ring-low-200", dot: "bg-low-500", count: "bg-low-600 text-white" },
+  critical: { box: "bg-critical-50/70 ring-critical-200/70", dot: "bg-critical-500", count: "bg-critical-600 text-on-brand" },
+  brand: { box: "bg-brand-50/80 ring-brand-200/70", dot: "bg-brand-500", count: "bg-brand-600 text-on-brand" },
+  warning: { box: "bg-warning-50/80 ring-warning-200/70", dot: "bg-warning-500", count: "bg-warning-600 text-on-brand" },
+  low: { box: "bg-low-50 ring-low-200", dot: "bg-low-500", count: "bg-low-600 text-on-brand" },
 };
 
 /** Each mode: column labels (start → end in RTL) and quadrants in reading order. */

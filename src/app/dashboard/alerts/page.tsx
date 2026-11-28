@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "التنبيهات" };
 
 export default function AlertsPage() {
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-8">
       <Suspense fallback={<AlertsSkeleton />}>
         <AlertsContent />
       </Suspense>
