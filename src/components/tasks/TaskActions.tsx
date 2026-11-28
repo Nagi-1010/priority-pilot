@@ -13,7 +13,7 @@ import { STATUS_LABELS, TASK_STATUSES } from "@/lib/tasks/validation";
 import { TaskDialog } from "./TaskDialog";
 
 /** Quick status change. Optimistic, so the select doesn't jump back while the server saves. */
-export function StatusSelect({ task }: { task: TaskDetail }) {
+export function StatusSelect({ task }: { task: Pick<TaskDetail, "id" | "title" | "status"> }) {
   const [status, setOptimistic] = useOptimistic<TaskStatus>(task.status);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();

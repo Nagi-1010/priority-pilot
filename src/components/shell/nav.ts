@@ -1,7 +1,6 @@
 import {
   Bell,
   CalendarCheck,
-  ChartColumn,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
@@ -36,7 +35,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/priorities", label: "الأولويات", icon: Target },
       { href: "/dashboard/alerts", label: "التنبيهات", icon: Bell },
-      { href: "/dashboard/reports", label: "التقارير", icon: ChartColumn, soon: true },
     ],
   },
 ];

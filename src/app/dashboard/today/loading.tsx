@@ -1,5 +1,5 @@
-import { PlaceholderSkeleton } from "@/components/shell/PageSkeletons";
+import { TodaySkeleton } from "@/components/shell/PageSkeletons";
 
 export default function Loading() {
-  return <PlaceholderSkeleton />;
+  return <TodaySkeleton />;
 }

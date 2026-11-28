@@ -43,7 +43,17 @@ export type ConflictTask = {
 
 export const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
 
-const hoursOf = (effort: number) => EFFORT_HOURS[Math.min(5, Math.max(1, Math.round(effort))) - 1];
+/** Estimated hours for an effort value (1–5). */
+export const effortHours = (effort: number) => EFFORT_HOURS[Math.min(5, Math.max(1, Math.round(effort))) - 1];
+const hoursOf = effortHours;
+
+/** "ساعة واحدة"، "ساعتان"، "4 ساعات"، "12 ساعة". */
+export function hoursLabel(n: number): string {
+  if (n === 1) return "ساعة واحدة";
+  if (n === 2) return "ساعتان";
+  if (n >= 3 && n <= 10) return `${n} ساعات`;
+  return `${n} ساعة`;
+}
 const quote = (t: ConflictTask) => `«${t.title}»`;
 const othersLabel = (n: number) =>
   n === 0 ? "مهام أخرى" : n === 1 ? "مهمة أخرى" : n === 2 ? "مهمتين أخريين" : n <= 10 ? `${n} مهام أخرى` : `${n} مهمة أخرى`;
@@ -122,7 +132,7 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
       type: "overloaded_day",
       task_ids: list.map((t) => t.id),
       severity: hours >= DAY_CAPACITY_HOURS * 2 ? "high" : "medium",
-      message_ar: `يوم ${formatShortDate(day)} مزدحم: ${list.length} مهام بجهد تقديري ${hours} ساعات (الحد ${DAY_CAPACITY_HOURS}).`,
+      message_ar: `يوم ${formatShortDate(day)} مزدحم: ${list.length} مهام بجهد تقديري ${hoursLabel(hours)} (الحد ${hoursLabel(DAY_CAPACITY_HOURS)}).`,
       suggestion_ar: "وزّع بعض هذه المهام على أيام أخرى أو على أعضاء آخرين في الفريق.",
       facts: { day, estimated_hours: hours, capacity_hours: DAY_CAPACITY_HOURS },
     });
