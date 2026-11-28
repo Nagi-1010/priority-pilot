@@ -85,7 +85,7 @@ src/
     ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, Arabic failure notices),
                             # explain.ts (why-first prompt), conflicts.ts (JSON schema + validation/merge)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
-supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
+supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_demo_mohammed.sql)
 ```
 
 ## Conventions
@@ -175,5 +175,7 @@ supabase/scripts/           # one-off data fixes (e.g. rename_test_user.sql)
    saves `ai_reason`, rule-based conflicts + «حلّل بالذكاء الاصطناعي» (validated JSON), graceful fallbacks
 5. ✅ **Overdue alerts + design polish**: rule-based alerts page + bell dropdown + dashboard banner, `dismissed_alerts`,
    unit tests, toasts, loading/error/404 pages, favicon, AA contrast, mobile overflow fixes, «التقارير» disabled
-6. ⬜ **Deploy (Vercel) + realistic demo data**
+6. ✅ **Deploy (Vercel) + realistic demo data**: private repo github.com/Nagi-1010/priority-pilot, live at
+   https://priority-pilot-drab.vercel.app (env vars in Vercel; Supabase Site URL + Redirect URLs set, localhost kept),
+   `.env.example`, demo data via `supabase/scripts/seed_demo_mohammed.sql` (dates relative to the day it runs)
 7. ⬜ **Pitch prep**
