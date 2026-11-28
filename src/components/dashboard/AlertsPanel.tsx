@@ -35,7 +35,7 @@ export function AlertsPanel({ overdue, today, conflictsCount }: AlertsPanelProps
                 key={t.id}
                 className="flex items-start gap-2.5 rounded-xl border border-danger-200/70 bg-danger-50/60 px-3 py-2.5"
               >
-                <Clock className="mt-0.5 size-4 shrink-0 text-danger-600" aria-hidden="true" />
+                <Clock className="mt-0.5 size-4 shrink-0 text-danger-700" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink">{t.title}</p>
                   <p className="text-xs text-danger-700">{t.due_date && relativeDueLabel(t.due_date, today)}</p>
@@ -48,7 +48,7 @@ export function AlertsPanel({ overdue, today, conflictsCount }: AlertsPanelProps
             <li>
               <Link
                 href="/dashboard/alerts"
-                className="inline-flex items-center gap-1 rounded text-xs font-medium text-brand-600 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+                className="inline-flex items-center gap-1 rounded text-xs font-medium text-brand-700 outline-none hover:text-brand-800 focus-visible:ring-2 focus-visible:ring-brand-200"
               >
                 كل التنبيهات
                 <ArrowLeft className="size-3.5" aria-hidden="true" />

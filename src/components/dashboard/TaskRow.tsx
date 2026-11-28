@@ -27,7 +27,7 @@ export function TaskRow({ task, today, projectName }: TaskRowProps) {
         )}
       </div>
       {task.due_date && (
-        <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-600" : "text-ink-muted"}`}>
+        <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-700" : "text-ink-muted"}`}>
           {relativeDueLabel(task.due_date, today)}
         </span>
       )}

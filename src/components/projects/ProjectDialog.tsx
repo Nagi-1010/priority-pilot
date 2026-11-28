@@ -137,7 +137,7 @@ export function ProjectCardButtons({ project, taskCount }: { project: DashboardP
         successMessage="حُذف المشروع"
         onConfirm={() => deleteProject(project.id)}
         trigger={(open) => (
-          <IconButton label="حذف المشروع" onClick={open} className="size-8 hover:bg-danger-50 hover:text-danger-600">
+          <IconButton label="حذف المشروع" onClick={open} className="size-8 hover:bg-danger-50 hover:text-danger-700">
             <Trash2 className="size-4" aria-hidden="true" />
           </IconButton>
         )}

@@ -17,7 +17,7 @@ export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
         action={
           <Link
             href="/dashboard/today"
-            className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-800"
           >
             عرض الكل
             <ArrowLeft className="size-3.5" aria-hidden="true" />

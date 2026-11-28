@@ -52,7 +52,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             size="sm"
-            className="bg-danger-600 hover:bg-danger-700 active:bg-danger-700 disabled:bg-danger-600/60"
+            className="bg-danger-600 hover:bg-danger-700 active:bg-danger-700 dark:hover:bg-danger-500 dark:active:bg-danger-500 disabled:bg-danger-600/60"
             disabled={pending}
             aria-busy={pending}
             onClick={() =>

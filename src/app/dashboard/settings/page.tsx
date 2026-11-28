@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Calculator, GitMerge, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { Calculator, GitMerge, Palette, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { ThemeChoice } from "@/components/shell/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -64,14 +65,18 @@ export default function SettingsPage() {
     <div className="animate-fade-in space-y-8">
       <header>
         <h1 className="text-xl font-semibold tracking-tight text-ink">الإعدادات</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          حسابك، والقواعد الواضحة التي يُرتَّب بها كل شيء. الترتيب بقواعد ثابتة، والذكاء الاصطناعي يشرح ويكشف.
-        </p>
       </header>
 
       <Suspense fallback={<Skeleton className="h-28 w-full rounded-xl" />}>
         <AccountCard />
       </Suspense>
+
+      <Card aria-labelledby="appearance-heading">
+        <CardHeader id="appearance-heading" icon={Palette} title="المظهر" />
+        <div className="max-w-md px-5 pb-5">
+          <ThemeChoice />
+        </div>
+      </Card>
 
       <Card aria-labelledby="rules-heading">
         <CardHeader
@@ -96,7 +101,7 @@ export default function SettingsPage() {
           <li className="grid grid-cols-1 gap-2 px-5 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)_4rem] sm:items-center">
             <span className="text-sm font-medium text-ink">تنتظر مهمة لم تُنجز</span>
             <p className="text-xs text-ink-subtle">تُخصم إذا كانت المهمة تعتمد على مهمة مفتوحة، فلا تتصدّر ما لا يمكن البدء به.</p>
-            <span dir="ltr" className="tabular text-sm font-semibold text-danger-600 sm:text-start">−{OPEN_DEPENDENCY_PENALTY}</span>
+            <span dir="ltr" className="tabular text-sm font-semibold text-danger-700 sm:text-start">−{OPEN_DEPENDENCY_PENALTY}</span>
           </li>
         </ul>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-4">
@@ -144,11 +149,11 @@ export default function SettingsPage() {
               يشرح «لماذا هذه المهمة أولًا؟» بلغة بسيطة، ويرتّب التعارضات مع اقتراح عملي لكل منها.
             </li>
             <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-600" aria-hidden="true" />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-700" aria-hidden="true" />
               لا يُستدعى إلا حين تضغط الزر، ويُرسَل إليه الحد الأدنى: مهمة واحدة وأسباب درجتها، أو قائمة التعارضات فقط.
             </li>
             <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-600" aria-hidden="true" />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-700" aria-hidden="true" />
               إذا تعذّر الوصول إليه يبقى الترتيب والتعارضات كما هي، لأنها لا تعتمد عليه.
             </li>
           </ul>

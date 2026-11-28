@@ -22,7 +22,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-on-brand shadow-card sm:p-7"
+      className="relative overflow-hidden rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 dark:via-brand-600 dark:to-violet-600 p-6 text-on-brand shadow-card sm:p-7"
     >
       {/* Decorative rings */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-on-brand/10" />
@@ -30,7 +30,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-violet-500/30 blur-3xl" />
 
       <div className="relative">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-on-brand/10 px-2.5 py-1 text-xs font-medium text-brand-100 ring-1 ring-on-brand/15">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-on-brand/10 px-2.5 py-1 text-xs font-medium text-on-brand/85 ring-1 ring-on-brand/15">
           <Zap className="size-3.5" aria-hidden="true" />
           ركّز هنا أولًا
         </p>
@@ -45,7 +45,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
                 <PriorityBadge level={task.priority.level} score={task.priority.score} />
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-100">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-brand/85">
               {projectName && (
                 <span className="inline-flex items-center gap-1">
                   <FolderKanban className="size-3.5" aria-hidden="true" />
@@ -67,11 +67,11 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             </div>
             {task.priority.reasons.length > 0 && (
               <div className="mt-3 border-t border-on-brand/15 pt-3">
-                <p className="text-xs font-medium text-brand-200">لماذا هذه المهمة أولًا؟</p>
+                <p className="text-xs font-medium text-on-brand/70">لماذا هذه المهمة أولًا؟</p>
                 <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                   {task.priority.reasons.map((r) => (
                     <li key={r} className="inline-flex items-center gap-1 text-xs text-on-brand">
-                      <Check className="size-3.5 text-brand-200" aria-hidden="true" />
+                      <Check className="size-3.5 text-on-brand/70" aria-hidden="true" />
                       {r}
                     </li>
                   ))}
@@ -85,7 +85,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
               savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
               currentScore={task.priority.score}
             />
-            <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
+            <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-on-brand/70">
               <span>
                 درجة الأولوية <span className="tabular font-semibold text-on-brand">{task.priority.score}</span> من 100
               </span>
@@ -99,20 +99,20 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             </div>
           </div>
         ) : (
-          <p className="mt-2 max-w-lg text-sm leading-6 text-brand-100">
+          <p className="mt-2 max-w-lg text-sm leading-6 text-on-brand/85">
             أضف مهام مشروعك، وسيختار لك موجّه الأولويات هنا المهمة التي تستحق أن تبدأ بها.
           </p>
         )}
 
         <div className="mt-6">
-          <p className="text-xs text-brand-200">تُحسب الأولوية من:</p>
+          <p className="text-xs text-on-brand/70">تُحسب الأولوية من:</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {FACTORS.map(({ label, icon: Icon }) => (
               <li
                 key={label}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-on-brand/10 px-2.5 py-1.5 text-xs font-medium ring-1 ring-on-brand/15 backdrop-blur-sm"
               >
-                <Icon className="size-3.5 text-brand-200" aria-hidden="true" />
+                <Icon className="size-3.5 text-on-brand/70" aria-hidden="true" />
                 {label}
               </li>
             ))}

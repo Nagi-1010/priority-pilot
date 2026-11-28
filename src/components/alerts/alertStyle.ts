@@ -15,7 +15,7 @@ export const SEVERITY_STYLE: Record<
   AlertSeverity,
   { tone: BadgeTone; icon: string; dot: string; heading: string }
 > = {
-  high: { tone: "danger", icon: "bg-danger-50 text-danger-600", dot: "bg-danger-500", heading: "خطورة عالية" },
+  high: { tone: "danger", icon: "bg-danger-50 text-danger-700", dot: "bg-danger-500", heading: "خطورة عالية" },
   medium: { tone: "warning", icon: "bg-warning-50 text-warning-700", dot: "bg-warning-500", heading: "خطورة متوسطة" },
-  low: { tone: "info", icon: "bg-info-50 text-info-600", dot: "bg-info-500", heading: "للعلم" },
+  low: { tone: "info", icon: "bg-info-50 text-info-700", dot: "bg-info-500", heading: "للعلم" },
 };

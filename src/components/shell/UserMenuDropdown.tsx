@@ -86,7 +86,7 @@ function LogoutItem() {
       type="submit"
       role="menuitem"
       disabled={pending}
-      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-danger-600 transition-colors hover:bg-danger-50 disabled:opacity-70"
+      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-danger-700 transition-colors hover:bg-danger-50 disabled:opacity-70"
     >
       {pending ? <Spinner /> : <LogOut className="size-4" aria-hidden="true" />}
       {pending ? "جارٍ الخروج…" : "تسجيل الخروج"}

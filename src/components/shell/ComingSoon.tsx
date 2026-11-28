@@ -17,7 +17,7 @@ export function ComingSoon({ icon: Icon, title, description, features = [] }: Co
     <div className="mx-auto flex max-w-xl animate-fade-in flex-col items-center py-12 text-center sm:py-20">
       <div className="relative">
         <div aria-hidden="true" className="absolute -inset-6 rounded-full bg-brand-100/60 blur-2xl" />
-        <span className="relative grid size-16 place-items-center rounded-xl border border-line bg-surface text-brand-600 shadow-card">
+        <span className="relative grid size-16 place-items-center rounded-xl border border-line bg-surface text-brand-700 shadow-card">
           <Icon className="size-7" aria-hidden="true" />
         </span>
       </div>

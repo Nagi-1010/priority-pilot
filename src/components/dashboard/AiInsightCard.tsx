@@ -43,7 +43,7 @@ export function AiInsightCard({ enabled, conflictsCount, highConflicts }: AiInsi
           </li>
           <li>
             <a href="#conflicts" className="flex items-center gap-2 text-ink-muted hover:text-ink">
-              <GitPullRequestArrow className="size-4 text-violet-600" aria-hidden="true" />
+              <GitPullRequestArrow className="size-4 text-violet-700" aria-hidden="true" />
               <span>
                 تعارضات مكتشفة: <span className="tabular font-semibold text-ink">{conflictsCount}</span>
                 {highConflicts > 0 && <span className="text-danger-700"> ({highConflicts} عالية)</span>}

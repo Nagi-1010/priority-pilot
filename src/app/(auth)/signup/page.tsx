@@ -15,7 +15,7 @@ export default function SignupPage() {
       <SignupForm />
       <AuthFooter>
         لديك حساب بالفعل؟{" "}
-        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">
+        <Link href="/login" className="font-medium text-brand-700 hover:text-brand-800 hover:underline">
           سجّل الدخول
         </Link>
       </AuthFooter>

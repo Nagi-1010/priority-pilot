@@ -12,7 +12,7 @@ export default function LoginPage() {
       <LoginForm />
       <AuthFooter>
         ليس لديك حساب؟{" "}
-        <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">
+        <Link href="/signup" className="font-medium text-brand-700 hover:text-brand-800 hover:underline">
           أنشئ حسابًا جديدًا
         </Link>
       </AuthFooter>

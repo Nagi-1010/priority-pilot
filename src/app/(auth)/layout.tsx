@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Brand panel (left in RTL) */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 text-on-brand lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 dark:via-brand-600 dark:to-violet-600 text-on-brand lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <div aria-hidden="true" className="pointer-events-none absolute -top-40 -start-40 size-[32rem] rounded-full border border-on-brand/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -top-20 -start-20 size-80 rounded-full border border-on-brand/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -end-20 size-96 rounded-full bg-violet-500/30 blur-3xl" />
@@ -47,11 +47,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-on-brand/10 ring-1 ring-on-brand/15">
-                  <Icon className="size-5 text-brand-100" aria-hidden="true" />
+                  <Icon className="size-5 text-on-brand/85" aria-hidden="true" />
                 </span>
                 <div>
                   <p className="font-semibold">{title}</p>
-                  <p className="mt-0.5 text-sm leading-6 text-brand-100">{text}</p>
+                  <p className="mt-0.5 text-sm leading-6 text-on-brand/85">{text}</p>
                 </div>
               </li>
             ))}
@@ -60,7 +60,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div aria-hidden="true" className="mt-12 rounded-xl bg-on-brand/95 p-4 text-ink shadow-popover ring-1 ring-on-brand/20">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-xs font-semibold text-ink-muted">أولويات اليوم</p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-600">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">
                 <Sparkles className="size-3" />
                 مرتّبة تلقائيًا
               </span>

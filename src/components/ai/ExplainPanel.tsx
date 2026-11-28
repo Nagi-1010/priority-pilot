@@ -23,17 +23,17 @@ const STYLES = {
   dark: {
     wrap: "mt-3 border-t border-on-brand/15 pt-3",
     box: "mb-3 rounded-lg bg-on-brand/10 p-3 ring-1 ring-on-brand/15",
-    label: "text-brand-100",
-    stale: "text-brand-200",
+    label: "text-on-brand/85",
+    stale: "text-on-brand/70",
     text: "text-on-brand",
-    notice: "text-brand-100",
+    notice: "text-on-brand/85",
     button:
       "h-8 bg-on-brand text-brand-700 shadow-sm hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-on-brand/60",
   },
   light: {
     wrap: "",
     box: "mb-2 rounded-lg bg-violet-500/5 p-3 ring-1 ring-violet-500/15",
-    label: "text-violet-600",
+    label: "text-violet-700",
     stale: "text-ink-subtle",
     text: "text-ink",
     notice: "text-ink-muted",
@@ -99,7 +99,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         {pending ? (
           <Spinner className="size-3.5" />
         ) : (
-          <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-600" : ""}`} aria-hidden="true" />
+          <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-700" : ""}`} aria-hidden="true" />
         )}
         {pending ? "Claude يحلّل…" : reason ? "حدّث الشرح بالذكاء الاصطناعي" : "اشرح بالذكاء الاصطناعي"}
       </button>

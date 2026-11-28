@@ -74,7 +74,7 @@ async function ProjectsContent() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
                     <FolderKanban className="lift-icon size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -116,7 +116,7 @@ async function ProjectsContent() {
                   </span>
                   <Link
                     href={`/dashboard/tasks?project=${project.id}`}
-                    className="inline-flex items-center gap-1 font-medium text-brand-600 hover:text-brand-700"
+                    className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
                   >
                     المهام{open ? ` المفتوحة (${open})` : ""}
                     <ArrowLeft className="size-3.5" aria-hidden="true" />

@@ -1,9 +1,11 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { readSupabaseEnv } from "@/lib/supabase/env";
 import { CONFIG_ERROR, translateAuthError } from "@/lib/auth/errors";
+import { isThemePref, PREF_COOKIE_MAX_AGE, THEME_COOKIE } from "@/lib/preferences/theme";
 import {
   hasErrors,
   readLoginForm,
@@ -37,12 +39,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!readSupabaseEnv()) return { error: CONFIG_ERROR, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: input.email,
     password: input.password,
   });
   if (error) return { error: translateAuthError(error), values };
 
+  await restoreSavedTheme(supabase, data.user.id);
   redirect("/dashboard");
 }
 
@@ -86,4 +89,20 @@ export async function logout() {
     await supabase.auth.signOut();
   }
   redirect("/login");
+}
+
+/**
+ * A theme saved on another device wins over this browser's cookie after signing in.
+ * Best effort: a missing column (migration not run yet) or no saved value keeps the cookie as is.
+ */
+async function restoreSavedTheme(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const { data } = await supabase.from("profiles").select("theme").eq("id", userId).maybeSingle();
+  const theme: unknown = data?.theme;
+  if (!isThemePref(theme)) return;
+  (await cookies()).set(THEME_COOKIE, theme, {
+    path: "/",
+    maxAge: PREF_COOKIE_MAX_AGE,
+    sameSite: "lax",
+    httpOnly: false, // the pre-paint theme script reads it
+  });
 }

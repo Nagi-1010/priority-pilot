@@ -86,7 +86,7 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
                                     {project}
                                   </span>
                                 )}
-                                <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-600" : ""}`}>
+                                <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-700" : ""}`}>
                                   <CalendarClock className="size-3.5" aria-hidden="true" />
                                   {t.due_date ? relativeDueLabel(t.due_date, today) : "بلا موعد"}
                                 </span>
@@ -152,7 +152,7 @@ export function WaitingList({ items, today }: { items: WaitingItem[]; today: str
             <PriorityBadge level={t.priority.level} score={t.priority.score} />
             <span className="font-medium text-ink">{t.title}</span>
             {t.due_date && (
-              <span className={`text-xs ${t.due_date < today ? "font-medium text-danger-600" : "text-ink-subtle"}`}>
+              <span className={`text-xs ${t.due_date < today ? "font-medium text-danger-700" : "text-ink-subtle"}`}>
                 {relativeDueLabel(t.due_date, today)}
               </span>
             )}

@@ -77,7 +77,7 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
 
           {alerts.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-8 text-center">
-              <ShieldCheck className="size-6 text-success-600" aria-hidden="true" />
+              <ShieldCheck className="size-6 text-success-700" aria-hidden="true" />
               <p className="mt-2 text-sm font-medium text-ink">لا تنبيهات تحتاج مراجعتك</p>
               <p className="mt-0.5 text-xs text-ink-muted">سنعرض هنا أي مهمة تتأخر أو يقترب موعدها.</p>
             </div>
@@ -108,7 +108,7 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
           <Link
             href="/dashboard/alerts"
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-1 border-t border-line bg-surface-muted px-4 py-2.5 text-sm font-medium text-brand-600 transition-colors outline-none hover:bg-canvas hover:text-brand-700 focus-visible:bg-canvas"
+            className="flex items-center justify-center gap-1 border-t border-line bg-surface-muted px-4 py-2.5 text-sm font-medium text-brand-700 transition-colors outline-none hover:bg-canvas hover:text-brand-800 focus-visible:bg-canvas"
           >
             عرض الكل
             <ArrowLeft className="size-4" aria-hidden="true" />

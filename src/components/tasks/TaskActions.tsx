@@ -72,7 +72,7 @@ export function TaskRowButtons({ task, options }: { task: TaskDetail; options: T
         successMessage="حُذفت المهمة"
         onConfirm={() => deleteTask(task.id)}
         trigger={(open) => (
-          <IconButton label="حذف المهمة" onClick={open} className="hover:bg-danger-50 hover:text-danger-600">
+          <IconButton label="حذف المهمة" onClick={open} className="hover:bg-danger-50 hover:text-danger-700">
             <Trash2 className="size-4" aria-hidden="true" />
           </IconButton>
         )}

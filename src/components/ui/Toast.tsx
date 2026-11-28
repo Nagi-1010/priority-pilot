@@ -43,7 +43,7 @@ export function Toaster() {
             className="pointer-events-auto flex w-full max-w-sm animate-pop-in items-center gap-2.5 rounded-xl border border-line bg-surface py-2.5 ps-3.5 pe-2 text-sm text-ink shadow-popover"
           >
             <Icon
-              className={`size-4.5 shrink-0 ${t.tone === "success" ? "text-success-600" : "text-danger-600"}`}
+              className={`size-4.5 shrink-0 ${t.tone === "success" ? "text-success-700" : "text-danger-700"}`}
               aria-hidden="true"
             />
             <p className="min-w-0 flex-1">{t.message}</p>

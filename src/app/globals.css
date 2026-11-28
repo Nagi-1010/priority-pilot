@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
+/* `dark:` follows <html data-theme="dark"> (set before paint by the theme script), not the media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Design tokens — neutral slate base, one confident indigo/violet accent,
  * and semantic scales for priority, status and alerts.
  * Components only use these names (never raw hex values).
+ *
+ * Shade roles (so dark mode works by swapping values, not classes):
+ *   50/100 = tinted backgrounds, 200 = rings/borders, 500 = dots & accents,
+ *   600 = solid fills (white text on top), 700+ = text. Never use 600 for text.
  */
 @theme {
   /* Surfaces & text (slate) */
@@ -15,7 +22,7 @@
 
   --color-ink: #0f172a;
   --color-ink-muted: #475569;
-  --color-ink-subtle: #64748b; /* slate-500: ≥ 4.5:1 on surface and canvas (WCAG AA) */
+  --color-ink-subtle: #5f6b80; /* ≥ 4.5:1 on surface and canvas (WCAG AA) */
 
   /* Brand accent (indigo → violet) */
   --color-brand-50: #eef0ff;
@@ -34,6 +41,7 @@
 
   --color-violet-500: #8b5cf6;
   --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9; /* text */
 
   /* Semantic: feedback */
   --color-danger-50: #fef2f2;
@@ -118,6 +126,79 @@
 
 @theme inline {
   --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Dark theme: same token names, new values. Modern slate-blue (not pure black).
+ * Tints (50/100/200) are mixed from the accent into the surface; text shades (700+)
+ * become light; solid fills (500/600) stay, so white text on them keeps its contrast.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #0f1219;
+  --color-surface: #161a23;
+  --color-surface-muted: #1b202b;
+  --color-line: #272d3a;
+  --color-line-strong: #363e4f;
+
+  --color-ink: #e7e9ef;
+  --color-ink-muted: #a6aebd;
+  --color-ink-subtle: #8a93a6; /* ≥ 4.5:1 on surface and canvas */
+
+  --tint-base: var(--color-surface);
+
+  --color-brand-50: color-mix(in oklab, #6563f1 16%, var(--tint-base));
+  --color-brand-100: color-mix(in oklab, #6563f1 26%, var(--tint-base));
+  --color-brand-200: color-mix(in oklab, #6563f1 45%, var(--tint-base));
+  --color-brand-300: #6f72e8;
+  --color-brand-400: #8186f8;
+  --color-brand-500: #6d6cf3;
+  --color-brand-600: #5b50ea;
+  --color-brand-700: #aab2fd;
+  --color-brand-800: #c7cdfe;
+  --color-brand-900: #e0e4ff;
+
+  --color-violet-700: #c4b5fd;
+
+  --color-danger-50: color-mix(in oklab, #ef4444 16%, var(--tint-base));
+  --color-danger-200: color-mix(in oklab, #ef4444 40%, var(--tint-base));
+  --color-danger-700: #fca5a5;
+
+  --color-success-50: color-mix(in oklab, #10b981 16%, var(--tint-base));
+  --color-success-200: color-mix(in oklab, #10b981 40%, var(--tint-base));
+  --color-success-700: #6ee7b7;
+
+  --color-warning-50: color-mix(in oklab, #f59e0b 16%, var(--tint-base));
+  --color-warning-200: color-mix(in oklab, #f59e0b 40%, var(--tint-base));
+  --color-warning-700: #fcd34d;
+
+  --color-info-50: color-mix(in oklab, #3b82f6 16%, var(--tint-base));
+  --color-info-200: color-mix(in oklab, #3b82f6 40%, var(--tint-base));
+  --color-info-700: #93c5fd;
+
+  --color-critical-50: color-mix(in oklab, #f43f5e 16%, var(--tint-base));
+  --color-critical-200: color-mix(in oklab, #f43f5e 40%, var(--tint-base));
+  --color-critical-700: #fda4af;
+
+  --color-high-50: color-mix(in oklab, #f97316 16%, var(--tint-base));
+  --color-high-200: color-mix(in oklab, #f97316 40%, var(--tint-base));
+  --color-high-700: #fdba74;
+
+  --color-medium-50: color-mix(in oklab, #eab308 16%, var(--tint-base));
+  --color-medium-200: color-mix(in oklab, #eab308 40%, var(--tint-base));
+  --color-medium-700: #fde047;
+
+  --color-low-50: color-mix(in oklab, #94a3b8 14%, var(--tint-base));
+  --color-low-200: color-mix(in oklab, #94a3b8 32%, var(--tint-base));
+  --color-low-500: #7c879b;
+  --color-low-600: #5b6577;
+  --color-low-700: #cbd5e1;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px -8px rgb(0 0 0 / 0.55);
+  --shadow-popover: 0 4px 6px -2px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-brand: 0 6px 16px -6px rgb(91 80 234 / 0.6);
 }
 
 @layer base {

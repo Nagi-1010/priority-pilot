@@ -56,7 +56,7 @@ export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskLis
                           {project}
                         </span>
                       )}
-                      <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-600" : ""}`}>
+                      <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-700" : ""}`}>
                         <CalendarClock className="size-3.5" aria-hidden="true" />
                         {t.due_date ? relativeDueLabel(t.due_date, today) : "بلا موعد"}
                       </span>

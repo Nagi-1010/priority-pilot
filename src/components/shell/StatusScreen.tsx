@@ -13,7 +13,7 @@ type StatusScreenProps = {
 
 /** Centered full-message layout shared by the 404 and error pages. */
 export function StatusScreen({ icon: Icon, code, title, description, tone = "brand", children }: StatusScreenProps) {
-  const iconTone = tone === "danger" ? "text-danger-600" : "text-brand-600";
+  const iconTone = tone === "danger" ? "text-danger-700" : "text-brand-700";
   const glow = tone === "danger" ? "bg-danger-50" : "bg-brand-100/60";
   return (
     <div className="mx-auto flex max-w-md animate-fade-in flex-col items-center px-4 py-16 text-center sm:py-24">

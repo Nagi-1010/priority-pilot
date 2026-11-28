@@ -96,7 +96,7 @@ function NavLink({
         <span aria-hidden="true" className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand-600" />
       )}
       <Icon
-        className={`size-4.5 shrink-0 ${active ? "text-brand-600" : "text-ink-subtle group-hover:text-ink-muted"}`}
+        className={`size-4.5 shrink-0 ${active ? "text-brand-700" : "text-ink-subtle group-hover:text-ink-muted"}`}
         aria-hidden="true"
       />
       <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>

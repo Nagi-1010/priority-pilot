@@ -129,7 +129,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
                 aria-busy={running === "ai"}
                 title={list.length === 0 ? "لا تعارضات لتحليلها" : undefined}
               >
-                {running === "ai" ? <Spinner /> : <Sparkles className="size-4 text-violet-600" aria-hidden="true" />}
+                {running === "ai" ? <Spinner /> : <Sparkles className="size-4 text-violet-700" aria-hidden="true" />}
                 {running === "ai" ? "Claude يحلّل…" : "حلّل بالذكاء الاصطناعي"}
               </Button>
             </div>
@@ -148,7 +148,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
             </p>
           )}
           {state.ai && list.length > 0 && (
-            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-600">
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-700">
               <Sparkles className="size-3.5" aria-hidden="true" />
               رتّبها Claude وأضاف حلًا لكل تعارض
             </p>
@@ -181,7 +181,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
                         <Badge tone={s.tone}>{s.label}</Badge>
                       </div>
                       <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-ink-muted">
-                        <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-warning-600" aria-hidden="true" />
+                        <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-warning-700" aria-hidden="true" />
                         {c.suggestion_ar}
                       </p>
                       <ul className="mt-2 flex flex-wrap gap-1.5">

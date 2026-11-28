@@ -109,7 +109,7 @@ function AlertItem({ alert, onReview }: { alert: TaskAlert; onReview: () => void
           <p className="mt-1.5 text-sm leading-6 text-ink">{alert.message_ar}</p>
           <Link
             href={alert.href}
-            className="mt-1 inline-flex items-center gap-1 rounded text-xs font-medium text-brand-600 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+            className="mt-1 inline-flex items-center gap-1 rounded text-xs font-medium text-brand-700 outline-none hover:text-brand-800 focus-visible:ring-2 focus-visible:ring-brand-200"
           >
             افتح المهمة
             <ArrowLeft className="size-3.5" aria-hidden="true" />

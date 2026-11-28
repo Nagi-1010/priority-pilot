@@ -4,10 +4,10 @@ import type { LucideIcon } from "lucide-react";
 type Tone = "brand" | "danger" | "critical" | "success";
 
 const TONES: Record<Tone, string> = {
-  brand: "bg-brand-50 text-brand-600 ring-brand-100",
-  danger: "bg-danger-50 text-danger-600 ring-danger-200/60",
-  critical: "bg-critical-50 text-critical-600 ring-critical-200/60",
-  success: "bg-success-50 text-success-600 ring-success-200/60",
+  brand: "bg-brand-50 text-brand-700 ring-brand-100",
+  danger: "bg-danger-50 text-danger-700 ring-danger-200/60",
+  critical: "bg-critical-50 text-critical-700 ring-critical-200/60",
+  success: "bg-success-50 text-success-700 ring-success-200/60",
 };
 
 type KpiCardProps = {
@@ -33,7 +33,7 @@ export function KpiCard({ label, value, hint, icon: Icon, tone, footer, alert = 
       </div>
       <p
         className={`tabular mt-2 text-2xl font-semibold tracking-tight sm:text-3xl ${
-          alert ? (tone === "danger" ? "text-danger-600" : "text-critical-600") : "text-ink"
+          alert ? (tone === "danger" ? "text-danger-700" : "text-critical-700") : "text-ink"
         }`}
       >
         {value}
