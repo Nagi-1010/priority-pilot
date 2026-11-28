@@ -4,15 +4,17 @@
 
 An Arabic-first web app (hackathon project) that helps project managers instantly rank tasks by
 **impact** and **deadline**, and uses Claude to explain *"why this task first"* and to detect
-conflicts (dependency clashes, overloaded assignees, impossible deadlines).
+conflicts (dependency clashes, overloaded assignees, impossible deadlines). Arabic (RTL, default) and English (LTR),
+light / dark / system theme.
 
 ## Stack
 
 - **Next.js 16** (App Router, Turbopack, `cacheComponents: true`) + **React 19** + **TypeScript**
-- **Tailwind CSS v4**: design tokens live in `@theme` in `src/app/globals.css` (no tailwind.config)
+- **Tailwind CSS v4**: design tokens live in `@theme` in `src/app/[lang]/globals.css` (no tailwind.config)
 - **Supabase** (Postgres + Auth) via `@supabase/ssr`
-- Font: **IBM Plex Sans Arabic** via `next/font/google`
+- Fonts: **IBM Plex Sans Arabic** + **IBM Plex Sans** (English) via `next/font/google`
 - Icons: **lucide-react** (v1 names, e.g. `TriangleExclamationPoint`, `ChartColumn`, `CircleCheck`)
+- i18n and theming: **no library** (own tiny translator, cookie + inline script)
 - Deploy target: **Vercel**
 
 ## Run
@@ -24,11 +26,13 @@ npm run lint && npm test && npm run build   # all three must pass before committ
 ```
 
 `npm test` runs `src/**/*.test.ts` with Node's built-in runner (no test library): Node strips the types and
-`scripts/test-hooks.mjs` resolves `@/…` and extensionless imports. Keep tested modules pure (no Next/React imports).
+`scripts/test-hooks.mjs` resolves `@/…` and extensionless imports. Keep tested modules pure (no Next/React imports);
+tests that need text use `testTranslator("ar" | "en")` from `src/i18n/testing.ts` (reads the real message files).
 
 `.claude/launch.json` also has `prod-preview` (`next start -p 3100`) for checking a fresh build
-when a dev server from another session already holds port 3000.
+when a dev server from another session already holds port 3000. Stop the dev server before `npm run build`.
 The project lives on the G: drive (slow filesystem): `npm run build` takes ~2 min, so run checks one at a time.
+After moving/adding routes run `npx next typegen` (route types for `PageProps<"/[lang]/…">` and `next/root-params`).
 
 Database: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
 `supabase/scripts/*.sql` are one-off data fixes (not migrations), run by hand when needed.
@@ -37,158 +41,164 @@ Database: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
 
 ```
 src/
-  proxy.ts                  # Next 16's "middleware": refreshes session, guards /dashboard
+  proxy.ts                  # Next 16's "middleware": refreshes session, guards /dashboard, and rewrites every URL to the
+                            # hidden /[lang]/… segment from the `locale` cookie (visible URLs never carry /ar or /en;
+                            # typed /ar/… or /en/… redirects to the clean URL)
+  i18n/                     # config.ts (LOCALES ar|en, DEFAULT ar, LOCALE_COOKIE, dirOf, intlLocale),
+                            # translate.ts (pure createTranslator, MessageKey, Msg/msg()), server.ts (getT, getLocale via
+                            # next/root-params, getActionT for Server Actions via the cookie, pageTitle()), client.tsx
+                            # (I18nProvider + useT), testing.ts (testTranslator), translate.test.ts
+  messages/                 # ar.json + en.json (same keys, enforced by a test)
   app/
-    layout.tsx              # <html lang="ar" dir="rtl">, font, metadata, <Toaster />
-    icon.svg                # favicon (the Logo's three bars); not-found.tsx (Arabic 404), error.tsx
-    (auth)/                 # split layout (form + brand panel); /login, /signup + server actions
-    dashboard/
-      layout.tsx            # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
-      page.tsx              # overview: KPIs, hero, today, matrix, upcoming, alerts, projects, AI card
-      actions.ts            # Server Actions: save/delete project & task, setTaskStatus, dismissAlerts, seedDemoData (dev only)
-      error.tsx, loading.tsx (+ one loading.tsx per page, skeletons in shell/PageSkeletons.tsx)
-      ai-actions.ts         # Server Actions: explainTaskAction (saves ai_reason + priority_score), analyzeConflictsAction
-      tasks/                # "كل المهام": list + filters (?q, ?project, ?status), edit/delete/quick status
-      projects/             # project cards with progress, create/edit/delete
-      priorities/           # project select + «افحص التعارضات», ConflictsPanel (+AI), impact × urgency matrix,
-                            # open tasks by score with «اشرح بالذكاء الاصطناعي» per task (?project=<id>|none)
-      alerts/               # AlertsBoard grouped by severity, «تمت المراجعة» / «مراجعة الكل»
-      today/                # «مهام اليوم»: planToday() plan (overdue → due today → best ready tasks up to 6 h),
-                            # effort vs capacity, done today, «تنتظر مهام أخرى»; quick status + ExplainPanel per task
-      settings/             # read-only: account + «كيف نحسب درجة الأولوية» (from the score/conflict constants),
-                            # the 5 conflict rules, Claude's role
-      reports/              # "قريبًا" placeholder (<ComingSoon>), hidden from the nav (reachable only by URL)
+    preferences-actions.ts  # saveThemePreference / saveLocalePreference → profiles (silent, works signed out)
+    [lang]/                 # root segment (ar|en, generateStaticParams), never visible in URLs
+      layout.tsx            # <html lang dir data-theme>, both fonts, THEME_SCRIPT via <InlineScript>, I18nProvider, <Toaster/>
+      globals.css           # tokens (light) + [data-theme="dark"] values, `dark:` variant, lift/lift-icon utilities
+      icon.svg, page.tsx, not-found.tsx (translated 404), error.tsx
+      [...rest]/page.tsx    # catch-all → notFound() so unknown URLs get the translated 404 (`instant = false`)
+      (auth)/               # split layout (form + brand panel, language + theme toggles); /login, /signup + actions
+                            # (login restores the saved theme/locale cookies from profiles)
+      dashboard/
+        layout.tsx          # app shell: Sidebar + TopBar (static; user bits stream in via Suspense)
+        page.tsx            # greeting + date, «حالة المهام» card, hero + AI card, today + alerts, matrix + upcoming, projects
+        actions.ts          # Server Actions: save/delete project & task, setTaskStatus, dismissAlerts, seedDemoData (dev only);
+                            # errors are `Msg` (translated by the client)
+        ai-actions.ts       # explainTaskAction, checkConflictsAction, analyzeConflictsAction, summarizeWeekAction
+        search-actions.ts   # searchAction(q): ≤5 tasks + ≤5 projects (ILIKE, wildcards escaped) for the top-bar search
+        status/             # «حالة المهام»: tabs ?tab=overdue|today|critical|done with task rows
+        ai/                 # «رؤية الذكاء الاصطناعي»: top task + ExplainPanel, link to the weekly report, ConflictsPanel
+        reports/            # «التقرير الأسبوعي»: week numbers + completion + 3 lists + «لخّص بالذكاء الاصطناعي»
+        tasks/, projects/, priorities/, alerts/, today/, settings/   # as before (settings: appearance + language too)
+        error.tsx, loading.tsx (+ one loading.tsx per page, skeletons in shell/PageSkeletons.tsx)
   components/
-    ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
-                            # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner,
-                            # Dialog (native <dialog>), ConfirmDialog, Select, Textarea, SegmentedControl, Switch,
-                            # Toast (`toast("…")` from any client component + <Toaster> in the root layout)
-    shell/                  # nav.ts (single nav config), Sidebar, MobileNav (drawer), TopBar,
-                            # PageTitle, SearchField, NotificationBell + BellMenu (top-5 dropdown), UserMenu,
-                            # ComingSoon, PageSkeletons, StatusScreen + ErrorView (404/error pages)
-    alerts/                 # AlertsBoard (optimistic dismiss), alertStyle (icon per type, look per severity)
-    dashboard/              # one file per dashboard section + DashboardSkeleton
-    ai/                     # ExplainPanel (tone dark = hero, light = lists); ConflictsPanel lives in dashboard/
-    priorities/             # PriorityTaskList (ranked open tasks + reasons + ExplainPanel)
-    today/                  # TodayPlanList (grouped plan) + WaitingList
-    auth/                   # LoginForm, SignupForm, useClientValidation (generic, reused by task/project forms)
-    tasks/                  # TaskForm, TaskDialog, NewTaskButton, NewTaskLauncher (top bar), TaskList,
-                            # TaskActions (StatusSelect, edit/delete), TaskFilters, SeedButton
-    projects/               # ProjectDialog (form, NewProjectButton, ProjectCardButtons)
+    ui/                     # Button, Card (+ cardClasses(interactive)), Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
+                            # EmptyState, ProgressBar, IconButton, Input/Textarea/Select/SegmentedControl (take error: Msg),
+                            # Alert, Logo, Spinner, Dialog, ConfirmDialog, Switch, Toast
+    shell/                  # nav.ts (single nav config: groups, `soon`, `hidden`), Sidebar, MobileNav, TopBar, PageTitle
+                            # (section › page), SearchField (inline results), ThemeToggle (+ThemeChoice), LanguageToggle
+                            # (+LanguageChoice), InlineScript, NotificationBell + BellMenu, UserMenu, PageSkeletons, StatusScreen, ErrorView
+    dashboard/              # TaskStatusCard, TopTaskHero, AiInsightCard (whole card → /dashboard/ai), TodayTasksPanel,
+                            # AlertsPanel, ConflictsPanel, PriorityMatrix, UpcomingTimeline, ProjectProgress, TaskRow, KpiCard, …
+    reports/                # WeeklySummary (client: summarize button, copy)
+    ai/, alerts/, priorities/, today/, auth/, tasks/, projects/   # as before
   lib/
-    supabase/               # client.ts (browser), server.ts (RSC/actions), proxy.ts, env.ts
-    auth/                   # validation.ts, errors.ts (Arabic messages), user.ts (getCurrentUser)
-    dashboard/              # queries.ts (getDashboardData, getOverdueCount), metrics.ts (pure KPI
-                            # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats),
-                            # today.ts: pure planToday() (+ today.test.ts)
-    tasks/                  # validation.ts (project/task validators + Arabic labels), queries.ts
-                            # (getTaskFormOptions, getTasksPage, parseTaskFilters), seed.ts (demo data)
-    priority/               # score.ts: pure scoreTask() → { score 0–100, level, reasons[] }, weights as
-                            # constants; withPriority() (scores a list + `blocked`), byPriority sort
-                            # conflicts.ts: pure detectConflicts() (5 rule types, Arabic message + suggestion)
-    alerts/                 # alerts.ts: pure computeAlerts() (+ alerts.test.ts), queries.ts: getAlerts() (minus dismissed)
-    ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, Arabic failure notices),
-                            # explain.ts (why-first prompt), conflicts.ts (JSON schema + validation/merge)
-supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
-supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_demo_mohammed.sql,
-                            # reset_demo_dates.sql: re-dates محمد's demo data to the run day, restores statuses, deletes nothing)
-docs/demo-script.md         # live demo script (3–4 min, Arabic) + pre-demo checklist
+    preferences/            # theme.ts (THEMES, THEME_COOKIE, THEME_SCRIPT), theme-client.ts (cookie + <html data-theme>)
+    dashboard/              # queries.ts, metrics.ts, dates.ts (Riyadh "today", relativeDueLabel → Msg), today.ts,
+                            # status.ts: pure taskStatusGroups() (+ status.test.ts)
+    reports/                # weekly.ts: pure weeklyReport() (+ weekly.test.ts)
+    priority/, alerts/, tasks/, auth/, supabase/   # as before; all user-facing text is returned as `Msg`
+    ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, AI_FAILURE_MESSAGES keys, replyLanguage),
+                            # explain.ts, conflicts.ts, weekly.ts (summary for management)
+supabase/migrations/        # schema + RLS; 20261128000000_profile_preferences.sql (profiles.theme, profiles.locale) ✅ run
+supabase/scripts/           # one-off data fixes (seed_demo_mohammed.sql, reset_demo_dates.sql, …)
+docs/v2-plan.md             # the v2 plan (sessions 08.1–08.4) — read it first
+docs/demo-script.md         # live demo script (Arabic) + pre-demo checklist (still v1: update in 08.4)
+claude/priority-pilot-handoff.md   # short handoff for the user (links, accounts, status)
 ```
 
 ## Conventions
 
-- **Arabic UI, RTL layout.** All user-facing text is Arabic. Use logical Tailwind utilities
-  (`ps-/pe-`, `ms-/me-`, `start-/end-`, `text-start/end`), never `left/right` margins or padding.
-  Email and password inputs use the `ltr` prop on `<Input>`.
-- **Design:** calm, professional (Linear/Asana style), light theme only for now. Use the tokens only,
-  never raw hex colors in components:
-  - neutrals (slate): `canvas`, `surface`, `surface-muted`, `line`, `line-strong`, `ink`, `ink-muted`, `ink-subtle`
-  - accent: `brand-50…900` (indigo), plus `violet-500/600` for AI touches
-  - feedback: `danger-*`, `success-*`, `warning-*`, `info-*`; overdue uses `danger-*`
-  - priority: `critical-*` (حرجة), `high-*` (عالية), `medium-*` (متوسطة), `low-*` (منخفضة), from the computed level;
-    use `<PriorityBadge level score?>` / `PRIORITY_TONE[level]` instead of re-mapping by hand
-  - `shadow-card`, `shadow-card-hover`, `shadow-popover`, `shadow-brand`; `animate-fade-in`, `animate-pop-in`,
-    `animate-drawer-in`, `animate-shimmer`; the `tabular` utility for numbers
-  - Dates: Gregorian calendar with Latin digits (`ar-u-ca-gregory-nu-latn`), "today" in `Asia/Riyadh` (`lib/dashboard/dates.ts`).
-- **Dashboard data:** sections show real DB numbers only (zeros and empty states when empty; never fake numbers).
-- **Priority:** computed on the server on every request with `withPriority()` from `lib/priority/score.ts`
-  (impact 40 + effort 15 + urgency ≤30 + "تعطّل مهام أخرى" 15 − 25 if waiting on an unfinished dependency;
-  levels at 70/50/30); `breakdown` holds each factor's points. "Blocked" = has a not-done
-  prerequisite; the hero and "مهام اليوم" (top 5) skip blocked tasks. "كل المهام" sorts by score (`?sort=due` for date),
-  done tasks last. The dashboard matrix is impact (≥4) × effort (≤2); «الأولويات» uses
-  `<PriorityMatrix mode="urgency">` (urgent = overdue or due within 7 days, `urgencyMatrix()` in metrics.ts).
-  Add new navigation pages to `components/shell/nav.ts`, under `/dashboard/*` so the proxy guards them.
-- **Persona:** the demo user is **محمد عبدالله** (use this name in copy, placeholders and seeds).
-- **Next 16 specifics:**
-  - The middleware file is `src/proxy.ts`, exporting `proxy()`.
-  - Cache Components are on, so any component that reads cookies or the session (such as `getCurrentUser()`) must render inside `<Suspense>`.
-  - Read `node_modules/next/dist/docs/` before using an unfamiliar API.
-- **Mutations** go through Server Actions (`"use server"`). Forms use `useActionState` and show
-  per-field errors plus one general `<Alert>`. Validators in `lib/auth/validation.ts` and `lib/tasks/validation.ts`
-  are shared by the client and the server. Every action calls `getCurrentUser()` and ends with `refresh()` (`next/cache`).
-  - Dialog forms submit manually (`startTransition(() => formAction(fd))` in `onSubmit`) so React doesn't reset the
-    fields when the server returns an error.
-  - "+ مهمة جديدة" opens a modal on any page: `TopBar` renders `<NewTaskLauncher>` (loads form options) inside `<Suspense>`.
-  - The seed button ("إضافة بيانات تجريبية") and `seedDemoData()` are dev-only (`NODE_ENV !== "production"`).
-  - `saveTask` replaces the task's dependency rows and rejects circular dependencies.
-  - Show an Arabic `toast()` after every save, delete, status change and review (errors stay inline in forms).
-- **Alerts (Step 5, rule-based, no AI):** `computeAlerts()` in `lib/alerts/alerts.ts` → overdue (high), due today
-  (medium), due in 1–2 days (low), waiting on an overdue task (medium), high-severity conflicts except `overdue_blocker`
-  (high). Key = `type:task_id:date`; «تمت المراجعة» stores it in `dismissed_alerts`, so a rescheduled task gets a new
-  key and its alert comes back. The bell counts not-reviewed high + medium; the dashboard shows `<OverdueBanner>`.
-  A missing `dismissed_alerts` table degrades to "nothing dismissed" with an inline notice.
-- **UI polish rules:** single-column grids use `grid-cols-1` (minmax(0,1fr)) so long rows can't widen the page on
-  mobile; one global `:focus-visible` outline in `globals.css` for links/buttons without their own ring;
-  `ink-subtle` is slate-500 (AA contrast). Check 390px and 1440px for horizontal overflow after layout changes.
-- **Claude AI (Step 4):**
-  - Only `lib/ai/*` talks to Claude, only from Server Actions/Components. Env: `ANTHROPIC_API_KEY` (never
-    `NEXT_PUBLIC_`), `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`). 20 s timeout, no retries, `effort: "low"`.
-  - Claude is called **only on a button click** (cost). Pages show the saved `ai_reason` and the rule-based conflicts.
-  - Send the minimum: one task + its score breakdown/reasons + names of tasks it blocks/depends on; for conflicts,
-    only the detected list. Never the whole database. User text is wrapped and marked as data in the prompt.
-  - No key / error / timeout / bad JSON → return an Arabic notice (`AI_FAILURE_MESSAGES`) and keep the rule-based
-    output; never throw to the page. Buttons show a spinner and ignore repeat clicks while pending.
-  - Conflict rules (`lib/priority/conflicts.ts`): due before a prerequisite, circular dependency, a day with > 6 h of
-    open effort (effort 1–5 ≈ 1/2/4/6/8 h), impact ≥ 4 without a due date, overdue task that blocks others.
-    Claude's JSON must keep each conflict's `type` + `task_ids`; invalid items fall back to the rule's own text.
-- **Supabase:**
-  - Only create clients through `lib/supabase/*`, and create a new server client per request.
-  - Protect pages in two places: in the proxy, and again on the server with `getCurrentUser()`.
-- **Effort & status:** effort is a 1–5 scale (سهل جدًا … كبير جدًا, `EFFORT_LABELS`), not hours; conflicts and
-  «مهام اليوم» estimate 1/2/4/6/8 h (`effortHours()`, `hoursLabel()` for Arabic plurals). Status labels: للتنفيذ،
-  قيد التنفيذ، منجزة (`STATUS_LABELS`).
-- **Database:**
-  - RLS stays ON for every table, and policies use `(select auth.uid())`.
-  - `owner_id` defaults to `auth.uid()`, so inserts don't need to send it.
-  - Schema changes go in a **new** migration file (`supabase/migrations/YYYYMMDDHHMMSS_name.sql`). Never edit an applied migration.
+- **Languages:** Arabic (RTL, default) and English (LTR). **Never hard-code UI text**: add the key to *both*
+  `src/messages/ar.json` and `en.json` (a test fails if keys differ).
+  - Server Components: `const t = await getT()`; Client Components: `const t = useT()`; Server Actions: `getActionT()`
+    (root params aren't available there). Page titles: `export const generateMetadata = pageTitle("nav.x")`.
+  - `t(key, values)`; `{name}` placeholders; plural leaves `{zero,one,two,few,many,other}` picked by `Intl.PluralRules`
+    on `count` (Arabic needs one/two/few/many). `t.cap()` capitalizes standalone English labels; `t.date(iso, "short"|"long"|"weekday")`.
+  - Pure code returns `Msg` (`msg(key, values)`), values may be nested `Msg` or `{ date, format }`; render with `t(msg)`.
+  - A component that receives a function/icon prop from a Server Component must stay a Server Component (use `getT`).
+  - Logical Tailwind utilities only (`ps/pe`, `ms/me`, `start/end`, `text-start/end`). Directional icons (ArrowLeft,
+    ChevronLeft, PanelRight*) get `ltr:-scale-x-100`. Email/password inputs use the `ltr` prop on `<Input>`.
+  - Dates: Gregorian, Latin digits (`ar-u-ca-gregory-nu-latn` / `en-US`), "today" in `Asia/Riyadh`.
+  - Claude answers in the user's language (`replyLanguage(t.locale)`); prompts are English, data marked as data.
+- **Theme:** light / dark / system. `theme` cookie read by `THEME_SCRIPT` in `<head>` before paint (no flash), saved to
+  `profiles.theme`. Components never branch on the theme: tokens change value under `[data-theme="dark"]`.
+  Shade roles: **50/100 tinted backgrounds, 200 rings/borders, 500/600 solid fills (white text), 700+ text. Never use 600
+  for text.** `on-brand` = text on brand fills (white in both themes). `dark:` variant exists for the rare exception.
+  All dark pairs measured ≥ 4.5:1.
+- **Design (v2):** calm, Linear/Vercel-style. Cards `rounded-xl`, wide spacing (`space-y-8` between page sections).
+  **Less text:** no explanatory line under numbers or titles unless needed to understand. Clickable cards use
+  `cardClasses(true)` / `group lift` (hover: lift 2px + deeper shadow) and `lift-icon` on their icon;
+  `prefers-reduced-motion` turns all motion off. Tokens only, never raw hex in components
+  (`canvas`, `surface`, `surface-muted`, `line`, `line-strong`, `ink`, `ink-muted`, `ink-subtle`, `brand-*`, `violet-*`,
+  `danger/success/warning/info-*`, `critical/high/medium/low-*` via `<PriorityBadge>`).
+- **Navigation:** `components/shell/nav.ts` groups — مساحة العمل (dashboard, today, tasks, projects; `status` hidden),
+  التحليل (priorities, alerts, AI insight, weekly report), المهام والعادات (todos, habits: `hidden` until 08.2),
+  settings at the bottom. Pages live under `/dashboard/*` so the proxy guards them. Active item: brand bar at `start-0`.
+- **Dashboard data:** real DB numbers only (zeros and empty states when empty; never fake numbers).
+- **Priority:** `withPriority()` in `lib/priority/score.ts` (impact 40 + effort 15 + urgency ≤30 + blocks others 15
+  − 25 if waiting on an unfinished dependency; levels `critical|high|medium|low` at 70/50/30). "Blocked" tasks are
+  skipped by the hero and «مهام اليوم». «حالة المهام»: overdue, due today, critical (open), done this week (by
+  `updated_at`, Riyadh, Sunday → Saturday).
+- **Next 16 specifics:** middleware is `src/proxy.ts`; Cache Components on → anything reading cookies/session renders
+  inside `<Suspense>`; read `node_modules/next/dist/docs/` before an unfamiliar API (`next/root-params` is stable in 16.4;
+  `global-not-found` is experimental, so we use the `[...rest]` catch-all).
+- **Mutations** go through Server Actions. Forms use `useActionState`, per-field errors + one `<Alert>`; shared
+  validators return `Msg`. Every action calls `getCurrentUser()` (or `getDashboardData()`) and ends with `refresh()`
+  when data changed. Dialog forms submit manually (`startTransition(() => formAction(fd))`). Show a `toast()` after
+  every save, delete, status change and review.
+- **Alerts:** rule-based `computeAlerts()`; key `type:task_id:date` stored in `dismissed_alerts`; the bell counts
+  not-reviewed high + medium.
+- **Claude AI:** only `lib/ai/*`, only from Server Actions/Components; `ANTHROPIC_API_KEY` (never `NEXT_PUBLIC_`),
+  `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`), 20 s timeout, no retries, `effort: "low"`. Called **only on a
+  button click**. Send the minimum (one task + reasons; the detected conflicts; the week's numbers + ≤5 titles per list).
+  Failure → translated notice (`AI_FAILURE_MESSAGES`), rule-based output stays; never throw to the page.
+- **UI polish rules:** single-column grids use `grid-cols-1`; one global `:focus-visible` outline; check 390px and 1440px.
+- **Supabase:** clients only via `lib/supabase/*`, one server client per request; protect pages in the proxy and again
+  with `getCurrentUser()`. RLS ON everywhere, policies use `(select auth.uid())`.
+- **Database:** schema changes go in a **new** migration (`supabase/migrations/YYYYMMDDHHMMSS_name.sql`), never edit an
+  applied one. **v2 shares the live database: migrations must be additive only** (no DROP/RENAME/type change; RLS may
+  widen, never narrow). The user runs SQL himself; any SQL with DELETE is shown to him first.
+- **Persona:** demo user **محمد عبدالله**. Never touch the account «كامل سالم».
 - **Keep it simple:** no new libraries without a clear reason. Small, well-named files.
 
 ## Data model (summary)
 
-- `profiles(id → auth.users, full_name, created_at)`: auto-created by the `on_auth_user_created` trigger.
+- `profiles(id → auth.users, full_name, theme light|dark|system null, locale ar|en null, created_at)`
 - `projects(id, owner_id, name, goal, delivery_date, created_at)`
 - `tasks(id, owner_id, project_id, title, description, assignee_name, impact 1–5, effort 1–5,
   due_date, status todo|in_progress|done, blocks_others, priority_score, ai_reason, created_at, updated_at)`
-- `task_dependencies(task_id, depends_on_task_id)`: PK on the pair; a task can't depend on itself.
-- `dismissed_alerts(user_id, alert_key, created_at)`: PK on the pair; RLS select/insert/delete own rows.
+- `task_dependencies(task_id, depends_on_task_id)`; `dismissed_alerts(user_id, alert_key, created_at)`
 
 ## Roadmap
 
-1. ✅ **Setup + auth**: scaffold, RTL/Arabic UI, Supabase email+password auth, protected dashboard, DB schema + RLS
-1.5. ✅ **Professional redesign**: app shell (collapsible sidebar, drawer, top bar), design tokens, UI kit,
-   data-ready dashboard sections, split auth pages, persona → محمد عبدالله
-2. ✅ **Task input & display**: project + task CRUD (modal forms, dependencies, quick status), "كل المهام" with
-   filters/search, dev seed, dashboard fed by real data (hero picks by due date + impact until Step 3)
-3. ✅ **Priority scoring + "today" list**: pure `scoreTask()` (score, level, Arabic reasons), real levels in every badge,
-   score sort in "كل المهام", hero + top-5 "مهام اليوم" from unblocked tasks, impact × effort matrix
-4. ✅ **Claude AI explanations + conflict detection**: `@anthropic-ai/sdk` on the server, «اشرح بالذكاء الاصطناعي»
-   saves `ai_reason`, rule-based conflicts + «حلّل بالذكاء الاصطناعي» (validated JSON), graceful fallbacks
-5. ✅ **Overdue alerts + design polish**: rule-based alerts page + bell dropdown + dashboard banner, `dismissed_alerts`,
-   unit tests, toasts, loading/error/404 pages, favicon, AA contrast, mobile overflow fixes, «التقارير» disabled
-6. ✅ **Deploy (Vercel) + realistic demo data**: private repo github.com/Nagi-1010/priority-pilot, live at
-   https://priority-pilot-drab.vercel.app (env vars in Vercel; Supabase Site URL + Redirect URLs set, localhost kept),
-   `.env.example`, demo data via `supabase/scripts/seed_demo_mohammed.sql` (dates relative to the day it runs)
-7. ✅ **Pitch prep** (hackathon «شراع»): «مهام اليوم» + «الإعدادات» built, «التقارير» hidden, Arabic plural fixes,
-   `reset_demo_dates.sql`, `docs/demo-script.md`; AI failure with an invalid key verified (Arabic notice, rules stay).
-   **Deferred on purpose:** the user rotates the Claude API key the day before the demo (local + Vercel + Redeploy,
-   delete the old one) and tests AI on the live site, per the checklist in `docs/demo-script.md`. Don't do it earlier.
+v1 (steps 1–7) ✅ on `main`, live at https://priority-pilot-drab.vercel.app (repo github.com/Nagi-1010/priority-pilot,
+private). **Deferred on purpose:** the user rotates the Claude API key the day before the demo (see `docs/demo-script.md`).
+
+### v2 — read `docs/v2-plan.md` (section 0 = fixed rules)
+
+- Work only on branch **`v2`** (Vercel Preview; env vars enabled for Preview ✅). Never push to `main`; merging is the
+  last session, only after the user's explicit approval. Small commit + push after each phase; stop after each phase
+  so the user can test; replies to the user in short Arabic.
+- The user signed in to the built-in browser pane (dev server, localhost:3000): review pages with screenshots
+  (1440×900 via resize_window, and mobile) instead of asking.
+
+**Session 08.1 — new design + dark mode + English**
+- أ ✅ design system (on-brand token, lift motion, rounded-xl, wider spacing, less text)
+- ب ✅ dark mode (tokens by value, THEME_SCRIPT, toggles, profiles.theme; migration run ✅)
+- ج ✅ English (hidden [lang] segment + proxy rewrite, messages/, Msg in pure code, Claude in the user's language)
+- د ✅ sidebar groups (see Navigation)
+- هـ ✅ dashboard per the user's notes: plain search with inline results, «حالة المهام» card → /dashboard/status,
+  greeting + date only, simpler hero, whole AI card → /dashboard/ai (conflicts moved there from the dashboard)
+- و ✅ weekly report (/dashboard/reports) + «لخّص بالذكاء الاصطناعي» (verified in Arabic with the real key)
+- **ز — next (closing):**
+  1. Add a **«هذا الأسبوع / الأسبوع الماضي»** switch to the weekly report (approved by the user): `?week=last` →
+     `weeklyReport(..., today)` with `today` shifted 7 days back (done = finished that week; overdue/critical stay "now"
+     or label clearly); the AI summary takes the same week (pass it to `summarizeWeekAction`). Add a test.
+  2. Review **every page** in both languages × both themes × 390px and 1440px with screenshots (login, signup, 404,
+     dashboard, status, today, tasks + dialogs, projects, priorities, alerts + bell, AI, weekly report, settings).
+     Fix overflow, contrast, direction (arrows, drawer, switch) and any leftover long text.
+  3. Small known leftovers to check: the hero's PriorityBadge sits on a `bg-surface` chip (looks dark in dark mode);
+     duplicate "overdue" between the hero's due line and its first reason chip; 404 document title flips to the bare
+     app name after hydration.
+  4. Update this file and `claude/priority-pilot-handoff.md`; lint → test → build; commit + push to `v2`.
+
+**Session 08.2 — to-dos & habits** (see plan §2): tables `todo_lists`, `todos`, `todo_steps`, `habits`, `habit_logs`
+(additive migration, owner-only RLS), To Do–style lists (My Day, Important, Planned, custom), «انقلها إلى مشروع»,
+Notion-style weekly habit grid with streak + weekly rate; habit minutes count in «مهام اليوم» hours. Unhide the
+nav items (`hidden` in nav.ts). Demo data for محمد in a separate SQL file (no DELETE). Tests for streak/rate/hours.
+
+**Session 08.3 — project sharing** (plan §3, security-critical: show tables + RLS to the user before any code):
+3 roles (viewer / commenter / editor), invites by email, chat (Supabase Realtime) and files (private Storage bucket).
+
+**Session 08.4 — launch** (plan §4): full check on the preview, update demo script + reset SQL + docs, merge `v2` →
+`main` only after explicit approval, check the live site, remind the user of the remaining non-code tasks.
