@@ -635,8 +635,20 @@
     }
   },
   "reports": {
-    "title": "Reports",
-    "description": "Weekly reports on progress and delays, ready to share with management."
+    "range": "{start} – {end}",
+    "stats": {
+      "done": "Done this week",
+      "overdue": "Overdue now",
+      "critical": "Critical open"
+    },
+    "completion": "This week's completion",
+    "dueDone": "{done} of {total} tasks due this week",
+    "summaryTitle": "Summary for management",
+    "summaryBy": "Claude's summary",
+    "summarize": "Summarize with AI",
+    "resummarize": "Summarize again",
+    "copy": "Copy",
+    "copied": "Summary copied"
   },
   "notFound": {
     "title": "Page not found",

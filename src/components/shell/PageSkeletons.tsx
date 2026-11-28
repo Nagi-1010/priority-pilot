@@ -80,19 +80,6 @@ export function AlertsSkeleton() {
   );
 }
 
-/** For the «قريبًا» placeholder pages. */
-export function PlaceholderSkeleton() {
-  const t = useT();
-  return (
-    <div className="mx-auto flex max-w-xl flex-col items-center py-12 sm:py-20" aria-busy="true" aria-label={t("loading.generic")}>
-      <Skeleton className="size-16 rounded-xl" />
-      <Skeleton className="mt-6 h-5 w-14 rounded-md" />
-      <Skeleton className="mt-3 h-7 w-40" />
-      <Skeleton className="mt-3 h-4 w-80 max-w-full" />
-    </div>
-  );
-}
-
 export function TodaySkeleton() {
   const t = useT();
   return (

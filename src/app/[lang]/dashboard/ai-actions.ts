@@ -8,11 +8,15 @@ import { todayISO } from "@/lib/dashboard/dates";
 import { AI_FAILURE_MESSAGES } from "@/lib/ai/client";
 import { analyzeConflictsWithAi, type AiConflict } from "@/lib/ai/conflicts";
 import { explainPriority } from "@/lib/ai/explain";
+import { summarizeWeek } from "@/lib/ai/weekly";
+import { getDashboardData } from "@/lib/dashboard/queries";
+import { weeklyReport } from "@/lib/reports/weekly";
 import { conflictsForProject, toPanelConflict, type ConflictTask } from "@/lib/priority/conflicts";
 import { withPriority, type DependencyRow } from "@/lib/priority/score";
 import { isUuid } from "@/lib/tasks/validation";
 
 export type ExplainResult = { ok: true; reason: string } | { ok: false; message: string };
+export type SummaryResult = { ok: true; summary: string } | { ok: false; message: string };
 export type ConflictsResult =
   | { ok: true; conflicts: AiConflict[]; titles: Record<string, string> }
   | { ok: false; message: string };
@@ -107,4 +111,13 @@ export async function analyzeConflictsAction(projectId = ""): Promise<ConflictsR
   return result.ok
     ? { ok: true, conflicts: result.data, titles: found.titles }
     : { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
+}
+
+/** «لخّص بالذكاء الاصطناعي» on the weekly report: one Claude call over this week's numbers. Not saved. */
+export async function summarizeWeekAction(): Promise<SummaryResult> {
+  const t = await getActionT();
+  const { today, tasks, dependencies, loadError } = await getDashboardData(); // also checks the session
+  if (loadError) return { ok: false, message: t(AI_FAILURE_MESSAGES.error) };
+  const result = await summarizeWeek(weeklyReport(tasks, dependencies, today), t);
+  return result.ok ? { ok: true, summary: result.data } : { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
 }

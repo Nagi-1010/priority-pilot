@@ -48,9 +48,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/priorities", label: "nav.priorities", icon: Target },
       { href: "/dashboard/alerts", label: "nav.alerts", icon: Bell },
-      // The weekly report is built in 08.1 و.
       { href: "/dashboard/ai", label: "nav.ai", icon: Sparkles },
-      { href: "/dashboard/reports", label: "nav.weeklyReport", icon: ChartColumn, soon: true },
+      { href: "/dashboard/reports", label: "nav.weeklyReport", icon: ChartColumn },
     ],
   },
   {
