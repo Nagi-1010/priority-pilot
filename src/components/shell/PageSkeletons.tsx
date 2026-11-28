@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 /** Loading skeletons, one per page. Used by each page's <Suspense> and its loading.tsx. */
@@ -15,8 +18,9 @@ function HeaderSkeleton({ action = false }: { action?: boolean }) {
 }
 
 export function TasksSkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل المهام">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.tasks")}>
       <HeaderSkeleton action />
       <Skeleton className="h-9 w-full rounded-lg" />
       <div className="space-y-px overflow-hidden rounded-xl border border-line">
@@ -29,8 +33,9 @@ export function TasksSkeleton() {
 }
 
 export function ProjectsGridSkeleton() {
+  const t = useT();
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="جارٍ تحميل المشاريع">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label={t("loading.projects")}>
       {Array.from({ length: 3 }, (_, i) => (
         <Skeleton key={i} className="h-52 rounded-xl" />
       ))}
@@ -48,8 +53,9 @@ export function ProjectsPageSkeleton() {
 }
 
 export function PrioritiesSkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل الأولويات">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.priorities")}>
       <HeaderSkeleton />
       <Skeleton className="h-20 w-full rounded-xl" />
       <Skeleton className="h-56 w-full rounded-xl" />
@@ -59,8 +65,9 @@ export function PrioritiesSkeleton() {
 }
 
 export function AlertsSkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل التنبيهات">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.alerts")}>
       <HeaderSkeleton />
       <Skeleton className="h-14 w-full rounded-xl" />
       <div className="space-y-2">
@@ -75,8 +82,9 @@ export function AlertsSkeleton() {
 
 /** For the «قريبًا» placeholder pages. */
 export function PlaceholderSkeleton() {
+  const t = useT();
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center py-12 sm:py-20" aria-busy="true" aria-label="جارٍ التحميل">
+    <div className="mx-auto flex max-w-xl flex-col items-center py-12 sm:py-20" aria-busy="true" aria-label={t("loading.generic")}>
       <Skeleton className="size-16 rounded-xl" />
       <Skeleton className="mt-6 h-5 w-14 rounded-md" />
       <Skeleton className="mt-3 h-7 w-40" />
@@ -86,8 +94,9 @@ export function PlaceholderSkeleton() {
 }
 
 export function TodaySkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل مهام اليوم">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.today")}>
       <HeaderSkeleton />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {Array.from({ length: 3 }, (_, i) => (
@@ -100,8 +109,9 @@ export function TodaySkeleton() {
 }
 
 export function SettingsSkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل الإعدادات">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.settings")}>
       <HeaderSkeleton />
       <Skeleton className="h-28 w-full rounded-xl" />
       <Skeleton className="h-80 w-full rounded-xl" />

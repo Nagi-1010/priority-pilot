@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { CalendarClock, Check, FolderKanban, GitMerge, ListOrdered, User } from "lucide-react";
 import { ExplainPanel } from "@/components/ai/ExplainPanel";
@@ -10,25 +11,26 @@ import type { ScoredTask } from "@/lib/dashboard/types";
 type PriorityTaskListProps = { tasks: ScoredTask[]; today: string; projectNames: Map<string, string> };
 
 /** Open tasks by score, each with its rule-based reasons and «اشرح بالذكاء الاصطناعي». */
-export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskListProps) {
+export async function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskListProps) {
+  const t = await getT();
   return (
     <Card aria-labelledby="ranked-heading">
       <CardHeader
         id="ranked-heading"
         icon={ListOrdered}
-        title="المهام حسب درجة الأولوية"
+        title={t("priorities.ranked")}
       />
       {tasks.length === 0 ? (
         <div className="px-5 pb-5">
-          <EmptyState compact icon={Check} title="لا مهام مفتوحة" description="كل مهام هذا المشروع منجزة." />
+          <EmptyState compact icon={Check} title={t("priorities.empty")} />
         </div>
       ) : (
         <ol className="divide-y divide-line border-t border-line">
-          {tasks.map((t, i) => {
-            const overdue = t.due_date !== null && t.due_date < today;
-            const project = t.project_id ? projectNames.get(t.project_id) : undefined;
+          {tasks.map((task, i) => {
+            const overdue = task.due_date !== null && task.due_date < today;
+            const project = task.project_id ? projectNames.get(task.project_id) : undefined;
             return (
-              <li key={t.id} className="px-5 py-4">
+              <li key={task.id} className="px-5 py-4">
                 <div className="flex items-start gap-3">
                   <span className="tabular mt-0.5 w-5 shrink-0 text-center text-xs font-semibold text-ink-subtle">
                     {i + 1}
@@ -36,16 +38,16 @@ export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskLis
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
-                        href={`/dashboard/tasks?q=${encodeURIComponent(t.title)}`}
+                        href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
                         className="text-sm font-medium text-ink hover:text-brand-700 hover:underline"
                       >
-                        {t.title}
+                        {task.title}
                       </Link>
-                      <PriorityBadge level={t.priority.level} score={t.priority.score} />
-                      {t.blocked && (
+                      <PriorityBadge level={task.priority.level} score={task.priority.score} />
+                      {task.blocked && (
                         <span className="inline-flex items-center gap-1 text-xs text-warning-700">
                           <GitMerge className="size-3.5" aria-hidden="true" />
-                          تنتظر مهمة أخرى
+                          {t("priorities.waiting")}
                         </span>
                       )}
                     </div>
@@ -58,20 +60,20 @@ export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskLis
                       )}
                       <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-700" : ""}`}>
                         <CalendarClock className="size-3.5" aria-hidden="true" />
-                        {t.due_date ? relativeDueLabel(t.due_date, today) : "بلا موعد"}
+                        {task.due_date ? t.cap(relativeDueLabel(task.due_date, today)) : t("tasks.noDueDate")}
                       </span>
-                      {t.assignee_name && (
+                      {task.assignee_name && (
                         <span className="inline-flex items-center gap-1">
                           <User className="size-3.5" aria-hidden="true" />
-                          {t.assignee_name}
+                          {task.assignee_name}
                         </span>
                       )}
                     </div>
-                    {t.priority.reasons.length > 0 && (
+                    {task.priority.reasons.length > 0 && (
                       <ul className="mt-2 flex flex-wrap gap-1.5">
-                        {t.priority.reasons.map((r) => (
-                          <li key={r} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-line">
-                            {r}
+                        {task.priority.reasons.map((r) => (
+                          <li key={r.key} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-line">
+                            {t(r)}
                           </li>
                         ))}
                       </ul>
@@ -79,10 +81,10 @@ export function PriorityTaskList({ tasks, today, projectNames }: PriorityTaskLis
                     <div className="mt-3">
                       <ExplainPanel
                         tone="light"
-                        taskId={t.id}
-                        savedReason={t.ai_reason}
-                        savedScore={t.priority_score === null ? null : Math.round(Number(t.priority_score))}
-                        currentScore={t.priority.score}
+                        taskId={task.id}
+                        savedReason={task.ai_reason}
+                        savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
+                        currentScore={task.priority.score}
                       />
                     </div>
                   </div>

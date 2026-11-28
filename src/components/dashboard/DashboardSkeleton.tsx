@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 function PanelSkeleton({ rows = 4, className = "" }: { rows?: number; className?: string }) {
@@ -18,8 +21,9 @@ function PanelSkeleton({ rows = 4, className = "" }: { rows?: number; className?
 
 /** Mirrors the dashboard grid so the page doesn't jump when data arrives. */
 export function DashboardSkeleton() {
+  const t = useT();
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="جارٍ تحميل لوحة التحكم">
+    <div className="space-y-8" aria-busy="true" aria-label={t("loading.dashboard")}>
       <div className="space-y-2.5">
         <Skeleton className="h-8 w-60" />
         <Skeleton className="h-4 w-96 max-w-full" />

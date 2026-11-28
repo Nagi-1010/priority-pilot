@@ -38,6 +38,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   return {
     id: user.id,
     email: user.email ?? "",
-    name: profile?.full_name?.trim() || metadataName.trim() || user.email || "مستخدم",
+    name: profile?.full_name?.trim() || metadataName.trim() || user.email || "—",
   };
 });

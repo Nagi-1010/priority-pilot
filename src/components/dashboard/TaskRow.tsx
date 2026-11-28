@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { FolderKanban } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -8,7 +9,8 @@ import type { ScoredTask } from "@/lib/dashboard/types";
 type TaskRowProps = { task: ScoredTask; today: string; projectName?: string };
 
 /** Compact task line used in dashboard lists. */
-export function TaskRow({ task, today, projectName }: TaskRowProps) {
+export async function TaskRow({ task, today, projectName }: TaskRowProps) {
+  const t = await getT();
   const overdue = task.due_date !== null && task.due_date < today;
   return (
     <li>
@@ -28,7 +30,7 @@ export function TaskRow({ task, today, projectName }: TaskRowProps) {
       </div>
       {task.due_date && (
         <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-700" : "text-ink-muted"}`}>
-          {relativeDueLabel(task.due_date, today)}
+          {t.cap(relativeDueLabel(task.due_date, today))}
         </span>
       )}
       {task.assignee_name && <Avatar name={task.assignee_name} size="xs" />}

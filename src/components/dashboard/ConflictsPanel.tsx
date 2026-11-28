@@ -1,10 +1,11 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GitPullRequestArrow, Info, Lightbulb, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
-import { analyzeConflictsAction, checkConflictsAction, type ConflictsResult } from "@/app/dashboard/ai-actions";
+import { analyzeConflictsAction, checkConflictsAction, type ConflictsResult } from "@/app/[lang]/dashboard/ai-actions";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -13,10 +14,10 @@ import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/Spinner";
 import type { PanelConflict, Severity } from "@/lib/priority/conflicts";
 
-const SEVERITY: Record<Severity, { label: string; tone: BadgeTone; box: string }> = {
-  high: { label: "عالية", tone: "danger", box: "border-danger-200/70 bg-danger-50/50" },
-  medium: { label: "متوسطة", tone: "warning", box: "border-warning-200/70 bg-warning-50/50" },
-  low: { label: "منخفضة", tone: "neutral", box: "border-line bg-canvas" },
+const SEVERITY: Record<Severity, { tone: BadgeTone; box: string }> = {
+  high: { tone: "danger", box: "border-danger-200/70 bg-danger-50/50" },
+  medium: { tone: "warning", box: "border-warning-200/70 bg-warning-50/50" },
+  low: { tone: "neutral", box: "border-line bg-canvas" },
 };
 
 type ConflictsPanelProps = {
@@ -35,6 +36,7 @@ type Busy = "check" | "ai" | null;
 /** «تعارضات تحتاج انتباهك»: rule-based by default; Claude rewrites and ranks them on click. */
 export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: ConflictsPanelProps) {
   const router = useRouter();
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const busy = useRef<Busy>(null);
   const [running, setRunning] = useState<Busy>(null);
@@ -58,13 +60,13 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
           if (kind === "check") {
             setNotice({
               tone: "success",
-              text: res.conflicts.length ? `اكتمل الفحص: ${res.conflicts.length} تعارضات.` : "اكتمل الفحص: لا تعارضات.",
+              text: t("conflicts.checkDone", { count: res.conflicts.length }),
             });
             document.getElementById("conflicts")?.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         } else setNotice({ tone: "info", text: res.message });
       } catch {
-        setNotice({ tone: "info", text: "تعذّر إكمال الطلب الآن. إليك التحليل المحسوب تلقائيًا." });
+        setNotice({ tone: "info", text: t("conflicts.requestFailed") });
       } finally {
         busy.current = null;
         setRunning(null);
@@ -75,7 +77,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
   const checkButton = (
     <Button onClick={() => run("check")} disabled={pending} aria-busy={running === "check"}>
       {running === "check" ? <Spinner /> : <ScanSearch className="size-4" aria-hidden="true" />}
-      {running === "check" ? "جارٍ الفحص…" : "افحص التعارضات"}
+      {running === "check" ? t("conflicts.checking") : t("conflicts.check")}
     </Button>
   );
 
@@ -86,7 +88,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
           <div className="w-full sm:w-72">
             <Select
               name="project"
-              label="المشروع"
+              label={t("tasks.fields.project")}
               size="sm"
               value={projectId}
               disabled={pending}
@@ -95,13 +97,13 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
                 router.push(v ? `/dashboard/priorities?project=${v}` : "/dashboard/priorities");
               }}
             >
-              <option value="">كل المشاريع</option>
+              <option value="">{t("tasks.filters.allProjects")}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-              <option value="none">بدون مشروع</option>
+              <option value="none">{t("tasks.filters.noProject")}</option>
             </Select>
           </div>
           {checkButton}
@@ -112,13 +114,13 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
         <CardHeader
           id="conflicts-heading"
           icon={GitPullRequestArrow}
-          title="تعارضات تحتاج انتباهك"
+          title={t("conflicts.title")}
           action={
             <div className="flex flex-wrap items-center gap-2">
               {!projects && list.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={() => run("check")} disabled={pending}>
                   {running === "check" ? <Spinner /> : <ScanSearch className="size-4" aria-hidden="true" />}
-                  افحص
+                  {t("conflicts.checkShort")}
                 </Button>
               )}
               <Button
@@ -127,10 +129,10 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
                 onClick={() => run("ai")}
                 disabled={pending || list.length === 0}
                 aria-busy={running === "ai"}
-                title={list.length === 0 ? "لا تعارضات لتحليلها" : undefined}
+                title={list.length === 0 ? t("conflicts.nothingToAnalyze") : undefined}
               >
                 {running === "ai" ? <Spinner /> : <Sparkles className="size-4 text-violet-700" aria-hidden="true" />}
-                {running === "ai" ? "Claude يحلّل…" : "حلّل بالذكاء الاصطناعي"}
+                {running === "ai" ? t("ai.analyzing") : t("conflicts.analyze")}
               </Button>
             </div>
           }
@@ -150,7 +152,7 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
           {state.ai && list.length > 0 && (
             <p className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-700">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              رتّبها Claude وأضاف حلًا لكل تعارض
+              {t("conflicts.aiRanked")}
             </p>
           )}
 
@@ -158,18 +160,13 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
             <EmptyState
               compact
               icon={ShieldCheck}
-              title="لا تعارضات الآن"
-              description="مواعيدك وتبعياتك متّسقة. اضغط «افحص التعارضات» بعد أي تعديل كبير."
+              title={t("conflicts.emptyTitle")}
             />
           ) : (
             <>
               <p className="text-xs text-ink-subtle">
-                <span className="tabular font-semibold text-ink">{list.length}</span> تعارضات
-                {highCount > 0 && (
-                  <>
-                    ، منها <span className="tabular font-semibold text-danger-700">{highCount}</span> عالية الخطورة
-                  </>
-                )}
+                {t("conflicts.count", { count: list.length })}
+                {highCount > 0 && <span className="text-danger-700"> · {t("conflicts.highCount", { count: highCount })}</span>}
               </p>
               <ul className="grid gap-2.5 md:grid-cols-2">
                 {list.map((c) => {
@@ -177,12 +174,12 @@ export function ConflictsPanel({ conflicts, titles, projectId = "", projects }: 
                   return (
                     <li key={`${c.type}:${c.task_ids.join(",")}`} className={`rounded-xl border px-3.5 py-3 ${s.box}`}>
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm leading-6 text-ink">{c.message_ar}</p>
-                        <Badge tone={s.tone}>{s.label}</Badge>
+                        <p className="text-sm leading-6 text-ink">{c.message}</p>
+                        <Badge tone={s.tone}>{t(`alerts.severity.${c.severity}`)}</Badge>
                       </div>
                       <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-ink-muted">
                         <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-warning-700" aria-hidden="true" />
-                        {c.suggestion_ar}
+                        {c.suggestion}
                       </p>
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {c.task_ids.map((id) => {

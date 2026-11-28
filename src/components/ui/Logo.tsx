@@ -1,5 +1,9 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 /** Brand mark: three stacked bars of decreasing priority. */
 export function Logo({ showName = true }: { showName?: boolean }) {
+  const t = useT();
   return (
     <span className="inline-flex items-center gap-2.5">
       <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-on-brand shadow-sm">
@@ -9,7 +13,7 @@ export function Logo({ showName = true }: { showName?: boolean }) {
           <rect x="3" y="13.5" width="6" height="3" rx="1.5" opacity="0.6" />
         </svg>
       </span>
-      {showName && <span className="text-base font-semibold tracking-tight text-ink">موجّه الأولويات</span>}
+      {showName && <span className="text-base font-semibold tracking-tight text-ink">{t("app.name")}</span>}
     </span>
   );
 }

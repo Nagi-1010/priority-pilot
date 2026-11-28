@@ -1,0 +1,721 @@
+{
+  "app": {
+    "name": "Priority Pilot",
+    "description": "Rank your project's tasks by impact and deadline, and let AI explain why to start with this one first."
+  },
+  "time": {
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "overdueSinceYesterday": "overdue since yesterday",
+    "overdueBy": "overdue by {days}",
+    "inDays": "in {days}",
+    "days": {
+      "one": "1 day",
+      "other": "{count} days"
+    },
+    "hours": {
+      "one": "1 hour",
+      "other": "{count} hours"
+    }
+  },
+  "common": {
+    "tasksCount": {
+      "one": "1 task",
+      "other": "{count} tasks"
+    },
+    "soon": "Soon",
+    "backToDashboard": "Back to the dashboard",
+    "cancel": "Cancel",
+    "close": "Close",
+    "closeNotice": "Dismiss",
+    "delete": "Delete",
+    "viewAll": "View all",
+    "more": {
+      "one": "+1 more",
+      "other": "+{count} more"
+    },
+    "details": "Details",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "listSeparator": ", "
+  },
+  "priority": {
+    "levels": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "reasons": {
+      "impactCritical": "Critical impact on the project (5/5)",
+      "impactHigh": "High impact on the project (4/5)",
+      "overdue": "Overdue by {days}",
+      "dueToday": "Due today",
+      "dueTomorrow": "Due tomorrow",
+      "dueIn": "Due in {days}",
+      "blocksOthers": "Blocks other tasks until done",
+      "lowEffort": "Low effort — quick win",
+      "waiting": {
+        "one": "Waiting on another unfinished task",
+        "other": "Waiting on {count} unfinished tasks"
+      },
+      "noDueDate": "No deadline",
+      "bigEffort": "Needs a lot of effort"
+    },
+    "reasonsLabel": "Priority reasons"
+  },
+  "conflicts": {
+    "rules": {
+      "dependencyOrder": {
+        "message": "“{task}” is due on {due}, but it depends on “{pre}”, which is due later, on {preDue}.",
+        "suggestion": "Move “{pre}” earlier, or push “{task}” after it."
+      },
+      "circular": {
+        "message": "Circular dependency: {names} — none of them can start before the others.",
+        "suggestion": "Remove one of the dependency links to break the loop."
+      },
+      "overloadedDay": {
+        "message": "{day} is overloaded: {tasks} with an estimated {hours} (limit {capacity}).",
+        "suggestion": "Move some of these tasks to other days or to other team members."
+      },
+      "missingDeadline": {
+        "messageCritical": "“{task}” has critical impact ({impact}/5) but no deadline, so it may slip without anyone noticing.",
+        "messageHigh": "“{task}” has high impact ({impact}/5) but no deadline, so it may slip without anyone noticing.",
+        "suggestion": "Give it a realistic deadline."
+      },
+      "overdueBlocker": {
+        "message": {
+          "one": "“{task}” is {when} and blocks another task.",
+          "other": "“{task}” is {when} and blocks {count} other tasks."
+        },
+        "messageFlag": "“{task}” is {when} and blocks other tasks.",
+        "suggestion": "Deal with the delay today, or reschedule the tasks that depend on it."
+      }
+    },
+    "checkFailed": "Couldn't check for conflicts right now. Please try again.",
+    "title": "Conflicts that need your attention",
+    "check": "Check conflicts",
+    "checkShort": "Check",
+    "checking": "Checking…",
+    "checkDone": {
+      "zero": "Check complete: no conflicts.",
+      "one": "Check complete: 1 conflict.",
+      "other": "Check complete: {count} conflicts."
+    },
+    "requestFailed": "Couldn't finish the request right now. Here is the automatic analysis.",
+    "nothingToAnalyze": "No conflicts to analyze",
+    "analyze": "Analyze with AI",
+    "aiRanked": "Ranked by Claude, with a fix for each conflict",
+    "emptyTitle": "No conflicts right now",
+    "count": {
+      "zero": "No conflicts",
+      "one": "1 conflict",
+      "other": "{count} conflicts"
+    },
+    "highCount": {
+      "one": "1 high severity",
+      "other": "{count} high severity"
+    }
+  },
+  "alerts": {
+    "types": {
+      "overdue": "Overdue task",
+      "due_today": "Due today",
+      "due_soon": "Due within 48 hours",
+      "blocked_by_overdue": "Blocked by an overdue task",
+      "conflict": "High-severity conflict"
+    },
+    "severity": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "count": {
+      "zero": "No alerts",
+      "one": "1 alert",
+      "other": "{count} alerts"
+    },
+    "overdueCount": {
+      "zero": "No overdue tasks",
+      "one": "1 overdue task",
+      "other": "{count} overdue tasks"
+    },
+    "messages": {
+      "overdue": "“{task}” is {when} — it was due {date}.",
+      "dueToday": "“{task}” is due today ({date}).",
+      "dueSoon": "“{task}” is due {when} ({date}).",
+      "blocked": "“{task}” can't start: it's waiting on “{blocker}” ({when}).",
+      "blockedMore": {
+        "one": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and 1 more task.",
+        "other": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and {count} more tasks."
+      }
+    },
+    "headings": {
+      "high": "High severity",
+      "medium": "Medium severity",
+      "low": "For your information"
+    },
+    "emptyTitle": "No alerts to review",
+    "reviewedSummary": {
+      "one": "You reviewed 1 alert. An alert comes back by itself if its task's date changes.",
+      "other": "You reviewed {count} alerts. An alert comes back by itself if its task's date changes."
+    },
+    "summary": "Alerts summary",
+    "reviewAll": "Review all",
+    "reviewedAll": {
+      "one": "1 alert reviewed",
+      "other": "{count} alerts reviewed"
+    },
+    "reviewedOne": "Alert reviewed",
+    "openTask": "Open task",
+    "reviewed": "Reviewed",
+    "bellLabel": {
+      "one": "Alerts — 1 needs review",
+      "other": "Alerts — {count} need review"
+    },
+    "topAlerts": "Top alerts",
+    "pending": {
+      "one": "1 alert to review",
+      "other": "{count} alerts to review"
+    },
+    "needAttention": {
+      "one": "1 needs your attention",
+      "other": "{count} need your attention"
+    },
+    "dismissLoadFailed": "Couldn't load your reviewed alerts, so all alerts are shown for now."
+  },
+  "actions": {
+    "noPermission": "You don't have permission for this action.",
+    "projectNotFound": "Project not found.",
+    "projectSaveFailed": "Couldn't save the project. Please try again.",
+    "projectNotEditable": "The project doesn't exist or you can't edit it.",
+    "projectDeleteFailed": "Couldn't delete the project. Please try again.",
+    "taskNotFound": "Task not found.",
+    "dependencyCheckFailed": "Couldn't check the dependencies. Please try again.",
+    "circularDependency": "This choice creates a circular dependency: one of the selected tasks already depends on this task.",
+    "taskSaveFailed": "Couldn't save the task. Please try again.",
+    "taskNotEditable": "The task doesn't exist or you can't edit it.",
+    "dependencyUpdateFailed": "The task was saved, but its dependencies couldn't be updated.",
+    "dependencySaveFailed": "The task was saved, but its dependencies couldn't be saved.",
+    "taskDeleteFailed": "Couldn't delete the task. Please try again.",
+    "statusInvalid": "Invalid status.",
+    "statusFailed": "Couldn't update the status. Please try again.",
+    "alertInvalid": "Invalid alert.",
+    "reviewFailed": "Couldn't save the review. Please try again.",
+    "seedDevOnly": "Demo data is only available in development.",
+    "seedProjectFailed": "Couldn't create the demo project.",
+    "seedTasksFailed": "Couldn't create the demo tasks.",
+    "seedDepsFailed": "The tasks were created, but their dependencies couldn't be linked."
+  },
+  "validation": {
+    "emailRequired": "Please enter your email.",
+    "emailInvalid": "That email address doesn't look right.",
+    "passwordRequired": "Please enter your password.",
+    "passwordShort": {
+      "one": "The password must be at least 1 character.",
+      "other": "The password must be at least {count} characters."
+    },
+    "confirmRequired": "Please confirm your password.",
+    "passwordMismatch": "The passwords don't match.",
+    "nameRequired": "Please enter your full name.",
+    "nameShort": "The name is too short.",
+    "nameLong": "The name is too long (80 characters max).",
+    "projectNameRequired": "Please enter a project name.",
+    "projectNameLong": "The project name is too long (120 characters max).",
+    "goalLong": "The goal is too long (500 characters max).",
+    "deliveryDateInvalid": "Invalid delivery date.",
+    "titleRequired": "Please enter a task title.",
+    "titleLong": "The title is too long (200 characters max).",
+    "descriptionLong": "The description is too long (2000 characters max).",
+    "projectInvalid": "The selected project is not valid.",
+    "assigneeLong": "The assignee name is too long.",
+    "impactInvalid": "Choose an impact from 1 to 5.",
+    "effortInvalid": "Choose an effort from 1 to 5.",
+    "dueDateInvalid": "Invalid due date.",
+    "statusInvalid": "Invalid status.",
+    "dependencyInvalid": "One of the dependencies is not valid."
+  },
+  "auth": {
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "alreadyRegistered": "This email is already registered. Try signing in.",
+      "weakPassword": "That password is weak. Use at least 8 characters with letters and numbers.",
+      "emailNotConfirmed": "Your email isn't confirmed yet. Check your inbox, then try again.",
+      "emailInvalid": "Invalid email address.",
+      "emailRateLimit": "Too many emails were sent. Try again in a moment.",
+      "requestRateLimit": "Too many attempts in a short time. Wait a moment, then try again.",
+      "signupDisabled": "New sign-ups are turned off for now.",
+      "banned": "This account has been suspended.",
+      "validationFailed": "Please check the information you entered.",
+      "generic": "Something went wrong. Please try again.",
+      "network": "Couldn't reach the server. Check your internet connection and the Supabase settings.",
+      "config": "Supabase settings are incomplete. Add the keys to .env.local, then restart the server."
+    },
+    "panel": {
+      "headline": "Rank your tasks by impact and deadline, and let AI tell you why",
+      "benefits": {
+        "ranking": {
+          "title": "Instant ranking",
+          "text": "Your tasks ordered by impact and deadline in a second."
+        },
+        "explain": {
+          "title": "A clear reason for every priority",
+          "text": "Know why to start with this task before the others."
+        },
+        "conflicts": {
+          "title": "Catch conflicts early",
+          "text": "Clashing dependencies and overload, before delivery slips."
+        }
+      },
+      "previewTitle": "Today's priorities",
+      "previewBadge": "Ranked automatically",
+      "preview": {
+        "1": "Approve the checkout design",
+        "2": "Review the supplier contract",
+        "3": "Update the launch plan"
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to follow your projects' priorities.",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create one",
+      "submit": "Sign in",
+      "pending": "Signing in…"
+    },
+    "signup": {
+      "title": "Create account",
+      "heading": "Create your account",
+      "subtitle": "Start ranking your team's tasks by impact and deadline in minutes.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "submit": "Create account",
+      "pending": "Creating your account…",
+      "confirmEmail": "Your account is ready! We sent a confirmation link to your email. Confirm it, then sign in."
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "e.g. Mohammed Abdullah",
+      "confirmPassword": "Confirm password",
+      "passwordHint": {
+        "one": "At least 1 character.",
+        "other": "At least {count} characters."
+      }
+    }
+  },
+  "tasks": {
+    "impactLevels": {
+      "1": "Very low",
+      "2": "Low",
+      "3": "Medium",
+      "4": "High",
+      "5": "Critical"
+    },
+    "effortLevels": {
+      "1": "Very easy",
+      "2": "Easy",
+      "3": "Medium",
+      "4": "Large",
+      "5": "Very large"
+    },
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "overdue": "Overdue",
+    "fields": {
+      "project": "Project",
+      "title": "Task title",
+      "titlePlaceholder": "e.g. Review the supplier contract",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "Details that help the team understand what's needed",
+      "assignee": "Assignee",
+      "assigneePlaceholder": "e.g. Mohammed Abdullah",
+      "impact": "Impact",
+      "impactHint": "How much does finishing this task move the project goal?",
+      "effort": "Effort",
+      "effortHint": "How much time and resources does it need?",
+      "dueDate": "Due date",
+      "status": "Status",
+      "blocksOthers": "Blocks other tasks",
+      "blocksOthersHint": "Turn on if a delay here stops other people's work.",
+      "dependsOn": "Depends on",
+      "noOtherTasks": "No other tasks yet. Add tasks to link them as dependencies.",
+      "dependsOnHint": "This task can't start before the selected tasks are done."
+    },
+    "filters": {
+      "allProjects": "All projects",
+      "noProject": "No project",
+      "search": "Search tasks",
+      "searchPlaceholder": "Search by title, description or assignee… then Enter",
+      "byProject": "Filter by project",
+      "byStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "sort": "Sort tasks",
+      "sortPriority": "Highest priority",
+      "sortDue": "Soonest due",
+      "clear": "Clear"
+    },
+    "new": "New task",
+    "add": "Add task",
+    "edit": "Edit task",
+    "delete": "Delete task",
+    "seed": "Add demo data",
+    "statusOf": "Status of: {title}",
+    "deleteConfirm": {
+      "title": "Delete this task?",
+      "message": "“{title}” and its dependencies will be deleted for good. This can't be undone."
+    },
+    "columns": {
+      "task": "Task",
+      "due": "Due",
+      "actions": "Actions"
+    },
+    "dependsOnCount": "Depends on {count}",
+    "unassigned": "Unassigned",
+    "noDueDate": "No deadline",
+    "countFiltered": "{shown} of {total} tasks",
+    "countMatching": "{shown} of {total} tasks match “{query}”",
+    "empty": {
+      "title": "No tasks yet",
+      "description": "Add your first task with its impact and deadline, or try the app with a demo project."
+    },
+    "noResults": {
+      "title": "No matching tasks",
+      "description": "Try other search words or clear the filters."
+    }
+  },
+  "ai": {
+    "failure": {
+      "no_key": "AI isn't turned on yet (no Claude key). Here is the automatic analysis.",
+      "timeout": "Claude took longer than usual. Here is the automatic analysis; try again later.",
+      "error": "Couldn't reach Claude right now. Here is the automatic analysis; try again in a moment.",
+      "invalid": "Claude didn't send a valid answer this time. Here is the automatic analysis."
+    },
+    "nextStepPrefix": "Next step:",
+    "taskNotFound": "Task not found.",
+    "projectNotFound": "Project not found.",
+    "insightTitle": "AI insight",
+    "enabled": "On",
+    "disabled": "Off",
+    "insightText": "Claude explains why to start with one task over another, and ranks conflicts with one practical fix each. It runs only when you press the button.",
+    "insightExplainHint": "“Explain with AI” on the highest-impact task card",
+    "insightConflicts": "Conflicts found:",
+    "insightHigh": {
+      "one": "1 high",
+      "other": "{count} high"
+    },
+    "insightNoKey": "Add ANTHROPIC_API_KEY to the server settings to turn it on. Until then the dashboard shows the automatic analysis.",
+    "analyzing": "Claude is thinking…",
+    "explain": "Explain with AI",
+    "refresh": "Refresh the AI explanation",
+    "explanation": "Claude's explanation",
+    "stale": "the score changed since this explanation",
+    "explainFailed": "Couldn't reach Claude right now. The computed reasons above still hold."
+  },
+  "dashboard": {
+    "focus": {
+      "empty": "Start by adding your first project and its tasks, and we'll rank them by impact and deadline.",
+      "overdue": "You have overdue tasks ({count}) — start with them before anything else.",
+      "dueToday": "Tasks due today: {count}. Focus on the highest priority first.",
+      "allDone": "You finished all your open tasks — great work!",
+      "calm": "Nothing urgent today — a good time to move important, non-urgent tasks forward."
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "kpi": {
+      "today": "Due today",
+      "overdue": "Overdue",
+      "critical": "Critical",
+      "week": "Done this week"
+    },
+    "overdueBanner": {
+      "one": "You have 1 overdue task.",
+      "other": "You have {count} overdue tasks."
+    },
+    "viewAlerts": "View alerts",
+    "todayEmpty": {
+      "title": "No tasks ready to start",
+      "description": "Add open tasks, or finish the ones others are waiting on, and they'll show up here by priority."
+    },
+    "alertsPanel": {
+      "title": "Alerts and conflicts",
+      "emptyTitle": "No alerts right now",
+      "more": {
+        "one": "+1 more overdue task",
+        "other": "+{count} more overdue tasks"
+      },
+      "all": "All alerts",
+      "conflicts": {
+        "zero": "No conflicts in the schedule",
+        "one": "1 conflict needs your attention",
+        "other": "{count} conflicts need your attention"
+      }
+    },
+    "upcoming": "Upcoming",
+    "devSeed": "Development: try the dashboard with a realistic demo project."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "breadcrumb": "Breadcrumb",
+    "expandSidebar": "Expand the sidebar",
+    "collapseSidebar": "Collapse the sidebar",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "groups": {
+      "workspace": "Workspace",
+      "analysis": "Analysis"
+    },
+    "dashboard": "Dashboard",
+    "today": "Today",
+    "tasks": "All tasks",
+    "projects": "Projects",
+    "priorities": "Priorities",
+    "alerts": "Alerts",
+    "settings": "Settings"
+  },
+  "search": {
+    "label": "Search tasks and projects",
+    "placeholder": "Search tasks and projects…"
+  },
+  "account": {
+    "menu": "Account menu",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "We couldn't show this page right now. Your data is safe; try again, and if it keeps happening, refresh the page in a moment.",
+    "retry": "Try again",
+    "loadFailed": "Some data couldn't load. Refresh the page or try again later."
+  },
+  "loading": {
+    "tasks": "Loading tasks",
+    "projects": "Loading projects",
+    "priorities": "Loading priorities",
+    "alerts": "Loading alerts",
+    "generic": "Loading",
+    "today": "Loading today",
+    "settings": "Loading settings",
+    "dashboard": "Loading the dashboard"
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "Switch to {language}"
+  },
+  "projects": {
+    "progressTitle": "Project progress",
+    "empty": {
+      "title": "No projects yet",
+      "description": "Create your first project with its goal and delivery date, and follow its progress here."
+    },
+    "new": "New project",
+    "doneOf": "{done} of {total} tasks",
+    "noTasks": "No tasks yet",
+    "progressOf": "{name} progress",
+    "delivery": "Delivery: {date}",
+    "deadline": {
+      "late": "{days} late",
+      "today": "Due today",
+      "left": "{days} left"
+    },
+    "edit": "Edit project",
+    "delete": "Delete project",
+    "create": "Create project",
+    "fields": {
+      "name": "Project name",
+      "namePlaceholder": "e.g. Launch the digital services platform",
+      "goal": "Goal (optional)",
+      "goalPlaceholder": "What result should the project achieve?",
+      "deliveryDate": "Delivery date (optional)"
+    },
+    "deleteConfirm": {
+      "title": "Delete this project?",
+      "message": "“{name}” will be deleted for good. This can't be undone.",
+      "withTasks": "“{name}” and its tasks ({count}) will be deleted for good. This can't be undone."
+    },
+    "noDelivery": "No delivery date",
+    "tasks": "Tasks",
+    "openTasks": "Open tasks ({count})"
+  },
+  "matrix": {
+    "empty": "Nothing here",
+    "effort": {
+      "title": "Priority matrix",
+      "description": "High impact: {impact}+ · Low effort: {effort} or less (out of 5)",
+      "columns": {
+        "lowEffort": "Low effort",
+        "highEffort": "High effort"
+      },
+      "quick": {
+        "title": "Quick wins",
+        "hint": "High impact, low effort — start here"
+      },
+      "major": {
+        "title": "Major projects",
+        "hint": "High impact, high effort — plan them"
+      },
+      "fill": {
+        "title": "Fill-ins",
+        "hint": "Lower impact, low effort — for spare time"
+      },
+      "thankless": {
+        "title": "Reconsider",
+        "hint": "Lower impact, high effort — postpone or delegate"
+      }
+    },
+    "urgency": {
+      "title": "Impact × urgency matrix",
+      "description": "High impact: {impact}+ out of 5 · Urgent: overdue or due within 7 days",
+      "columns": {
+        "urgent": "Urgent",
+        "notUrgent": "Not urgent"
+      },
+      "do": {
+        "title": "Do it now",
+        "hint": "High impact, close deadline"
+      },
+      "plan": {
+        "title": "Plan it",
+        "hint": "High impact, distant or no deadline"
+      },
+      "squeeze": {
+        "title": "Do it fast or delegate",
+        "hint": "Lower impact but due soon"
+      },
+      "later": {
+        "title": "Later",
+        "hint": "Lower impact, distant deadline"
+      }
+    }
+  },
+  "hero": {
+    "badge": "Focus here first",
+    "title": "Highest-impact task right now",
+    "why": "Why this task first?",
+    "score": "Priority score",
+    "empty": "Add your project's tasks, and Priority Pilot will pick the one worth starting with here.",
+    "factorsTitle": "Priority comes from:",
+    "factors": {
+      "impact": "Impact",
+      "urgency": "Urgency",
+      "effort": "Effort",
+      "dependencies": "Dependencies"
+    }
+  },
+  "toasts": {
+    "taskUpdated": "Task updated",
+    "taskAdded": "Task added",
+    "taskDeleted": "Task deleted",
+    "statusNow": "Status: {status}",
+    "seeded": "Demo data added",
+    "projectUpdated": "Project updated",
+    "projectCreated": "Project created",
+    "projectDeleted": "Project deleted"
+  },
+  "today": {
+    "empty": "No tasks ready for today",
+    "plan": "Today's plan",
+    "groups": {
+      "overdue": "Overdue: start here",
+      "today": "Due today",
+      "next": "Next by priority"
+    },
+    "waiting": "Waiting on other tasks",
+    "waitingHint": "Due within two days, but can't start until what they depend on is done.",
+    "waitsOn": "Waiting on: {tasks}",
+    "kpi": {
+      "inPlan": "In today's plan",
+      "ofOpen": {
+        "one": "of 1 open task",
+        "other": "of {count} open tasks"
+      },
+      "effort": "Estimated effort",
+      "overCapacity": "Over today's capacity ({capacity}): delegate or reschedule",
+      "ofCapacity": "of today's capacity ({capacity})",
+      "effortOfCapacity": "Estimated effort out of today's capacity",
+      "doneToday": "Done today"
+    }
+  },
+  "priorities": {
+    "ranked": "Tasks by priority score",
+    "empty": "No open tasks",
+    "waiting": "Waiting on another task",
+    "openCount": {
+      "zero": "No open tasks",
+      "one": "1 open task ranked by score",
+      "other": "{count} open tasks ranked by score"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "Weekly reports on progress and delays, ready to share with management."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The link may have changed or the page was removed. Check the address, or go back to the dashboard."
+  },
+  "settings": {
+    "account": "Account",
+    "timeZone": "Time zone: Riyadh",
+    "score": {
+      "title": "How is the priority score calculated?",
+      "description": "A score from 0 to 100 computed on the server; the same inputs always give the same score.",
+      "upTo": "up to {points}",
+      "levels": "Levels:",
+      "factors": {
+        "impact": {
+          "name": "Impact on the project",
+          "rule": "From 0 (impact 1 of 5) to {max} (impact 5 of 5)"
+        },
+        "urgency": {
+          "name": "Urgency (deadline)",
+          "rule": "Overdue {overdue} · Today {today} · Within 7 days {week} · Later {later} · No deadline {none}"
+        },
+        "blocks": {
+          "name": "Blocks other tasks",
+          "rule": "+{bonus} when other tasks wait on it"
+        },
+        "effort": {
+          "name": "Effort needed",
+          "rule": "Less effort = faster win: from {max} (effort 1) to 0 (effort 5)"
+        }
+      },
+      "penalty": {
+        "name": "Waiting on an unfinished task",
+        "rule": "Subtracted when the task depends on an open one, so what can't start yet doesn't rise to the top."
+      }
+    },
+    "conflicts": {
+      "title": "Conflict detection rules",
+      "rules": {
+        "order": "A task is due before a task it depends on.",
+        "circular": "Circular dependency: tasks waiting on each other.",
+        "overloaded": "Overloaded day: open effort due that day exceeds {capacity} (effort 1–5 ≈ {hours} hours).",
+        "deadline": "A task with impact 4 or 5 and no deadline.",
+        "blocker": "An overdue task that blocks other tasks."
+      }
+    },
+    "ai": {
+      "title": "The role of AI (Claude)",
+      "explains": "Explains “why this task first?” in plain language, and ranks conflicts with one practical fix each.",
+      "minimal": "Runs only when you press the button, and receives the minimum: one task and its score reasons, or just the list of conflicts.",
+      "fallback": "If it can't be reached, the ranking and conflicts stay as they are, because they don't depend on it."
+    }
+  }
+}

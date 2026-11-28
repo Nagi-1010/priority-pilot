@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_GROUPS, SETTINGS_ITEM, isActive, type NavItem } from "./nav";
@@ -12,15 +13,16 @@ type NavLinksProps = {
 /** The grouped navigation list, shared by the desktop sidebar and the mobile drawer. */
 export function NavLinks({ collapsed = false, onNavigate }: NavLinksProps) {
   const pathname = usePathname();
+  const t = useT();
 
   return (
-    <nav aria-label="التنقل الرئيسي" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+    <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
           {collapsed ? (
             <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden="true" />
           ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-ink-subtle">{group.label}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-ink-subtle">{t(group.label)}</p>
           )}
           <ul className="space-y-0.5">
             {group.items.map((item) => (
@@ -55,24 +57,28 @@ function NavLink({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   const Icon = item.icon;
+  const label = t(item.label);
   if (item.soon) {
     return (
       <span
         aria-disabled="true"
-        title={collapsed ? `${item.label} — قريبًا` : undefined}
+        title={collapsed ? `${label} — ${t("common.soon")}` : undefined}
         className={`flex h-9 cursor-not-allowed items-center gap-3 rounded-lg text-sm font-medium text-ink-subtle select-none ${
           collapsed ? "justify-center px-0" : "px-3"
         }`}
       >
         <Icon className="size-4.5 shrink-0 opacity-70" aria-hidden="true" />
         {collapsed ? (
-          <span className="sr-only">{item.label} (قريبًا)</span>
+          <span className="sr-only">
+            {label} ({t("common.soon")})
+          </span>
         ) : (
           <>
-            <span className="truncate">{item.label}</span>
+            <span className="truncate">{label}</span>
             <span className="ms-auto rounded-md bg-canvas px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted ring-1 ring-line ring-inset">
-              قريبًا
+              {t("common.soon")}
             </span>
           </>
         )}
@@ -84,7 +90,7 @@ function NavLink({
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? label : undefined}
       className={[
         "group relative flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-colors outline-none",
         "focus-visible:ring-2 focus-visible:ring-brand-200",
@@ -99,7 +105,7 @@ function NavLink({
         className={`size-4.5 shrink-0 ${active ? "text-brand-700" : "text-ink-subtle group-hover:text-ink-muted"}`}
         aria-hidden="true"
       />
-      <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
+      <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
     </Link>
   );
 }

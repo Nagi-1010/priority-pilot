@@ -1,25 +1,24 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 import { Badge, type BadgeTone } from "./Badge";
 
 export type TaskStatus = "todo" | "in_progress" | "done";
 
-const STATUS: Record<TaskStatus, { label: string; tone: BadgeTone }> = {
-  todo: { label: "للتنفيذ", tone: "neutral" },
-  in_progress: { label: "قيد التنفيذ", tone: "info" },
-  done: { label: "منجزة", tone: "success" },
-};
+const TONE: Record<TaskStatus, BadgeTone> = { todo: "neutral", in_progress: "info", done: "success" };
 
 export function StatusBadge({ status, overdue = false }: { status: TaskStatus; overdue?: boolean }) {
+  const t = useT();
   if (overdue && status !== "done") {
     return (
       <Badge tone="danger" dot>
-        متأخرة
+        {t("tasks.overdue")}
       </Badge>
     );
   }
-  const s = STATUS[status];
   return (
-    <Badge tone={s.tone} dot>
-      {s.label}
+    <Badge tone={TONE[status]} dot>
+      {t(`tasks.status.${status}`)}
     </Badge>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleX, X } from "lucide-react";
 
@@ -10,13 +11,14 @@ const EVENT = "pp:toast";
 const DURATION_MS = 3500;
 let nextId = 1;
 
-/** Shows a short Arabic confirmation, e.g. `toast("حُفظت المهمة")`. Client-side only. */
+/** Shows a short confirmation, e.g. `toast(t("toasts.taskSaved"))`. Client-side only. */
 export function toast(message: string, tone: ToastTone = "success") {
   window.dispatchEvent(new CustomEvent<ToastItem>(EVENT, { detail: { id: nextId++, message, tone } }));
 }
 
 /** Mounted once in the root layout. Polite live region, bottom of the screen. */
 export function Toaster() {
+  const tr = useT();
   const [items, setItems] = useState<ToastItem[]>([]);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function Toaster() {
             <p className="min-w-0 flex-1">{t.message}</p>
             <button
               type="button"
-              aria-label="إغلاق الإشعار"
+              aria-label={tr("common.closeNotice")}
               onClick={() => setItems((list) => list.filter((x) => x.id !== t.id))}
               className="grid size-7 shrink-0 place-items-center rounded-md text-ink-subtle transition-colors outline-none hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-200"
             >

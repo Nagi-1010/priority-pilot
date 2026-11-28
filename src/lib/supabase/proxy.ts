@@ -6,11 +6,14 @@ import { readSupabaseEnv } from "./env";
 /**
  * Refreshes the Supabase session cookie for the incoming request and
  * returns the response to continue with, plus the signed-in user (or null).
+ * `rewriteTo`: serve this internal URL instead (the hidden /[lang] segment) without changing the address bar.
  */
 export async function updateSession(
   request: NextRequest,
+  rewriteTo?: URL,
 ): Promise<{ response: NextResponse; user: User | null }> {
-  let response = NextResponse.next({ request });
+  const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
+  let response = pass();
 
   const env = readSupabaseEnv();
   if (!env) {
@@ -25,7 +28,7 @@ export async function updateSession(
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = pass();
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );

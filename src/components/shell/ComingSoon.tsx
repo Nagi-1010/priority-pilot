@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -12,7 +13,8 @@ type ComingSoonProps = {
 };
 
 /** Calm placeholder for sections that ship in a later step (no broken links). */
-export function ComingSoon({ icon: Icon, title, description, features = [] }: ComingSoonProps) {
+export async function ComingSoon({ icon: Icon, title, description, features = [] }: ComingSoonProps) {
+  const t = await getT();
   return (
     <div className="mx-auto flex max-w-xl animate-fade-in flex-col items-center py-12 text-center sm:py-20">
       <div className="relative">
@@ -23,7 +25,7 @@ export function ComingSoon({ icon: Icon, title, description, features = [] }: Co
       </div>
 
       <Badge tone="brand" className="mt-6">
-        قريبًا
+        {t("common.soon")}
       </Badge>
       <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
       <p className="mt-2 max-w-md text-sm leading-6 text-ink-muted">{description}</p>
@@ -43,8 +45,8 @@ export function ComingSoon({ icon: Icon, title, description, features = [] }: Co
       )}
 
       <Link href="/dashboard" className={`${buttonClasses("secondary")} mt-8`}>
-        العودة إلى لوحة التحكم
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        {t("common.backToDashboard")}
+        <ArrowLeft className="ltr:-scale-x-100 size-4" aria-hidden="true" />
       </Link>
     </div>
   );

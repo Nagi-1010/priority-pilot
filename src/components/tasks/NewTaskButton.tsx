@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { TaskFormOptions } from "@/lib/tasks/queries";
@@ -14,6 +15,7 @@ type NewTaskButtonProps = {
 };
 
 export function NewTaskButton({ options, defaultProjectId, variant = "primary", compact = false }: NewTaskButtonProps) {
+  const t = useT();
   return (
     <TaskDialog
       options={options}
@@ -28,11 +30,11 @@ export function NewTaskButton({ options, defaultProjectId, variant = "primary", 
           <Plus className="size-4" aria-hidden="true" />
           {compact ? (
             <>
-              <span className="hidden sm:inline">مهمة جديدة</span>
-              <span className="sr-only sm:hidden">مهمة جديدة</span>
+              <span className="hidden sm:inline">{t("tasks.new")}</span>
+              <span className="sr-only sm:hidden">{t("tasks.new")}</span>
             </>
           ) : (
-            "مهمة جديدة"
+            t("tasks.new")
           )}
         </Button>
       )}
@@ -42,10 +44,11 @@ export function NewTaskButton({ options, defaultProjectId, variant = "primary", 
 
 /** Placeholder while the form options stream in. */
 export function NewTaskButtonFallback() {
+  const t = useT();
   return (
-    <Button size="sm" disabled className="shadow-brand" aria-label="مهمة جديدة">
+    <Button size="sm" disabled className="shadow-brand" aria-label={t("tasks.new")}>
       <Plus className="size-4" aria-hidden="true" />
-      <span className="hidden sm:inline">مهمة جديدة</span>
+      <span className="hidden sm:inline">{t("tasks.new")}</span>
     </Button>
   );
 }

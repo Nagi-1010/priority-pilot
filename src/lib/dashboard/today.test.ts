@@ -78,7 +78,11 @@ test("counts tasks done today in Riyadh time", () => {
   assert.equal(p.items.length, 0);
 });
 
-test("Arabic hours label uses the right plural form", async () => {
+test("hours label uses the right plural form in both languages", async () => {
   const { hoursLabel } = await import("@/lib/priority/conflicts");
-  assert.deepEqual([1, 2, 6, 12].map(hoursLabel), ["ساعة واحدة", "ساعتان", "6 ساعات", "12 ساعة"]);
+  const { testTranslator } = await import("@/i18n/testing");
+  const ar = testTranslator("ar");
+  const en = testTranslator("en");
+  assert.deepEqual([1, 2, 6, 12].map((n) => ar(hoursLabel(n))), ["ساعة واحدة", "ساعتان", "6 ساعات", "12 ساعة"]);
+  assert.deepEqual([1, 6].map((n) => en(hoursLabel(n))), ["1 hour", "6 hours"]);
 });

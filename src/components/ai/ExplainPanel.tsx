@@ -1,8 +1,9 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useRef, useState, useTransition } from "react";
 import { Info, Sparkles } from "lucide-react";
-import { explainTaskAction } from "@/app/dashboard/ai-actions";
+import { explainTaskAction } from "@/app/[lang]/dashboard/ai-actions";
 import { Spinner } from "@/components/ui/Spinner";
 
 type ExplainPanelProps = {
@@ -44,6 +45,7 @@ const STYLES = {
 
 export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, tone = "dark" }: ExplainPanelProps) {
   const s = STYLES[tone];
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
   const [notice, setNotice] = useState<string>();
@@ -62,7 +64,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         if (res.ok) setFresh(res.reason);
         else setNotice(res.message);
       } catch {
-        setNotice("تعذّر الوصول إلى Claude الآن. الأسباب المحسوبة أعلاه ما زالت صالحة.");
+        setNotice(t("ai.explainFailed"));
       } finally {
         busy.current = false;
       }
@@ -75,8 +77,8 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         <div className={s.box}>
           <p className={`inline-flex flex-wrap items-center gap-1.5 text-xs font-medium ${s.label}`}>
             <Sparkles className="size-3.5" aria-hidden="true" />
-            شرح Claude
-            {stale && <span className={s.stale}>· الدرجة تغيّرت منذ هذا الشرح</span>}
+            {t("ai.explanation")}
+            {stale && <span className={s.stale}>· {t("ai.stale")}</span>}
           </p>
           <p className={`mt-1.5 text-sm leading-6 ${s.text}`}>{reason}</p>
         </div>
@@ -101,7 +103,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         ) : (
           <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-700" : ""}`} aria-hidden="true" />
         )}
-        {pending ? "Claude يحلّل…" : reason ? "حدّث الشرح بالذكاء الاصطناعي" : "اشرح بالذكاء الاصطناعي"}
+        {pending ? t("ai.analyzing") : reason ? t("ai.refresh") : t("ai.explain")}
       </button>
     </div>
   );

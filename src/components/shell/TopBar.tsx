@@ -4,6 +4,7 @@ import { NewTaskLauncher } from "@/components/tasks/NewTaskLauncher";
 import { MobileNav } from "./MobileNav";
 import { PageTitle } from "./PageTitle";
 import { SearchField } from "./SearchField";
+import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { BellLink, NotificationBell } from "./NotificationBell";
 import { UserMenu, UserMenuSkeleton } from "./UserMenu";
@@ -25,6 +26,7 @@ export function TopBar() {
           <Suspense fallback={<NewTaskButtonFallback />}>
             <NewTaskLauncher />
           </Suspense>
+          <LanguageToggle />
           <ThemeToggle />
           <Suspense fallback={<BellLink />}>
             <NotificationBell />

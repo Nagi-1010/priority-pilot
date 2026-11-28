@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useState, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import type { TaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
@@ -13,8 +14,9 @@ type TaskDialogProps = {
   trigger: (open: () => void) => ReactNode;
 };
 
-/** "مهمة جديدة" / "تعديل المهمة" modal. */
+/** "New task" / "Edit task" modal. */
 export function TaskDialog({ options, task, defaultProjectId, trigger }: TaskDialogProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
@@ -23,8 +25,7 @@ export function TaskDialog({ options, task, defaultProjectId, trigger }: TaskDia
       <Dialog
         open={open}
         onClose={close}
-        title={task ? "تعديل المهمة" : "مهمة جديدة"}
-        description={task ? undefined : "أضف المهمة بأثرها وجهدها وموعدها، وسنرتّبها لك."}
+        title={task ? t("tasks.edit") : t("tasks.new")}
       >
         <TaskForm
           options={options}

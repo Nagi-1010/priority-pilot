@@ -1,4 +1,5 @@
-import { daysBetween, formatShortDate, relativeDueLabel } from "@/lib/dashboard/dates";
+import { msg, type Msg, type Translator } from "@/i18n/translate";
+import { daysBetween, relativeDueLabel } from "@/lib/dashboard/dates";
 import type { DependencyRow } from "./score";
 
 /**
@@ -20,8 +21,9 @@ export type Conflict = {
   type: ConflictType;
   task_ids: string[];
   severity: Severity;
-  message_ar: string;
-  suggestion_ar: string;
+  /** What's wrong and one practical fix, translated where shown (Claude may rewrite both). */
+  message: Msg;
+  suggestion: Msg;
   /** Machine-readable facts sent to Claude along with the message (dates, hours…). */
   facts: Record<string, string | number>;
 };
@@ -47,16 +49,11 @@ export const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, lo
 export const effortHours = (effort: number) => EFFORT_HOURS[Math.min(5, Math.max(1, Math.round(effort))) - 1];
 const hoursOf = effortHours;
 
-/** "ساعة واحدة"، "ساعتان"، "4 ساعات"، "12 ساعة". */
-export function hoursLabel(n: number): string {
-  if (n === 1) return "ساعة واحدة";
-  if (n === 2) return "ساعتان";
-  if (n >= 3 && n <= 10) return `${n} ساعات`;
-  return `${n} ساعة`;
+/** "ساعتان"، "4 ساعات" / "2 hours". */
+export function hoursLabel(n: number): Msg {
+  return msg("time.hours", { count: n });
 }
-const quote = (t: ConflictTask) => `«${t.title}»`;
-const othersLabel = (n: number) =>
-  n === 0 ? "مهام أخرى" : n === 1 ? "مهمة أخرى" : n === 2 ? "مهمتين أخريين" : n <= 10 ? `${n} مهام أخرى` : `${n} مهمة أخرى`;
+const short = (date: string) => ({ date, format: "short" as const });
 
 /** Each cycle once, as a list of task ids in dependency order. */
 function findCycles(deps: DependencyRow[], ids: Set<string>): string[][] {
@@ -100,21 +97,26 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
       type: "dependency_order",
       task_ids: [task.id, pre.id],
       severity: "high",
-      message_ar: `${quote(task)} مستحقة في ${formatShortDate(task.due_date)}، لكنها تعتمد على ${quote(pre)} المستحقة لاحقًا في ${formatShortDate(pre.due_date)}.`,
-      suggestion_ar: `قدّم موعد ${quote(pre)} أو أخّر موعد ${quote(task)} إلى ما بعده.`,
+      message: msg("conflicts.rules.dependencyOrder.message", {
+        task: task.title,
+        due: short(task.due_date),
+        pre: pre.title,
+        preDue: short(pre.due_date),
+      }),
+      suggestion: msg("conflicts.rules.dependencyOrder.suggestion", { task: task.title, pre: pre.title }),
       facts: { task_due: task.due_date, prerequisite_due: pre.due_date },
     });
   }
 
   // ب) Circular dependencies (saveTask blocks new ones, but old/imported data may have them).
   for (const cycle of findCycles(deps, new Set(byId.keys()))) {
-    const names = cycle.map((id) => quote(byId.get(id)!)).join(" ← ");
+    const names = cycle.map((id) => byId.get(id)!.title);
     conflicts.push({
       type: "circular_dependency",
       task_ids: cycle,
       severity: "high",
-      message_ar: `اعتماد دائري: ${names} — لا يمكن أن تبدأ أي منها قبل الأخرى.`,
-      suggestion_ar: "احذف أحد روابط الاعتماد بينها لكسر الحلقة.",
+      message: msg("conflicts.rules.circular.message", { names: names.join(" ⇄ ") }),
+      suggestion: msg("conflicts.rules.circular.suggestion"),
       facts: { cycle_length: cycle.length },
     });
   }
@@ -132,8 +134,13 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
       type: "overloaded_day",
       task_ids: list.map((t) => t.id),
       severity: hours >= DAY_CAPACITY_HOURS * 2 ? "high" : "medium",
-      message_ar: `يوم ${formatShortDate(day)} مزدحم: ${list.length} مهام بجهد تقديري ${hoursLabel(hours)} (الحد ${hoursLabel(DAY_CAPACITY_HOURS)}).`,
-      suggestion_ar: "وزّع بعض هذه المهام على أيام أخرى أو على أعضاء آخرين في الفريق.",
+      message: msg("conflicts.rules.overloadedDay.message", {
+        day: short(day),
+        tasks: msg("common.tasksCount", { count: list.length }),
+        hours: hoursLabel(hours),
+        capacity: hoursLabel(DAY_CAPACITY_HOURS),
+      }),
+      suggestion: msg("conflicts.rules.overloadedDay.suggestion"),
       facts: { day, estimated_hours: hours, capacity_hours: DAY_CAPACITY_HOURS },
     });
   }
@@ -145,8 +152,11 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
       type: "missing_deadline",
       task_ids: [t.id],
       severity: "medium",
-      message_ar: `${quote(t)} أثرها ${t.impact >= 5 ? "حرج" : "عالٍ"} (${t.impact}/5) لكن بلا موعد نهائي، فقد تتأخر دون أن يلاحظ أحد.`,
-      suggestion_ar: "حدّد لها موعدًا نهائيًا واقعيًا.",
+      message: msg(t.impact >= 5 ? "conflicts.rules.missingDeadline.messageCritical" : "conflicts.rules.missingDeadline.messageHigh", {
+        task: t.title,
+        impact: t.impact,
+      }),
+      suggestion: msg("conflicts.rules.missingDeadline.suggestion"),
       facts: { impact: t.impact },
     });
   }
@@ -166,8 +176,12 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
       type: "overdue_blocker",
       task_ids: [t.id, ...blockedIds],
       severity: "high",
-      message_ar: `${quote(t)} ${relativeDueLabel(t.due_date, today)} وتعطّل ${othersLabel(waiting)}.`,
-      suggestion_ar: "عالج سبب التأخير اليوم، أو أعد جدولة المهام المعتمدة عليها.",
+      message: msg(waiting > 0 ? "conflicts.rules.overdueBlocker.message" : "conflicts.rules.overdueBlocker.messageFlag", {
+        task: t.title,
+        when: relativeDueLabel(t.due_date, today),
+        count: waiting,
+      }),
+      suggestion: msg("conflicts.rules.overdueBlocker.suggestion"),
       facts: { due: t.due_date, overdue_days: daysBetween(t.due_date, today), waiting_tasks: waiting },
     });
   }
@@ -175,16 +189,20 @@ export function detectConflicts(tasks: ConflictTask[], deps: DependencyRow[], to
   return conflicts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
 
-/** What the UI shows: no internal facts; `source` says whether Claude rewrote the text. */
-export type PanelConflict = Omit<Conflict, "facts"> & { source: "ai" | "rules" };
+/** What the UI shows: text in the reader's language, no internal facts; `source` says whether Claude wrote it. */
+export type PanelConflict = Omit<Conflict, "facts" | "message" | "suggestion"> & {
+  message: string;
+  suggestion: string;
+  source: "ai" | "rules";
+};
 
-export function toPanelConflict(c: Conflict): PanelConflict {
+export function toPanelConflict(c: Conflict, t: Translator): PanelConflict {
   return {
     type: c.type,
     task_ids: c.task_ids,
     severity: c.severity,
-    message_ar: c.message_ar,
-    suggestion_ar: c.suggestion_ar,
+    message: t(c.message),
+    suggestion: t(c.suggestion),
     source: "rules",
   };
 }

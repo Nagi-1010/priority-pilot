@@ -1,12 +1,13 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Bell, ShieldCheck } from "lucide-react";
 import { ALERT_ICONS, SEVERITY_STYLE } from "@/components/alerts/alertStyle";
 import { iconButtonClasses } from "@/components/ui/IconButton";
-import { alertsCountLabel, type TaskAlert } from "@/lib/alerts/alerts";
+import type { TaskAlert } from "@/lib/alerts/alerts";
 
 type BellMenuProps = {
   /** Not-reviewed high + medium alerts (the badge). */
@@ -18,6 +19,7 @@ type BellMenuProps = {
 };
 
 export function BellMenu({ count, alerts, total }: BellMenuProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -43,7 +45,7 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
     };
   }, [open]);
 
-  const label = count > 0 ? `التنبيهات — ${alertsCountLabel(count)} تحتاج المراجعة` : "التنبيهات";
+  const label = count > 0 ? t("alerts.bellLabel", { count }) : t("nav.alerts");
 
   return (
     <div ref={rootRef} className="sm:relative">
@@ -67,19 +69,18 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
       {open && (
         <div
           role="region"
-          aria-label="أهم التنبيهات"
+          aria-label={t("alerts.topAlerts")}
           className="fixed inset-x-4 top-16 z-40 animate-pop-in overflow-hidden rounded-xl border border-line bg-surface shadow-popover sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold text-ink">التنبيهات</p>
-            {total > 0 && <span className="text-xs text-ink-subtle">{alertsCountLabel(total)}</span>}
+            <p className="text-sm font-semibold text-ink">{t("nav.alerts")}</p>
+            {total > 0 && <span className="text-xs text-ink-subtle">{t("alerts.count", { count: total })}</span>}
           </div>
 
           {alerts.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-8 text-center">
               <ShieldCheck className="size-6 text-success-700" aria-hidden="true" />
-              <p className="mt-2 text-sm font-medium text-ink">لا تنبيهات تحتاج مراجعتك</p>
-              <p className="mt-0.5 text-xs text-ink-muted">سنعرض هنا أي مهمة تتأخر أو يقترب موعدها.</p>
+              <p className="mt-2 text-sm font-medium text-ink">{t("alerts.emptyTitle")}</p>
             </div>
           ) : (
             <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
@@ -97,7 +98,7 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
                       >
                         <Icon className="size-3.5" aria-hidden="true" />
                       </span>
-                      <span className="line-clamp-2 min-w-0 text-[13px] leading-5 text-ink">{a.message_ar}</span>
+                      <span className="line-clamp-2 min-w-0 text-[13px] leading-5 text-ink">{t(a.message)}</span>
                     </Link>
                   </li>
                 );
@@ -110,8 +111,8 @@ export function BellMenu({ count, alerts, total }: BellMenuProps) {
             onClick={() => setOpen(false)}
             className="flex items-center justify-center gap-1 border-t border-line bg-surface-muted px-4 py-2.5 text-sm font-medium text-brand-700 transition-colors outline-none hover:bg-canvas hover:text-brand-800 focus-visible:bg-canvas"
           >
-            عرض الكل
-            <ArrowLeft className="size-4" aria-hidden="true" />
+            {t("common.viewAll")}
+            <ArrowLeft className="ltr:-scale-x-100 size-4" aria-hidden="true" />
           </Link>
         </div>
       )}

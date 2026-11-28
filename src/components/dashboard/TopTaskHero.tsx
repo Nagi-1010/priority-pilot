@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { ArrowLeft, CalendarClock, Check, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
 import { ExplainPanel } from "@/components/ai/ExplainPanel";
@@ -6,11 +7,11 @@ import { relativeDueLabel } from "@/lib/dashboard/dates";
 import type { ScoredTask } from "@/lib/dashboard/types";
 
 const FACTORS = [
-  { label: "الأثر", icon: Target },
-  { label: "الإلحاح", icon: CalendarClock },
-  { label: "الجهد", icon: Gauge },
-  { label: "التبعيات", icon: GitMerge },
-];
+  { key: "impact", icon: Target },
+  { key: "urgency", icon: CalendarClock },
+  { key: "effort", icon: Gauge },
+  { key: "dependencies", icon: GitMerge },
+] as const;
 
 /**
  * "المهمة الأعلى أثرًا الآن" — the highest-scoring open task that isn't waiting on another one,
@@ -18,7 +19,8 @@ const FACTORS = [
  */
 type TopTaskHeroProps = { task?: ScoredTask; projectName?: string; today: string };
 
-export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
+export async function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
+  const t = await getT();
   return (
     <section
       aria-labelledby="hero-heading"
@@ -32,10 +34,10 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
       <div className="relative">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-on-brand/10 px-2.5 py-1 text-xs font-medium text-on-brand/85 ring-1 ring-on-brand/15">
           <Zap className="size-3.5" aria-hidden="true" />
-          ركّز هنا أولًا
+          {t("hero.badge")}
         </p>
         <h2 id="hero-heading" className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
-          المهمة الأعلى أثرًا الآن
+          {t("hero.title")}
         </h2>
         {task ? (
           <div className="mt-4 rounded-xl bg-on-brand/10 p-4 ring-1 ring-on-brand/15 backdrop-blur-sm">
@@ -55,7 +57,7 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
               {task.due_date && (
                 <span className="inline-flex items-center gap-1">
                   <CalendarClock className="size-3.5" aria-hidden="true" />
-                  {relativeDueLabel(task.due_date, today)}
+                  {t.cap(relativeDueLabel(task.due_date, today))}
                 </span>
               )}
               {task.assignee_name && (
@@ -67,12 +69,12 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             </div>
             {task.priority.reasons.length > 0 && (
               <div className="mt-3 border-t border-on-brand/15 pt-3">
-                <p className="text-xs font-medium text-on-brand/70">لماذا هذه المهمة أولًا؟</p>
+                <p className="text-xs font-medium text-on-brand/70">{t("hero.why")}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                   {task.priority.reasons.map((r) => (
-                    <li key={r} className="inline-flex items-center gap-1 text-xs text-on-brand">
+                    <li key={r.key} className="inline-flex items-center gap-1 text-xs text-on-brand">
                       <Check className="size-3.5 text-on-brand/70" aria-hidden="true" />
-                      {r}
+                      {t(r)}
                     </li>
                   ))}
                 </ul>
@@ -87,33 +89,33 @@ export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
             />
             <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-on-brand/70">
               <span>
-                درجة الأولوية <span className="tabular font-semibold text-on-brand">{task.priority.score}</span> من 100
+                {t("hero.score")} <span className="tabular font-semibold text-on-brand">{task.priority.score}</span>/100
               </span>
               <Link
                 href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
                 className="inline-flex shrink-0 items-center gap-1 font-medium text-on-brand hover:underline"
               >
-                التفاصيل
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                {t("common.details")}
+                <ArrowLeft className="ltr:-scale-x-100 size-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
         ) : (
           <p className="mt-2 max-w-lg text-sm leading-6 text-on-brand/85">
-            أضف مهام مشروعك، وسيختار لك موجّه الأولويات هنا المهمة التي تستحق أن تبدأ بها.
+            {t("hero.empty")}
           </p>
         )}
 
         <div className="mt-6">
-          <p className="text-xs text-on-brand/70">تُحسب الأولوية من:</p>
+          <p className="text-xs text-on-brand/70">{t("hero.factorsTitle")}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {FACTORS.map(({ label, icon: Icon }) => (
+            {FACTORS.map(({ key, icon: Icon }) => (
               <li
-                key={label}
+                key={key}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-on-brand/10 px-2.5 py-1.5 text-xs font-medium ring-1 ring-on-brand/15 backdrop-blur-sm"
               >
                 <Icon className="size-3.5 text-on-brand/70" aria-hidden="true" />
-                {label}
+                {t(`hero.factors.${key}`)}
               </li>
             ))}
           </ul>

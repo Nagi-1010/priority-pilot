@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/proxy";
 
 // Next.js 16 renamed `middleware.ts` to `proxy.ts` — same idea, new name.
@@ -7,8 +8,23 @@ const PROTECTED_PREFIXES = ["/dashboard"];
 const AUTH_PAGES = ["/login", "/signup"];
 
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
+
+  // /ar/… and /en/… are internal routes: send visitors to the clean address.
+  const first = pathname.split("/")[1];
+  if (isLocale(first)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(first.length + 1) || "/";
+    return Response.redirect(url);
+  }
+
+  // Serve every page from the hidden /[lang] segment chosen by the `locale` cookie (Arabic by default).
+  const cookie = request.cookies.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(cookie) ? cookie : DEFAULT_LOCALE;
+  const target = request.nextUrl.clone();
+  target.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+
+  const { response, user } = await updateSession(request, target);
 
   const isProtected =
     pathname === "/" ||
@@ -29,6 +45,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except Next.js internals and static files.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

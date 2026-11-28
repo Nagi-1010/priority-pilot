@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/i18n/client";
+import type { Msg } from "@/i18n/translate";
 import type { SelectHTMLAttributes } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -5,12 +9,14 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> & {
   name: string;
   /** Visible label; omit it for a compact filter (then pass aria-label). */
   label?: string;
-  error?: string;
+  /** Validation message (translated here). */
+  error?: Msg;
   size?: "sm" | "md";
 };
 
 export function Select({ name, label, error, id, size = "md", className = "", children, ...props }: SelectProps) {
   const inputId = id ?? name;
+  const t = useT();
   const messageId = `${inputId}-message`;
   return (
     <div className={label ? "space-y-1.5" : ""}>
@@ -44,7 +50,7 @@ export function Select({ name, label, error, id, size = "md", className = "", ch
       </div>
       {error && (
         <p id={messageId} className="text-xs text-danger-700">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

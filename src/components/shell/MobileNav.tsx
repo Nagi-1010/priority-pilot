@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { NavLinks } from "./NavLinks";
 
 /** Hamburger + slide-in drawer for screens below `lg`. */
 export function MobileNav() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -27,14 +29,14 @@ export function MobileNav() {
 
   return (
     <>
-      <IconButton label="فتح القائمة" className="lg:hidden" onClick={() => setOpen(true)} aria-expanded={open}>
+      <IconButton label={t("nav.openMenu")} className="lg:hidden" onClick={() => setOpen(true)} aria-expanded={open}>
         <Menu className="size-5" aria-hidden="true" />
       </IconButton>
 
       {/* Portal: the top bar's backdrop-blur would otherwise trap this fixed overlay inside it. */}
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="القائمة">
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
             <div className="absolute inset-0 animate-fade-in bg-ink/30 backdrop-blur-[2px]" onClick={close} />
             <div className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] animate-drawer-in flex-col bg-surface shadow-popover">
               <div className="flex h-16 items-center justify-between border-b border-line px-4">
@@ -45,7 +47,7 @@ export function MobileNav() {
                 >
                   <Logo />
                 </Link>
-                <IconButton label="إغلاق القائمة" onClick={close} autoFocus>
+                <IconButton label={t("nav.closeMenu")} onClick={close} autoFocus>
                   <X className="size-5" aria-hidden="true" />
                 </IconButton>
               </div>

@@ -1,17 +1,23 @@
+"use client";
+
+import { useT } from "@/i18n/client";
+import type { Msg } from "@/i18n/translate";
 type SegmentedControlProps = {
   name: string;
   label: string;
   /** Labels for values 1…n. */
   options: readonly string[];
   defaultValue?: number;
-  error?: string;
+  /** Validation message (translated here). */
+  error?: Msg;
   hint?: string;
 };
 
 /** A 1…n scale as a row of radio buttons (arrow keys move between choices). */
 export function SegmentedControl({ name, label, options, defaultValue, error, hint }: SegmentedControlProps) {
   const messageId = `${name}-message`;
-  const message = error ?? hint;
+  const t = useT();
+  const message = error ? t(error) : hint;
   return (
     <fieldset aria-describedby={message ? messageId : undefined}>
       <legend className="mb-1.5 block text-sm font-medium text-ink">{label}</legend>

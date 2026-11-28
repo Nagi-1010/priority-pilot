@@ -1,5 +1,7 @@
 "use client";
 
+import type { Msg } from "@/i18n/translate";
+import { useT } from "@/i18n/client";
 import { useState, useTransition, type ReactNode } from "react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
@@ -15,21 +17,22 @@ type ConfirmDialogProps = {
   confirmLabel?: string;
   /** Toast shown after a successful confirm. */
   successMessage?: string;
-  /** Resolves with an Arabic error message on failure. */
-  onConfirm: () => Promise<{ error?: string }>;
+  /** Resolves with an error message on failure. */
+  onConfirm: () => Promise<{ error?: Msg }>;
 };
 
-/** Arabic "are you sure?" dialog for destructive actions. */
+/** "Are you sure?" dialog for destructive actions. */
 export function ConfirmDialog({
   trigger,
   title,
   message,
-  confirmLabel = "حذف",
+  confirmLabel,
   successMessage,
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
 
   const close = () => {
@@ -44,11 +47,11 @@ export function ConfirmDialog({
       <Dialog open={open} onClose={close} title={title} size="sm">
         <div className="space-y-4 px-5 py-4">
           <p className="text-sm leading-6 text-ink-muted">{message}</p>
-          {error && <Alert tone="error">{error}</Alert>}
+          {error && <Alert tone="error">{t(error)}</Alert>}
         </div>
         <footer className="flex justify-end gap-2 border-t border-line bg-surface-muted px-5 py-3">
           <Button variant="secondary" size="sm" onClick={close} disabled={pending}>
-            إلغاء
+            {t("common.cancel")}
           </Button>
           <Button
             size="sm"
@@ -69,7 +72,7 @@ export function ConfirmDialog({
             }
           >
             {pending && <Spinner />}
-            {confirmLabel}
+            {confirmLabel ?? t("common.delete")}
           </Button>
         </footer>
       </Dialog>

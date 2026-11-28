@@ -1,0 +1,110 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getActionT } from "@/i18n/server";
+import { getCurrentUser } from "@/lib/auth/user";
+import { todayISO } from "@/lib/dashboard/dates";
+import { AI_FAILURE_MESSAGES } from "@/lib/ai/client";
+import { analyzeConflictsWithAi, type AiConflict } from "@/lib/ai/conflicts";
+import { explainPriority } from "@/lib/ai/explain";
+import { conflictsForProject, toPanelConflict, type ConflictTask } from "@/lib/priority/conflicts";
+import { withPriority, type DependencyRow } from "@/lib/priority/score";
+import { isUuid } from "@/lib/tasks/validation";
+
+export type ExplainResult = { ok: true; reason: string } | { ok: false; message: string };
+export type ConflictsResult =
+  | { ok: true; conflicts: AiConflict[]; titles: Record<string, string> }
+  | { ok: false; message: string };
+
+type TaskRow = ConflictTask & { description: string | null; assignee_name: string | null; project_id: string | null };
+
+/** "" = all projects, "none" = tasks without a project, otherwise a project id. */
+const isProjectFilter = (v: string) => v === "" || v === "none" || isUuid(v);
+
+async function loadTasks() {
+  const supabase = await createClient();
+  const [tasksRes, depsRes] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("id, title, description, assignee_name, project_id, impact, effort, due_date, status, blocks_others"),
+    supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
+  ]);
+  if (tasksRes.error || depsRes.error) {
+    console.error("[ai-actions] load failed:", tasksRes.error?.message ?? depsRes.error?.message);
+    return null;
+  }
+  return { supabase, tasks: (tasksRes.data ?? []) as TaskRow[], deps: (depsRes.data ?? []) as DependencyRow[] };
+}
+
+/** «اشرح بالذكاء الاصطناعي»: one Claude call (in the user's language), saved to ai_reason + priority_score. */
+export async function explainTaskAction(taskId: string): Promise<ExplainResult> {
+  await getCurrentUser();
+  const t = await getActionT();
+  if (!isUuid(taskId)) return { ok: false, message: t("ai.taskNotFound") };
+  const data = await loadTasks();
+  if (!data) return { ok: false, message: t(AI_FAILURE_MESSAGES.error) };
+
+  const today = todayISO();
+  const scored = withPriority(data.tasks, data.deps, today).find((t) => t.id === taskId);
+  if (!scored) return { ok: false, message: t("ai.taskNotFound") };
+
+  const byId = new Map(data.tasks.map((t) => [t.id, t]));
+  const blocks = data.deps
+    .filter((d) => d.depends_on_task_id === taskId)
+    .map((d) => byId.get(d.task_id))
+    .filter((t) => t && t.status !== "done")
+    .map((t) => t!.title);
+  const dependsOn = data.deps
+    .filter((d) => d.task_id === taskId)
+    .map((d) => byId.get(d.depends_on_task_id))
+    .filter(Boolean)
+    .map((t) => ({ title: t!.title, done: t!.status === "done" }));
+
+  const result = await explainPriority({ task: scored, priority: scored.priority, today, blocks, dependsOn }, t);
+  if (!result.ok) return { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
+
+  const { error } = await data.supabase
+    .from("tasks")
+    .update({ ai_reason: result.data, priority_score: scored.priority.score })
+    .eq("id", taskId);
+  if (error) console.error("[ai-actions] saving ai_reason failed:", error.message); // still show the text
+
+  refresh();
+  return { ok: true, reason: result.data };
+}
+
+/** Rule-based conflicts for one project (or all), plus the titles needed to link each task. */
+async function detect(projectId: string) {
+  const data = await loadTasks();
+  if (!data) return null;
+  const conflicts = conflictsForProject(data.tasks, data.deps, todayISO(), projectId);
+  const involved = new Set(conflicts.flatMap((c) => c.task_ids));
+  const titles = Object.fromEntries(data.tasks.filter((t) => involved.has(t.id)).map((t) => [t.id, t.title]));
+  return { conflicts, titles };
+}
+
+/** «افحص التعارضات»: re-runs the rules on fresh data. No AI, no cost. */
+export async function checkConflictsAction(projectId = ""): Promise<ConflictsResult> {
+  await getCurrentUser();
+  const t = await getActionT();
+  if (!isProjectFilter(projectId)) return { ok: false, message: t("ai.projectNotFound") };
+  const found = await detect(projectId);
+  if (!found) return { ok: false, message: t("conflicts.checkFailed") };
+  return { ok: true, conflicts: found.conflicts.map((c) => toPanelConflict(c, t)), titles: found.titles };
+}
+
+/** «حلّل بالذكاء الاصطناعي»: rules find the conflicts, Claude only rewrites and ranks them. */
+export async function analyzeConflictsAction(projectId = ""): Promise<ConflictsResult> {
+  await getCurrentUser();
+  const t = await getActionT();
+  if (!isProjectFilter(projectId)) return { ok: false, message: t("ai.projectNotFound") };
+  const found = await detect(projectId);
+  if (!found) return { ok: false, message: t(AI_FAILURE_MESSAGES.error) };
+  if (found.conflicts.length === 0) return { ok: true, conflicts: [], titles: {} };
+
+  const result = await analyzeConflictsWithAi(found.conflicts, new Map(Object.entries(found.titles)), t);
+  return result.ok
+    ? { ok: true, conflicts: result.data, titles: found.titles }
+    : { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
+}

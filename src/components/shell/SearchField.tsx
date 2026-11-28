@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
@@ -7,6 +8,7 @@ import { Search } from "lucide-react";
 /** Global search box. Ctrl/⌘+K focuses it; results open on "كل المهام" (?q=). */
 export function SearchField() {
   const router = useRouter();
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export function SearchField() {
         ref={inputRef}
         name="q"
         type="search"
-        aria-label="بحث في المهام والمشاريع"
-        placeholder="ابحث في المهام والمشاريع…"
+        aria-label={t("search.label")}
+        placeholder={t("search.placeholder")}
         className="h-9 w-full rounded-lg border border-line bg-surface-muted ps-9 pe-16 text-sm text-ink transition-colors outline-none placeholder:text-ink-subtle hover:border-line-strong focus:border-brand-300 focus:bg-surface focus:ring-3 focus:ring-brand-100"
       />
       <kbd
