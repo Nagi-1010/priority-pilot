@@ -473,7 +473,8 @@
     "collapse": "Collapse",
     "groups": {
       "workspace": "Workspace",
-      "analysis": "Analysis"
+      "analysis": "Analysis",
+      "personal": "To-dos & habits"
     },
     "dashboard": "Dashboard",
     "today": "Today",
@@ -481,7 +482,11 @@
     "projects": "Projects",
     "priorities": "Priorities",
     "alerts": "Alerts",
-    "settings": "Settings"
+    "settings": "Settings",
+    "ai": "AI insight",
+    "weeklyReport": "Weekly report",
+    "todos": "To-do list",
+    "habits": "Habits"
   },
   "search": {
     "label": "Search tasks and projects",

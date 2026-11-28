@@ -3,7 +3,7 @@
 import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_GROUPS, SETTINGS_ITEM, isActive, type NavItem } from "./nav";
+import { SETTINGS_ITEM, VISIBLE_NAV_GROUPS, isActive, type NavItem } from "./nav";
 
 type NavLinksProps = {
   collapsed?: boolean;
@@ -17,14 +17,14 @@ export function NavLinks({ collapsed = false, onNavigate }: NavLinksProps) {
 
   return (
     <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-      {NAV_GROUPS.map((group) => (
+      {VISIBLE_NAV_GROUPS.map((group) => (
         <div key={group.label}>
           {collapsed ? (
             <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden="true" />
           ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-ink-subtle">{t(group.label)}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-ink-subtle ltr:uppercase">{t(group.label)}</p>
           )}
-          <ul className="space-y-0.5">
+          <ul className="space-y-0.5" aria-label={t(group.label)}>
             {group.items.map((item) => (
               <li key={item.href}>
                 <NavLink item={item} active={isActive(pathname, item.href)} collapsed={collapsed} onNavigate={onNavigate} />
