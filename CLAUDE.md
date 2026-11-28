@@ -53,8 +53,11 @@ src/
       priorities/           # project select + «افحص التعارضات», ConflictsPanel (+AI), impact × urgency matrix,
                             # open tasks by score with «اشرح بالذكاء الاصطناعي» per task (?project=<id>|none)
       alerts/               # AlertsBoard grouped by severity, «تمت المراجعة» / «مراجعة الكل»
-      today|reports|settings/
-                            # "قريبًا" placeholders (<ComingSoon>); «التقارير» is a disabled nav item (`soon: true`)
+      today/                # «مهام اليوم»: planToday() plan (overdue → due today → best ready tasks up to 6 h),
+                            # effort vs capacity, done today, «تنتظر مهام أخرى»; quick status + ExplainPanel per task
+      settings/             # read-only: account + «كيف نحسب درجة الأولوية» (from the score/conflict constants),
+                            # the 5 conflict rules, Claude's role
+      reports/              # "قريبًا" placeholder (<ComingSoon>), hidden from the nav (reachable only by URL)
   components/
     ui/                     # Button, Card, Badge, PriorityBadge, StatusBadge, Avatar, Skeleton,
                             # EmptyState, ProgressBar, IconButton, Input, Alert, Logo, Spinner,
@@ -67,6 +70,7 @@ src/
     dashboard/              # one file per dashboard section + DashboardSkeleton
     ai/                     # ExplainPanel (tone dark = hero, light = lists); ConflictsPanel lives in dashboard/
     priorities/             # PriorityTaskList (ranked open tasks + reasons + ExplainPanel)
+    today/                  # TodayPlanList (grouped plan) + WaitingList
     auth/                   # LoginForm, SignupForm, useClientValidation (generic, reused by task/project forms)
     tasks/                  # TaskForm, TaskDialog, NewTaskButton, NewTaskLauncher (top bar), TaskList,
                             # TaskActions (StatusSelect, edit/delete), TaskFilters, SeedButton
@@ -75,7 +79,8 @@ src/
     supabase/               # client.ts (browser), server.ts (RSC/actions), proxy.ts, env.ts
     auth/                   # validation.ts, errors.ts (Arabic messages), user.ts (getCurrentUser)
     dashboard/              # queries.ts (getDashboardData, getOverdueCount), metrics.ts (pure KPI
-                            # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats)
+                            # / matrix / upcoming / project math), dates.ts (Asia/Riyadh, Arabic formats),
+                            # today.ts: pure planToday() (+ today.test.ts)
     tasks/                  # validation.ts (project/task validators + Arabic labels), queries.ts
                             # (getTaskFormOptions, getTasksPage, parseTaskFilters), seed.ts (demo data)
     priority/               # score.ts: pure scoreTask() → { score 0–100, level, reasons[] }, weights as
@@ -85,7 +90,9 @@ src/
     ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, Arabic failure notices),
                             # explain.ts (why-first prompt), conflicts.ts (JSON schema + validation/merge)
 supabase/migrations/        # SQL schema: profiles, projects, tasks, task_dependencies + RLS
-supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_demo_mohammed.sql)
+supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_demo_mohammed.sql,
+                            # reset_demo_dates.sql: re-dates محمد's demo data to the run day, restores statuses, deletes nothing)
+docs/demo-script.md         # live demo script (3–4 min, Arabic) + pre-demo checklist
 ```
 
 ## Conventions
@@ -147,6 +154,9 @@ supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_dem
 - **Supabase:**
   - Only create clients through `lib/supabase/*`, and create a new server client per request.
   - Protect pages in two places: in the proxy, and again on the server with `getCurrentUser()`.
+- **Effort & status:** effort is a 1–5 scale (سهل جدًا … كبير جدًا, `EFFORT_LABELS`), not hours; conflicts and
+  «مهام اليوم» estimate 1/2/4/6/8 h (`effortHours()`, `hoursLabel()` for Arabic plurals). Status labels: للتنفيذ،
+  قيد التنفيذ، منجزة (`STATUS_LABELS`).
 - **Database:**
   - RLS stays ON for every table, and policies use `(select auth.uid())`.
   - `owner_id` defaults to `auth.uid()`, so inserts don't need to send it.
@@ -178,4 +188,6 @@ supabase/scripts/           # one-off data fixes (rename_test_user.sql, seed_dem
 6. ✅ **Deploy (Vercel) + realistic demo data**: private repo github.com/Nagi-1010/priority-pilot, live at
    https://priority-pilot-drab.vercel.app (env vars in Vercel; Supabase Site URL + Redirect URLs set, localhost kept),
    `.env.example`, demo data via `supabase/scripts/seed_demo_mohammed.sql` (dates relative to the day it runs)
-7. ⬜ **Pitch prep**
+7. 🟡 **Pitch prep** (hackathon «شراع»): «مهام اليوم» + «الإعدادات» built, «التقارير» hidden, Arabic plural fixes,
+   `reset_demo_dates.sql`, `docs/demo-script.md`; AI failure with an invalid key verified (Arabic notice, rules stay).
+   Left: rotate the Claude API key (local + Vercel + redeploy, delete the old one), test AI on the live site
