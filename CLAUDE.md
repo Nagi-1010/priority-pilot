@@ -188,6 +188,7 @@ docs/demo-script.md         # live demo script (3–4 min, Arabic) + pre-demo ch
 6. ✅ **Deploy (Vercel) + realistic demo data**: private repo github.com/Nagi-1010/priority-pilot, live at
    https://priority-pilot-drab.vercel.app (env vars in Vercel; Supabase Site URL + Redirect URLs set, localhost kept),
    `.env.example`, demo data via `supabase/scripts/seed_demo_mohammed.sql` (dates relative to the day it runs)
-7. 🟡 **Pitch prep** (hackathon «شراع»): «مهام اليوم» + «الإعدادات» built, «التقارير» hidden, Arabic plural fixes,
+7. ✅ **Pitch prep** (hackathon «شراع»): «مهام اليوم» + «الإعدادات» built, «التقارير» hidden, Arabic plural fixes,
    `reset_demo_dates.sql`, `docs/demo-script.md`; AI failure with an invalid key verified (Arabic notice, rules stay).
-   Left: rotate the Claude API key (local + Vercel + redeploy, delete the old one), test AI on the live site
+   **Deferred on purpose:** the user rotates the Claude API key the day before the demo (local + Vercel + Redeploy,
+   delete the old one) and tests AI on the live site, per the checklist in `docs/demo-script.md`. Don't do it earlier.
