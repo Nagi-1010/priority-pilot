@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarCheck,
   ChartColumn,
+  CircleGauge,
   FolderKanban,
   LayoutDashboard,
   ListChecks,
@@ -38,6 +39,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard/today", label: "nav.today", icon: CalendarCheck },
       { href: "/dashboard/tasks", label: "nav.tasks", icon: ListTodo },
       { href: "/dashboard/projects", label: "nav.projects", icon: FolderKanban },
+      // Opened from the dashboard's «حالة المهام» card; listed only for the page title.
+      { href: "/dashboard/status", label: "nav.status", icon: CircleGauge, hidden: true },
     ],
   },
   {
@@ -45,8 +48,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/priorities", label: "nav.priorities", icon: Target },
       { href: "/dashboard/alerts", label: "nav.alerts", icon: Bell },
-      // Built in 08.1 هـ (AI page) and و (weekly report).
-      { href: "/dashboard/ai", label: "nav.ai", icon: Sparkles, soon: true },
+      // The weekly report is built in 08.1 و.
+      { href: "/dashboard/ai", label: "nav.ai", icon: Sparkles },
       { href: "/dashboard/reports", label: "nav.weeklyReport", icon: ChartColumn, soon: true },
     ],
   },

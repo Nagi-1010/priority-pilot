@@ -46,14 +46,13 @@ async function TodayContent() {
         <KpiCard
           label={t("today.kpi.inPlan")}
           value={plan.items.length}
-          hint={t("today.kpi.ofOpen", { count: open.length })}
           icon={CalendarCheck}
           tone="brand"
         />
         <KpiCard
           label={t("today.kpi.effort")}
           value={t(hoursLabel(plan.hours))}
-          hint={t(over ? "today.kpi.overCapacity" : "today.kpi.ofCapacity", { capacity: hoursLabel(plan.capacity) })}
+          hint={over ? t("today.kpi.overCapacity", { capacity: hoursLabel(plan.capacity) }) : undefined}
           icon={Clock}
           tone={over ? "danger" : "brand"}
           alert={over}

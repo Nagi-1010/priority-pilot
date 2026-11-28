@@ -179,6 +179,4 @@ test("count labels use the right plural form in both languages", () => {
   const count = (t: typeof ar, n: number) => t("alerts.count", { count: n });
   assert.deepEqual([1, 2, 3, 10, 11].map((n) => count(ar, n)), ["تنبيه واحد", "تنبيهان", "3 تنبيهات", "10 تنبيهات", "11 تنبيهًا"]);
   assert.deepEqual([1, 2, 11].map((n) => count(en, n)), ["1 alert", "2 alerts", "11 alerts"]);
-  const overdue = (n: number) => ar("alerts.overdueCount", { count: n });
-  assert.deepEqual([1, 2, 5, 12].map(overdue), ["مهمة متأخرة واحدة", "مهمتان متأخرتان", "5 مهام متأخرة", "12 مهمة متأخرة"]);
 });

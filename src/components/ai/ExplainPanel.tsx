@@ -22,14 +22,14 @@ type ExplainPanelProps = {
  */
 const STYLES = {
   dark: {
-    wrap: "mt-3 border-t border-on-brand/15 pt-3",
+    wrap: "",
     box: "mb-3 rounded-lg bg-on-brand/10 p-3 ring-1 ring-on-brand/15",
     label: "text-on-brand/85",
     stale: "text-on-brand/70",
     text: "text-on-brand",
     notice: "text-on-brand/85",
     button:
-      "h-8 bg-on-brand text-brand-700 shadow-sm hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-on-brand/60",
+      "h-8 bg-on-brand text-brand-700 shadow-sm hover:bg-on-brand/90 focus-visible:ring-2 focus-visible:ring-on-brand/60 dark:text-brand-600",
   },
   light: {
     wrap: "",

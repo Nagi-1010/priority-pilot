@@ -11,7 +11,8 @@ type TaskRowProps = { task: ScoredTask; today: string; projectName?: string };
 /** Compact task line used in dashboard lists. */
 export async function TaskRow({ task, today, projectName }: TaskRowProps) {
   const t = await getT();
-  const overdue = task.due_date !== null && task.due_date < today;
+  const done = task.status === "done";
+  const overdue = !done && task.due_date !== null && task.due_date < today;
   return (
     <li>
       <Link
@@ -20,7 +21,7 @@ export async function TaskRow({ task, today, projectName }: TaskRowProps) {
       >
       <PriorityBadge level={task.priority.level} score={task.priority.score} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-ink">{task.title}</p>
+        <p className={`truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>{task.title}</p>
         {projectName && (
           <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-subtle">
             <FolderKanban className="size-3" aria-hidden="true" />
@@ -28,7 +29,7 @@ export async function TaskRow({ task, today, projectName }: TaskRowProps) {
           </p>
         )}
       </div>
-      {task.due_date && (
+      {task.due_date && !done && (
         <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-700" : "text-ink-muted"}`}>
           {t.cap(relativeDueLabel(task.due_date, today))}
         </span>

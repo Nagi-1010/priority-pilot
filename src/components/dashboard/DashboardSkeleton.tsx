@@ -24,18 +24,21 @@ export function DashboardSkeleton() {
   const t = useT();
   return (
     <div className="space-y-8" aria-busy="true" aria-label={t("loading.dashboard")}>
-      <div className="space-y-2.5">
-        <Skeleton className="h-8 w-60" />
-        <Skeleton className="h-4 w-96 max-w-full" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="rounded-xl border border-line bg-surface p-5 shadow-card">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="mt-4 h-8 w-14" />
-            <Skeleton className="mt-3 h-3 w-32" />
-          </div>
-        ))}
+      <Skeleton className="h-8 w-60" />
+      {/* «حالة المهام» card */}
+      <div className="rounded-xl border border-line bg-surface p-6 shadow-card">
+        <Skeleton className="h-4 w-28" />
+        <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="size-9 rounded-lg" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-6 w-8" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <Skeleton className="h-56 rounded-xl lg:col-span-2" />

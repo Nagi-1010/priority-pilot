@@ -135,11 +135,6 @@
       "one": "1 alert",
       "other": "{count} alerts"
     },
-    "overdueCount": {
-      "zero": "No overdue tasks",
-      "one": "1 overdue task",
-      "other": "{count} overdue tasks"
-    },
     "messages": {
       "overdue": "“{task}” is {when} — it was due {date}.",
       "dueToday": "“{task}” is due today ({date}).",
@@ -402,9 +397,6 @@
     "insightTitle": "AI insight",
     "enabled": "On",
     "disabled": "Off",
-    "insightText": "Claude explains why to start with one task over another, and ranks conflicts with one practical fix each. It runs only when you press the button.",
-    "insightExplainHint": "“Explain with AI” on the highest-impact task card",
-    "insightConflicts": "Conflicts found:",
     "insightHigh": {
       "one": "1 high",
       "other": "{count} high"
@@ -415,31 +407,15 @@
     "refresh": "Refresh the AI explanation",
     "explanation": "Claude's explanation",
     "stale": "the score changed since this explanation",
-    "explainFailed": "Couldn't reach Claude right now. The computed reasons above still hold."
+    "explainFailed": "Couldn't reach Claude right now. The computed reasons above still hold.",
+    "conflictsFound": "Conflicts found",
+    "reportHint": "The week's summary for management"
   },
   "dashboard": {
-    "focus": {
-      "empty": "Start by adding your first project and its tasks, and we'll rank them by impact and deadline.",
-      "overdue": "You have overdue tasks ({count}) — start with them before anything else.",
-      "dueToday": "Tasks due today: {count}. Focus on the highest priority first.",
-      "allDone": "You finished all your open tasks — great work!",
-      "calm": "Nothing urgent today — a good time to move important, non-urgent tasks forward."
-    },
     "greeting": {
       "morning": "Good morning, {name}",
       "evening": "Good evening, {name}"
     },
-    "kpi": {
-      "today": "Due today",
-      "overdue": "Overdue",
-      "critical": "Critical",
-      "week": "Done this week"
-    },
-    "overdueBanner": {
-      "one": "You have 1 overdue task.",
-      "other": "You have {count} overdue tasks."
-    },
-    "viewAlerts": "View alerts",
     "todayEmpty": {
       "title": "No tasks ready to start",
       "description": "Add open tasks, or finish the ones others are waiting on, and they'll show up here by priority."
@@ -486,11 +462,18 @@
     "ai": "AI insight",
     "weeklyReport": "Weekly report",
     "todos": "To-do list",
-    "habits": "Habits"
+    "habits": "Habits",
+    "status": "Task status"
   },
   "search": {
     "label": "Search tasks and projects",
-    "placeholder": "Search tasks and projects…"
+    "placeholder": "Search tasks and projects…",
+    "results": "Search results",
+    "searching": "Searching…",
+    "noResults": "No results",
+    "tasks": "Tasks",
+    "projects": "Projects",
+    "allResults": "All results for “{query}” in All tasks"
   },
   "account": {
     "menu": "Account menu",
@@ -610,18 +593,8 @@
     }
   },
   "hero": {
-    "badge": "Focus here first",
     "title": "Highest-impact task right now",
-    "why": "Why this task first?",
-    "score": "Priority score",
-    "empty": "Add your project's tasks, and Priority Pilot will pick the one worth starting with here.",
-    "factorsTitle": "Priority comes from:",
-    "factors": {
-      "impact": "Impact",
-      "urgency": "Urgency",
-      "effort": "Effort",
-      "dependencies": "Dependencies"
-    }
+    "empty": "Add your project's tasks, and Priority Pilot will pick the one worth starting with here."
   },
   "toasts": {
     "taskUpdated": "Task updated",
@@ -642,17 +615,11 @@
       "next": "Next by priority"
     },
     "waiting": "Waiting on other tasks",
-    "waitingHint": "Due within two days, but can't start until what they depend on is done.",
     "waitsOn": "Waiting on: {tasks}",
     "kpi": {
       "inPlan": "In today's plan",
-      "ofOpen": {
-        "one": "of 1 open task",
-        "other": "of {count} open tasks"
-      },
       "effort": "Estimated effort",
       "overCapacity": "Over today's capacity ({capacity}): delegate or reschedule",
-      "ofCapacity": "of today's capacity ({capacity})",
       "effortOfCapacity": "Estimated effort out of today's capacity",
       "doneToday": "Done today"
     }
@@ -721,6 +688,22 @@
       "explains": "Explains “why this task first?” in plain language, and ranks conflicts with one practical fix each.",
       "minimal": "Runs only when you press the button, and receives the minimum: one task and its score reasons, or just the list of conflicts.",
       "fallback": "If it can't be reached, the ranking and conflicts stay as they are, because they don't depend on it."
+    }
+  },
+  "status": {
+    "title": "Task status",
+    "cardLabel": "Task status: {overdue} overdue, {today} due today, {critical} critical, {done} done this week. Open details",
+    "tabs": {
+      "overdue": "Overdue",
+      "today": "Due today",
+      "critical": "Critical",
+      "done": "Done this week"
+    },
+    "empty": {
+      "overdue": "No overdue tasks",
+      "today": "Nothing due today",
+      "critical": "No critical tasks",
+      "done": "Nothing finished this week yet"
     }
   }
 }

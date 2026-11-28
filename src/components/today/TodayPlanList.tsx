@@ -145,7 +145,6 @@ export async function WaitingList({ items, today }: { items: WaitingItem[]; toda
         id="waiting-heading"
         icon={GitMerge}
         title={t("today.waiting")}
-        description={t("today.waitingHint")}
       />
       <ul className="divide-y divide-line border-t border-line">
         {items.map(({ task, waitsOn }) => (

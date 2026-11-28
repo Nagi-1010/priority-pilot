@@ -1,4 +1,3 @@
-import { msg, type Msg } from "@/i18n/translate";
 import { byPriority, urgencyOf, withPriority, type DependencyRow } from "@/lib/priority/score";
 import { addDays, daysBetween, weekRange } from "./dates";
 import type { DashboardProject, DashboardTask, ScoredTask } from "./types";
@@ -104,14 +103,6 @@ export function computeMetrics(
   };
 }
 
-/** One-line focus message for the greeting, based on real numbers only. */
-export function focusMessage(m: DashboardMetrics): Msg {
-  if (m.totalCount === 0) return msg("dashboard.focus.empty");
-  if (m.overdueCount > 0) return msg("dashboard.focus.overdue", { count: m.overdueCount });
-  if (m.dueTodayCount > 0) return msg("dashboard.focus.dueToday", { count: m.dueTodayCount });
-  if (m.openCount === 0) return msg("dashboard.focus.allDone");
-  return msg("dashboard.focus.calm");
-}
 
 /** Impact × urgency quadrants (الأولويات page). Urgent = overdue or due within 7 days. */
 export type UrgencyQuadrant = "do" | "plan" | "squeeze" | "later";
