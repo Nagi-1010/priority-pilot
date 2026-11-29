@@ -824,7 +824,102 @@
       "listNotFound": "List not found.",
       "notFound": "To-do not found.",
       "projectRequired": "Choose a project."
-    }
+    },
+    "chips": {
+      "list": "List",
+      "start": "Start date",
+      "due": "Due date",
+      "remind": "Remind me",
+      "repeat": "Repeat"
+    },
+    "when": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "nextWeek": "Next week",
+      "pickDate": "Pick a date",
+      "laterToday": "Later today",
+      "tomorrowAt": "Tomorrow",
+      "nextWeekAt": "Next week",
+      "pickDateTime": "Pick a date & time",
+      "set": "Set",
+      "remove": "Remove",
+      "startsOn": "Starts {date}",
+      "dueOn": "Due {date}",
+      "remindAt": "Remind {date}"
+    },
+    "repeat": {
+      "daily": "Daily",
+      "weekdays": "Weekdays",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "custom": "Custom",
+      "every": "Every",
+      "unit": {
+        "day": "day",
+        "week": "week",
+        "month": "month",
+        "year": "year"
+      },
+      "on": "On",
+      "save": "Save",
+      "everyDays": {
+        "one": "Every day",
+        "other": "Every {count} days"
+      },
+      "everyWeeks": {
+        "one": "Every week",
+        "other": "Every {count} weeks"
+      },
+      "everyMonths": {
+        "one": "Every month",
+        "other": "Every {count} months"
+      },
+      "everyYears": {
+        "one": "Every year",
+        "other": "Every {count} years"
+      },
+      "onDays": "{every}: {days}",
+      "nextCreated": "Next one created: {date}"
+    },
+    "row": {
+      "reminder": "Has a reminder",
+      "repeats": "Repeats",
+      "drag": "Drag to reorder (or arrow keys)",
+      "more": "Options"
+    },
+    "menu": {
+      "dueToday": "Due today",
+      "dueTomorrow": "Due tomorrow",
+      "removeDue": "Remove due date",
+      "moveToList": "Move to list"
+    },
+    "sort": {
+      "label": "Sort",
+      "by": "Sorted by {sort}",
+      "reset": "Manual order",
+      "manual": "Manual",
+      "importance": "Importance",
+      "due": "Due date",
+      "alpha": "Alphabetically",
+      "created": "Creation date"
+    },
+    "suggestions": {
+      "button": "Suggestions",
+      "title": "Suggestions for My Day",
+      "overdue": "Overdue",
+      "dueToday": "Due today",
+      "yesterday": "From yesterday's My Day",
+      "empty": "No suggestions right now.",
+      "add": "Add “{title}” to My Day"
+    },
+    "style": {
+      "button": "List colour and icon",
+      "color": "Colour",
+      "icon": "Icon",
+      "noIcon": "No icon"
+    },
+    "added": "To-do added"
   },
   "habits": {
     "new": "New habit",

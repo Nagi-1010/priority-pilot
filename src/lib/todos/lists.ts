@@ -21,6 +21,8 @@ export type Todo = {
   repeat_days: number[] | null;
   /** Manual order; null = never dragged (newest first, above the ordered ones). */
   position: number | null;
+  /** The repeating to-do this one follows (created when that one was completed). */
+  repeat_source_id: string | null;
   created_at: string;
 };
 

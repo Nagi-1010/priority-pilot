@@ -17,7 +17,8 @@ import { toast } from "@/components/ui/Toast";
 import type { Msg } from "@/i18n/translate";
 import { EFFORT_LABELS, IMPACT_LABELS } from "@/lib/tasks/validation";
 import type { Todo, TodoList, TodoStep } from "@/lib/todos/lists";
-import { StarButton, TodoCheck, type TodoOps } from "./TodoApp";
+import type { TodoOps } from "./TodoApp";
+import { StarButton, TodoCheck } from "./TodoRow";
 
 type Props = {
   todo: Todo;

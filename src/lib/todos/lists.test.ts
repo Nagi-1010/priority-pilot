@@ -33,6 +33,7 @@ function todo(over: Partial<Todo> = {}): Todo {
     repeat_every: 1,
     repeat_days: null,
     position: null,
+    repeat_source_id: null,
     created_at: `2026-11-${String(10 + seq).padStart(2, "0")}T08:00:00Z`,
     ...over,
   };

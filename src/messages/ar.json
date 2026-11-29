@@ -889,7 +889,114 @@
       "listNotFound": "القائمة غير موجودة.",
       "notFound": "المهمة غير موجودة.",
       "projectRequired": "اختر مشروعًا."
-    }
+    },
+    "chips": {
+      "list": "القائمة",
+      "start": "تاريخ البدء",
+      "due": "تاريخ الاستحقاق",
+      "remind": "تذكير",
+      "repeat": "تكرار"
+    },
+    "when": {
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "nextWeek": "الأسبوع القادم",
+      "pickDate": "اختر تاريخًا",
+      "laterToday": "لاحقًا اليوم",
+      "tomorrowAt": "غدًا",
+      "nextWeekAt": "الأسبوع القادم",
+      "pickDateTime": "اختر تاريخًا ووقتًا",
+      "set": "تعيين",
+      "remove": "إزالة",
+      "startsOn": "يبدأ {date}",
+      "dueOn": "الاستحقاق {date}",
+      "remindAt": "تذكير {date}"
+    },
+    "repeat": {
+      "daily": "يوميًا",
+      "weekdays": "أيام العمل",
+      "weekly": "أسبوعيًا",
+      "monthly": "شهريًا",
+      "yearly": "سنويًا",
+      "custom": "مخصّص",
+      "every": "كل",
+      "unit": {
+        "day": "يوم",
+        "week": "أسبوع",
+        "month": "شهر",
+        "year": "سنة"
+      },
+      "on": "في",
+      "save": "حفظ",
+      "everyDays": {
+        "one": "كل يوم",
+        "two": "كل يومين",
+        "few": "كل {count} أيام",
+        "many": "كل {count} يومًا",
+        "other": "كل {count} يوم"
+      },
+      "everyWeeks": {
+        "one": "كل أسبوع",
+        "two": "كل أسبوعين",
+        "few": "كل {count} أسابيع",
+        "many": "كل {count} أسبوعًا",
+        "other": "كل {count} أسبوع"
+      },
+      "everyMonths": {
+        "one": "كل شهر",
+        "two": "كل شهرين",
+        "few": "كل {count} أشهر",
+        "many": "كل {count} شهرًا",
+        "other": "كل {count} شهر"
+      },
+      "everyYears": {
+        "one": "كل سنة",
+        "two": "كل سنتين",
+        "few": "كل {count} سنوات",
+        "many": "كل {count} سنة",
+        "other": "كل {count} سنة"
+      },
+      "onDays": "{every}: {days}",
+      "nextCreated": "أُنشئت المرة التالية: {date}"
+    },
+    "row": {
+      "reminder": "فيها تذكير",
+      "repeats": "متكررة",
+      "drag": "اسحب لإعادة الترتيب (أو الأسهم)",
+      "more": "خيارات"
+    },
+    "menu": {
+      "dueToday": "الاستحقاق اليوم",
+      "dueTomorrow": "الاستحقاق غدًا",
+      "removeDue": "إزالة تاريخ الاستحقاق",
+      "moveToList": "نقل إلى قائمة"
+    },
+    "sort": {
+      "label": "ترتيب",
+      "by": "الترتيب: {sort}",
+      "reset": "الترتيب اليدوي",
+      "manual": "يدوي",
+      "importance": "الأهمية",
+      "due": "تاريخ الاستحقاق",
+      "alpha": "أبجديًا",
+      "created": "تاريخ الإنشاء"
+    },
+    "suggestions": {
+      "button": "اقتراحات",
+      "title": "اقتراحات ليومي",
+      "overdue": "متأخرة",
+      "dueToday": "مستحقة اليوم",
+      "yesterday": "من يومي أمس",
+      "empty": "لا اقتراحات الآن.",
+      "add": "أضف «{title}» إلى يومي"
+    },
+    "style": {
+      "button": "لون القائمة وأيقونتها",
+      "color": "اللون",
+      "icon": "الأيقونة",
+      "noIcon": "بلا أيقونة"
+    },
+    "added": "أُضيفت المهمة"
   },
   "habits": {
     "new": "عادة جديدة",

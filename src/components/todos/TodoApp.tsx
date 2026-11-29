@@ -1,65 +1,70 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import {
+  ArrowUpDown,
   CalendarDays,
+  CalendarX,
   Check,
   ChevronDown,
+  FolderInput,
   House,
-  List,
+  Lightbulb,
   ListChecks,
-  NotebookText,
-  Pencil,
-  Plus,
   Star,
   Sun,
   Trash2,
-  type LucideIcon,
+  X,
 } from "lucide-react";
 import { useT } from "@/i18n/client";
-import type { MessageKey, Msg } from "@/i18n/translate";
+import type { Msg } from "@/i18n/translate";
 import {
   addStep,
   addTodo,
-  createList,
-  deleteList,
   deleteStep,
-  renameList,
+  deleteTodo,
+  reorderTodos,
   setStepDone,
+  styleList,
   updateTodo,
   type TodoPatch,
 } from "@/app/[lang]/dashboard/todos/actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
-import { relativeDueLabel } from "@/lib/dashboard/dates";
+import { addDays } from "@/lib/dashboard/dates";
 import {
+  DUE_GROUPS,
   dueGroup,
   isSmartList,
   listTodos,
   openCounts,
+  SORTS,
   stepCounts,
-  type DueGroup,
-  type SmartList,
+  type ListColor,
+  type SortKey,
   type Todo,
   type TodoList,
   type TodoStep,
 } from "@/lib/todos/lists";
+import { nextRepeatDates } from "@/lib/todos/recurrence";
+import { ContextMenu } from "./ContextMenu";
+import { ListGlyph, listText } from "./ListGlyph";
+import { ListActions, ListNav, RenameForm, SMART } from "./ListNav";
+import { ListOptions, useWhen } from "./pickers";
+import { MenuItem, MenuSeparator, Popover } from "./Popover";
+import { QuickAdd, type QuickAddOptions } from "./QuickAdd";
+import { Suggestions } from "./Suggestions";
 import { TodoDetail } from "./TodoDetail";
-
-const SMART: { key: SmartList; label: MessageKey; icon: LucideIcon }[] = [
-  { key: "myday", label: "todos.lists.myday", icon: Sun },
-  { key: "important", label: "todos.lists.important", icon: Star },
-  { key: "planned", label: "todos.lists.planned", icon: CalendarDays },
-  { key: "tasks", label: "todos.lists.tasks", icon: House },
-];
-
-const DUE_GROUPS: DueGroup[] = ["overdue", "today", "tomorrow", "later"];
+import { TodoRow } from "./TodoRow";
+import { useReorder } from "./useReorder";
+import { defaultSort, useSort } from "./useSort";
 
 type TodoAction =
   | { type: "patch"; id: string; local: Partial<Todo> }
-  | { type: "add"; todo: Todo };
+  | { type: "add"; todo: Todo }
+  | { type: "remove"; id: string }
+  | { type: "reorder"; ids: string[] };
 type StepAction =
   | { type: "patch"; id: string; done: boolean }
   | { type: "add"; step: TodoStep }
@@ -82,18 +87,35 @@ type Props = {
   initialList: string;
 };
 
-export function TodoApp({ today, lists, todos, steps, projects, initialList }: Props) {
+const isTmp = (id: string) => id.startsWith("tmp-");
+
+export function TodoApp({ today, lists: serverLists, todos, steps, projects, initialList }: Props) {
   const t = useT();
+  const w = useWhen(today);
   const [listKey, setListKey] = useState(initialList);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [completing, setCompleting] = useState<string[]>([]);
   const [showDone, setShowDone] = useState(true);
   const [renaming, setRenaming] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number; lists?: boolean } | null>(null);
+  const [deleting, setDeleting] = useState<Todo | null>(null);
   const [, startTransition] = useTransition();
 
-  const [items, applyTodo] = useOptimistic(todos, (state: Todo[], a: TodoAction) =>
-    a.type === "add" ? [a.todo, ...state] : state.map((x) => (x.id === a.id ? { ...x, ...a.local } : x)),
-  );
+  const [items, applyTodo] = useOptimistic(todos, (state: Todo[], a: TodoAction) => {
+    switch (a.type) {
+      case "add":
+        return [a.todo, ...state];
+      case "remove":
+        return state.filter((x) => x.id !== a.id);
+      case "reorder": {
+        const pos = new Map(a.ids.map((id, i) => [id, i + 1]));
+        return state.map((x) => (pos.has(x.id) ? { ...x, position: pos.get(x.id)! } : x));
+      }
+      default:
+        return state.map((x) => (x.id === a.id ? { ...x, ...a.local } : x));
+    }
+  });
   const [stepItems, applyStep] = useOptimistic(steps, (state: TodoStep[], a: StepAction) =>
     a.type === "add"
       ? [...state, a.step]
@@ -101,17 +123,25 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
         ? state.filter((s) => s.id !== a.id)
         : state.map((s) => (s.id === a.id ? { ...s, done: a.done } : s)),
   );
+  const [lists, applyList] = useOptimistic(serverLists, (state: TodoList[], a: { id: string; style: Partial<TodoList> }) =>
+    state.map((l) => (l.id === a.id ? { ...l, ...a.style } : l)),
+  );
 
   const key = isSmartList(listKey) || lists.some((l) => l.id === listKey) ? listKey : "myday";
   const customList = lists.find((l) => l.id === key);
-  const { open, done } = listTodos(items, key, today);
+  const [sort, setSort] = useSort(key);
+  const { open, done } = listTodos(items, key, today, sort, t.locale);
   const counts = openCounts(items, lists, today);
   const stepsByTodo = stepCounts(stepItems);
-  const listNames = new Map(lists.map((l) => [l.id, l.name]));
+  const listById = new Map(lists.map((l) => [l.id, l]));
   const selected = items.find((x) => x.id === selectedId);
+  const menuTodo = menu ? items.find((x) => x.id === menu.id) : undefined;
+  const canDrag = sort === "manual" && key !== "planned" && key !== "completed";
 
   function selectList(k: string) {
     setListKey(k);
+    setSuggesting(false);
+    setRenaming(false);
     window.history.replaceState(null, "", `?list=${k}`);
   }
 
@@ -124,18 +154,23 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
 
   const ops: TodoOps = {
     patch(id, patch, local) {
+      if (isTmp(id)) return;
       run(async () => {
         applyTodo({ type: "patch", id, local });
         return updateTodo(id, patch);
       });
     },
     toggleDone(todo) {
+      if (isTmp(todo.id)) return;
       if (todo.done) return ops.patch(todo.id, { done: false }, { done: false, done_at: null });
+      if (completing.includes(todo.id)) return; // a second fast click
       // Let the strike-through play before the to-do moves to «المنجزة».
       setCompleting((c) => [...c, todo.id]);
       setTimeout(() => {
         ops.patch(todo.id, { done: true }, { done: true, done_at: new Date().toISOString() });
         setCompleting((c) => c.filter((x) => x !== todo.id));
+        const next = nextRepeatDates(todo, today, items.some((x) => x.repeat_source_id === todo.id));
+        if (next) toast(t("todos.repeat.nextCreated", { date: w.day(next.due_date) }));
       }, 380);
     },
     addStep(todoId, title) {
@@ -158,59 +193,90 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
     },
   };
 
-  function quickAdd(title: string) {
+  function quickAdd(title: string, opts: QuickAddOptions) {
     run(async () => {
       applyTodo({
         type: "add",
         todo: {
           id: `tmp-${Date.now()}`,
-          list_id: customList ? customList.id : null,
+          list_id: opts.listId,
           title,
           note: null,
           done: false,
           done_at: null,
           important: key === "important",
           my_day: key === "myday" ? today : null,
-          due_date: key === "planned" ? today : null,
-          start_date: null,
-          remind_at: null,
-          repeat_unit: null,
-          repeat_every: 1,
-          repeat_days: null,
+          due_date: opts.dueDate ?? null,
+          start_date: opts.startDate ?? null,
+          remind_at: opts.remindAt ?? null,
+          repeat_unit: opts.repeat?.unit ?? null,
+          repeat_every: opts.repeat?.every ?? 1,
+          repeat_days: opts.repeat?.days ?? null,
           position: null,
+          repeat_source_id: null,
           created_at: new Date().toISOString(),
         },
       });
-      return addTodo(key, title);
+      return addTodo(key, title, opts);
     });
   }
 
-  const renderRow = (todo: Todo) => (
-    <TodoRow
-      key={todo.id}
-      todo={todo}
-      today={today}
-      striking={completing.includes(todo.id)}
-      listName={key !== "tasks" && !customList ? (todo.list_id ? listNames.get(todo.list_id) : t("todos.lists.tasks")) : undefined}
-      showMyDay={key !== "myday" && todo.my_day === today}
-      steps={stepsByTodo.get(todo.id)}
-      onToggle={() => ops.toggleDone(todo)}
-      onStar={() => ops.patch(todo.id, { important: !todo.important }, { important: !todo.important })}
-      onOpen={() => !todo.id.startsWith("tmp-") && setSelectedId(todo.id)}
-    />
+  function commitOrder(ids: string[]) {
+    run(async () => {
+      applyTodo({ type: "reorder", ids });
+      return reorderTodos(ids.filter((id) => !isTmp(id)));
+    });
+  }
+
+  function restyle(list: TodoList, style: { color?: ListColor; icon?: string | null }) {
+    run(async () => {
+      applyList({ id: list.id, style });
+      return styleList(list.id, style);
+    });
+  }
+
+  const { listRef, order, draggingId, handle } = useReorder(
+    open.map((x) => x.id),
+    commitOrder,
   );
+  const ordered = canDrag ? order.map((id) => open.find((x) => x.id === id)!).filter(Boolean) : open;
+
+  const renderRow = (todo: Todo, draggable = false) => {
+    const own = todo.list_id ? listById.get(todo.list_id) : undefined;
+    const showList = key !== "tasks" && !customList;
+    return (
+      <TodoRow
+        key={todo.id}
+        todo={todo}
+        today={today}
+        striking={completing.includes(todo.id)}
+        selected={selectedId === todo.id}
+        list={
+          showList
+            ? own
+              ? { name: own.name, glyph: <ListGlyph list={own} className="size-3" /> }
+              : { name: t("todos.lists.tasks"), glyph: <House className="size-3" aria-hidden="true" /> }
+            : undefined
+        }
+        showMyDay={key !== "myday" && todo.my_day === today}
+        steps={stepsByTodo.get(todo.id)}
+        drag={draggable && !todo.done ? handle(todo.id) : undefined}
+        dragging={draggingId === todo.id}
+        onToggle={() => ops.toggleDone(todo)}
+        onStar={() => ops.patch(todo.id, { important: !todo.important }, { important: !todo.important })}
+        onOpen={() => !isTmp(todo.id) && setSelectedId(todo.id)}
+        onMenu={(x, y) => !isTmp(todo.id) && setMenu({ id: todo.id, x, y })}
+      />
+    );
+  };
 
   const smart = SMART.find((s) => s.key === key);
   const title = customList ? customList.name : t(smart!.label);
+  const empty = open.length === 0 && done.length === 0;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
-      <ListNav
-        lists={lists}
-        current={key}
-        counts={counts}
-        onSelect={selectList}
-      />
+      <ListNav lists={lists} current={key} counts={counts} onSelect={selectList} />
 
       <section className="min-w-0 space-y-5">
         <header className="flex items-start justify-between gap-3">
@@ -218,20 +284,82 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
             {customList && renaming ? (
               <RenameForm list={customList} onDone={() => setRenaming(false)} />
             ) : (
-              <h1 className="truncate text-xl font-semibold tracking-tight text-ink auto-dir" dir="auto">
-                {title}
+              <h1
+                className={`flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight ${
+                  customList ? listText(customList.color) : "text-ink"
+                }`}
+              >
+                {customList ? (
+                  <ListGlyph list={customList} className="size-5" />
+                ) : (
+                  smart && <smart.icon className={`size-5 shrink-0 ${smart.tone}`} aria-hidden="true" />
+                )}
+                <span className="truncate auto-dir" dir="auto">
+                  {title}
+                </span>
               </h1>
             )}
             {key === "myday" && <p className="mt-1 text-sm text-ink-muted">{t.date(today, "long")}</p>}
           </div>
-          {customList && !renaming && (
-            <ListActions list={customList} onRename={() => setRenaming(true)} onDeleted={() => selectList("myday")} />
-          )}
+          <div className="flex shrink-0 items-center gap-1">
+            {key === "myday" && (
+              <button
+                type="button"
+                aria-pressed={suggesting}
+                onClick={() => setSuggesting((s) => !s)}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors ${
+                  suggesting ? "bg-brand-50 text-brand-700" : "text-ink-muted hover:bg-canvas hover:text-ink"
+                }`}
+              >
+                <Lightbulb className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("todos.suggestions.button")}</span>
+              </button>
+            )}
+            {key !== "planned" && key !== "completed" && <SortMenu value={sort} onChange={setSort} />}
+            {customList && !renaming && (
+              <ListActions
+                list={customList}
+                onRename={() => setRenaming(true)}
+                onDeleted={() => selectList("myday")}
+                onStyle={(s) => restyle(customList, s)}
+              />
+            )}
+          </div>
         </header>
 
-        <QuickAdd onAdd={quickAdd} />
+        {sort !== defaultSort(key) && key !== "planned" && (
+          <button
+            type="button"
+            onClick={() => setSort(defaultSort(key))}
+            className="-mt-2 inline-flex h-7 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-xs text-ink-muted ring-1 ring-line hover:text-ink"
+          >
+            <ArrowUpDown className="size-3" aria-hidden="true" />
+            {t("todos.sort.by", { sort: t(`todos.sort.${sort}` as const) })}
+            <X className="size-3" aria-label={t("todos.when.remove")} />
+          </button>
+        )}
 
-        {open.length === 0 && done.length === 0 ? (
+        {key === "myday" && suggesting && (
+          <Suggestions
+            todos={items}
+            today={today}
+            onClose={() => setSuggesting(false)}
+            onAdd={(todo) => ops.patch(todo.id, { myDay: true }, { my_day: today })}
+          />
+        )}
+
+        {key !== "completed" && (
+          <QuickAdd
+            key={key}
+            today={today}
+            lists={lists}
+            defaultListId={customList?.id ?? null}
+            defaultDue={key === "planned" ? today : null}
+            onAdd={quickAdd}
+          />
+        )}
+
+        {empty ? (
           <EmptyState
             icon={smart?.icon ?? ListChecks}
             title={t(`todos.empty.${isSmartList(key) ? key : "custom"}.title` as const)}
@@ -248,33 +376,83 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
                   <h2 className={`text-xs font-semibold ${g === "overdue" ? "text-danger-700" : "text-ink-muted"}`}>
                     {t(`todos.dueGroups.${g}` as const)} <span className="tabular">({group.length})</span>
                   </h2>
-                  <ul className="space-y-1.5">{group.map(renderRow)}</ul>
+                  <ul className="space-y-1.5">{group.map((x) => renderRow(x))}</ul>
                 </div>
               );
             })}
           </div>
         ) : (
-          <ul className="space-y-1.5">{open.map(renderRow)}</ul>
+          open.length > 0 && (
+            <ul ref={listRef} className="space-y-1.5">
+              {ordered.map((x) => renderRow(x, canDrag))}
+            </ul>
+          )
         )}
 
-        {done.length > 0 && (
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => setShowDone((s) => !s)}
-              aria-expanded={showDone}
-              className="inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-sm font-medium text-ink-muted hover:text-ink"
-            >
-              <ChevronDown
-                className={`size-4 transition-transform ${showDone ? "" : "ltr:-rotate-90 rtl:rotate-90"}`}
-                aria-hidden="true"
-              />
-              {t("todos.completed")} <span className="tabular">({done.length})</span>
-            </button>
-            {showDone && <ul className="space-y-1.5">{done.map(renderRow)}</ul>}
-          </div>
-        )}
+        {done.length > 0 &&
+          (key === "completed" ? (
+            <ul className="space-y-1.5">{done.map((x) => renderRow(x))}</ul>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowDone((s) => !s)}
+                aria-expanded={showDone}
+                className="inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-sm font-medium text-ink-muted hover:text-ink"
+              >
+                <ChevronDown
+                  className={`size-4 transition-transform ${showDone ? "" : "ltr:-rotate-90 rtl:rotate-90"}`}
+                  aria-hidden="true"
+                />
+                {t("todos.completed")} <span className="tabular">({done.length})</span>
+              </button>
+              {showDone && <ul className="space-y-1.5">{done.map((x) => renderRow(x))}</ul>}
+            </div>
+          ))}
       </section>
+
+      {menu && menuTodo && (
+        <ContextMenu x={menu.x} y={menu.y} label={menuTodo.title} onClose={() => setMenu(null)}>
+          {menu.lists ? (
+            <ListOptions
+              lists={lists}
+              value={menuTodo.list_id}
+              onPick={(id) => {
+                setMenu(null);
+                ops.patch(menuTodo.id, { listId: id }, { list_id: id });
+              }}
+            />
+          ) : (
+            <RowMenu
+              todo={menuTodo}
+              today={today}
+              close={() => setMenu(null)}
+              onPatch={(patch, local) => ops.patch(menuTodo.id, patch, local)}
+              onLists={() => setMenu({ ...menu, lists: true })}
+              onDelete={() => setDeleting(menuTodo)}
+            />
+          )}
+        </ContextMenu>
+      )}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(v) => !v && setDeleting(null)}
+        title={t("todos.delete.title")}
+        message={t("todos.delete.message", { title: deleting?.title ?? "" })}
+        confirmLabel={t("common.delete")}
+        successMessage={t("todos.delete.done")}
+        onConfirm={async () => {
+          if (!deleting) return {};
+          const id = deleting.id;
+          const r = await deleteTodo(id);
+          if (!r.error) {
+            setDeleting(null);
+            if (selectedId === id) setSelectedId(null);
+          }
+          return r;
+        }}
+      />
 
       {selected && (
         <TodoDetail
@@ -292,279 +470,107 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
   );
 }
 
-// ── Row ─────────────────────────────────────────────────────────────────────
+// ── Row menu (right click / long press) ─────────────────────────────────────
 
-export function TodoCheck({ done, onToggle, label }: { done: boolean; onToggle: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={done}
-      aria-label={label}
-      onClick={onToggle}
-      className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-        done ? "border-brand-600 bg-brand-600 text-on-brand" : "border-line-strong text-transparent hover:border-brand-500 hover:text-brand-500"
-      }`}
-    >
-      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-    </button>
-  );
-}
-
-function TodoRow({
+function RowMenu({
   todo,
   today,
-  striking,
-  listName,
-  showMyDay,
-  steps,
-  onToggle,
-  onStar,
-  onOpen,
+  close,
+  onPatch,
+  onLists,
+  onDelete,
 }: {
   todo: Todo;
   today: string;
-  striking: boolean;
-  listName?: string;
-  showMyDay: boolean;
-  steps?: { done: number; total: number };
-  onToggle: () => void;
-  onStar: () => void;
-  onOpen: () => void;
+  close: () => void;
+  onPatch: (patch: TodoPatch, local: Partial<Todo>) => void;
+  onLists: () => void;
+  onDelete: () => void;
 }) {
   const t = useT();
-  const done = todo.done || striking;
-  const overdue = !todo.done && todo.due_date !== null && todo.due_date < today;
-  const meta: ReactNode[] = [];
-  if (listName) meta.push(<span key="l" className="truncate" dir="auto">{listName}</span>);
-  if (showMyDay)
-    meta.push(
-      <span key="d" className="inline-flex items-center gap-1">
-        <Sun className="size-3" aria-hidden="true" />
-        {t("todos.lists.myday")}
-      </span>,
-    );
-  if (steps?.total)
-    meta.push(<span key="s" className="tabular">{t("todos.stepsOf", { done: steps.done, total: steps.total })}</span>);
-  if (todo.due_date)
-    meta.push(
-      <span key="due" className={`inline-flex items-center gap-1 ${overdue ? "text-danger-700" : ""}`}>
-        <CalendarDays className="size-3" aria-hidden="true" />
-        {t(relativeDueLabel(todo.due_date, today))}
-      </span>,
-    );
-  if (todo.note) meta.push(<NotebookText key="n" className="size-3" aria-label={t("todos.hasNote")} />);
-
-  return (
-    <li className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-line-strong">
-      <TodoCheck done={done} onToggle={onToggle} label={todo.title} />
-      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-start">
-        <p className={`truncate text-sm auto-dir ${done ? "text-ink-subtle" : "text-ink"}`} dir="auto">
-          <span className="strike" data-done={done}>
-            {todo.title}
-          </span>
-        </p>
-        {meta.length > 0 && (
-          <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-ink-subtle">
-            {meta}
-          </span>
-        )}
-      </button>
-      <StarButton on={todo.important} onClick={onStar} />
-    </li>
-  );
-}
-
-export function StarButton({ on, onClick }: { on: boolean; onClick: () => void }) {
-  const t = useT();
-  return (
-    <IconButton
-      label={t(on ? "todos.unstar" : "todos.star")}
-      aria-pressed={on}
-      onClick={onClick}
-      className={on ? "text-brand-700" : ""}
-    >
-      <Star className={`size-4 ${on ? "fill-brand-500 text-brand-500" : ""}`} aria-hidden="true" />
-    </IconButton>
-  );
-}
-
-// ── Quick add ───────────────────────────────────────────────────────────────
-
-function QuickAdd({ onAdd }: { onAdd: (title: string) => void }) {
-  const t = useT();
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        const title = ref.current?.value.trim();
-        if (!title) return;
-        onAdd(title);
-        ref.current!.value = "";
-      }}
-      className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 shadow-card focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-100"
-    >
-      <Plus className="size-5 shrink-0 text-brand-700" aria-hidden="true" />
-      <input
-        ref={ref}
-        name="title"
-        dir="auto"
-        maxLength={200}
-        autoComplete="off"
-        placeholder={t("todos.addPlaceholder")}
-        aria-label={t("todos.addPlaceholder")}
-        className="h-11 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle auto-dir focus-visible:outline-none"
-      />
-    </form>
-  );
-}
-
-// ── Lists menu ──────────────────────────────────────────────────────────────
-
-function ListNav({
-  lists,
-  current,
-  counts,
-  onSelect,
-}: {
-  lists: TodoList[];
-  current: string;
-  counts: Record<string, number>;
-  onSelect: (key: string) => void;
-}) {
-  const t = useT();
-  const [adding, setAdding] = useState(false);
-  const [pending, startTransition] = useTransition();
-
-  const item = (key: string, label: string, Icon: LucideIcon) => {
-    const active = key === current;
-    return (
-      <li key={key} className="shrink-0">
-        <button
-          type="button"
-          onClick={() => onSelect(key)}
-          aria-current={active ? "page" : undefined}
-          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
-            active ? "bg-brand-50 font-medium text-brand-700" : "text-ink-muted hover:bg-surface-muted hover:text-ink"
-          }`}
-        >
-          <Icon className="size-4 shrink-0" aria-hidden="true" />
-          <span className="max-w-40 truncate auto-dir lg:flex-1" dir="auto">
-            {label}
-          </span>
-          {counts[key] > 0 && <span className="tabular text-xs text-ink-subtle">{counts[key]}</span>}
-        </button>
-      </li>
-    );
+  const inMyDay = todo.my_day === today;
+  const act = (patch: TodoPatch, local: Partial<Todo>) => {
+    close();
+    onPatch(patch, local);
   };
-
+  const tomorrow = addDays(today, 1);
+  const icon = (I: typeof Sun) => <I className="size-4" aria-hidden="true" />;
   return (
-    <nav aria-label={t("nav.todos")} className="min-w-0">
-      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-        {SMART.map((s) => item(s.key, t(s.label), s.icon))}
-        {lists.length > 0 && <li aria-hidden="true" className="mx-1 w-px shrink-0 bg-line lg:mx-3 lg:my-2 lg:h-px lg:w-auto" />}
-        {lists.map((l) => item(l.id, l.name, List))}
-        <li className="shrink-0">
-          {adding ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const name = String(new FormData(e.currentTarget).get("name") ?? "").trim();
-                if (!name) return setAdding(false);
-                startTransition(async () => {
-                  const r = await createList(name);
-                  if (r.error) return toast(t(r.error), "error");
-                  setAdding(false);
-                  if (r.id) onSelect(r.id);
-                });
-              }}
-            >
-              <input
-                name="name"
-                autoFocus
-                dir="auto"
-                maxLength={60}
-                disabled={pending}
-                onBlur={(e) => !e.currentTarget.value.trim() && setAdding(false)}
-                placeholder={t("todos.newListPlaceholder")}
-                aria-label={t("todos.newList")}
-                className="h-9 w-44 rounded-lg border border-brand-500 bg-surface px-3 text-sm text-ink outline-none ring-3 ring-brand-100 lg:w-full"
-              />
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAdding(true)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-brand-700 transition-colors hover:bg-surface-muted"
-            >
-              <Plus className="size-4 shrink-0" aria-hidden="true" />
-              <span className="whitespace-nowrap">{t("todos.newList")}</span>
-            </button>
-          )}
-        </li>
-      </ul>
-    </nav>
-  );
-}
-
-function RenameForm({ list, onDone }: { list: TodoList; onDone: () => void }) {
-  const t = useT();
-  const [pending, startTransition] = useTransition();
-  const save = (name: string) => {
-    if (!name || name === list.name) return onDone();
-    startTransition(async () => {
-      const r = await renameList(list.id, name);
-      if (r.error) toast(t(r.error), "error");
-      onDone();
-    });
-  };
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        save(String(new FormData(e.currentTarget).get("name") ?? "").trim());
-      }}
-    >
-      <input
-        name="name"
-        autoFocus
-        dir="auto"
-        maxLength={60}
-        defaultValue={list.name}
-        disabled={pending}
-        aria-label={t("todos.renameList")}
-        onBlur={(e) => save(e.currentTarget.value.trim())}
-        onKeyDown={(e) => e.key === "Escape" && onDone()}
-        className="h-9 w-full max-w-sm rounded-lg border border-brand-500 bg-surface px-3 text-xl font-semibold text-ink outline-none ring-3 ring-brand-100 auto-dir"
-      />
-    </form>
-  );
-}
-
-function ListActions({ list, onRename, onDeleted }: { list: TodoList; onRename: () => void; onDeleted: () => void }) {
-  const t = useT();
-  return (
-    <div className="flex shrink-0 items-center gap-1">
-      <IconButton label={t("todos.renameList")} onClick={onRename}>
-        <Pencil className="size-4" aria-hidden="true" />
-      </IconButton>
-      <ConfirmDialog
-        title={t("todos.deleteList.title")}
-        message={t("todos.deleteList.message", { name: list.name })}
-        confirmLabel={t("common.delete")}
-        successMessage={t("todos.deleteList.done")}
-        onConfirm={async () => {
-          const r = await deleteList(list.id);
-          if (!r.error) onDeleted();
-          return r;
+    <>
+      <MenuItem icon={icon(Sun)} onClick={() => act({ myDay: !inMyDay }, { my_day: inMyDay ? null : today })}>
+        {t(inMyDay ? "todos.removeFromMyDay" : "todos.addToMyDay")}
+      </MenuItem>
+      <MenuItem icon={icon(Star)} onClick={() => act({ important: !todo.important }, { important: !todo.important })}>
+        {t(todo.important ? "todos.unstar" : "todos.star")}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        icon={icon(CalendarDays)}
+        hint={todo.due_date === today ? <Check className="size-4 text-brand-700" aria-hidden="true" /> : undefined}
+        onClick={() => act({ dueDate: today }, { due_date: today })}
+      >
+        {t("todos.menu.dueToday")}
+      </MenuItem>
+      <MenuItem
+        icon={icon(CalendarDays)}
+        hint={todo.due_date === tomorrow ? <Check className="size-4 text-brand-700" aria-hidden="true" /> : undefined}
+        onClick={() => act({ dueDate: tomorrow }, { due_date: tomorrow })}
+      >
+        {t("todos.menu.dueTomorrow")}
+      </MenuItem>
+      {todo.due_date && (
+        <MenuItem icon={icon(CalendarX)} onClick={() => act({ dueDate: null }, { due_date: null })}>
+          {t("todos.menu.removeDue")}
+        </MenuItem>
+      )}
+      <MenuSeparator />
+      <MenuItem icon={icon(FolderInput)} onClick={onLists}>
+        {t("todos.menu.moveToList")}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        danger
+        icon={icon(Trash2)}
+        onClick={() => {
+          close();
+          onDelete();
         }}
-        trigger={(open) => (
-          <IconButton label={t("todos.deleteList.title")} onClick={open}>
-            <Trash2 className="size-4" aria-hidden="true" />
-          </IconButton>
-        )}
-      />
-    </div>
+      >
+        {t("todos.delete.title")}
+      </MenuItem>
+    </>
+  );
+}
+
+// ── Sort ────────────────────────────────────────────────────────────────────
+
+function SortMenu({ value, onChange }: { value: SortKey; onChange: (s: SortKey) => void }) {
+  const t = useT();
+  return (
+    <Popover
+      label={t("todos.sort.label")}
+      buttonClassName="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+      button={
+        <>
+          <ArrowUpDown className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">{t("todos.sort.label")}</span>
+        </>
+      }
+    >
+      {(close) =>
+        SORTS.map((s) => (
+          <MenuItem
+            key={s}
+            hint={value === s ? <Check className="size-4 text-brand-700" aria-hidden="true" /> : undefined}
+            onClick={() => {
+              onChange(s);
+              close();
+            }}
+          >
+            {t(`todos.sort.${s}` as const)}
+          </MenuItem>
+        ))
+      }
+    </Popover>
   );
 }

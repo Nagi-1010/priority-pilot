@@ -10,8 +10,10 @@ import { Spinner } from "./Spinner";
 import { toast } from "./Toast";
 
 type ConfirmDialogProps = {
-  /** Renders the trigger; call `open()` to show the dialog. */
-  trigger: (open: () => void) => ReactNode;
+  /** Renders the trigger; call `open()` to show the dialog. Omit it to control the dialog with `open` / `onOpenChange`. */
+  trigger?: (open: () => void) => ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   message: string;
   confirmLabel?: string;
@@ -29,9 +31,13 @@ export function ConfirmDialog({
   confirmLabel,
   successMessage,
   onConfirm,
+  open: controlledOpen,
+  onOpenChange,
 }: ConfirmDialogProps) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setOwnOpen(v));
   const [error, setError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
 
@@ -43,7 +49,7 @@ export function ConfirmDialog({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      {trigger?.(() => setOpen(true))}
       <Dialog open={open} onClose={close} title={title} size="sm">
         <div className="space-y-4 px-5 py-4">
           <p className="text-sm leading-6 text-ink-muted">{message}</p>
