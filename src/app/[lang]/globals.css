@@ -291,3 +291,43 @@ html[lang="en"] {
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Animated strike-through for to-dos: a line grows from the text's start side when data-done="true".
+   Put it on an inline <span> around the title (the line follows the text, not the box). */
+@utility strike {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left 55%;
+  background-size: 0% 1.5px;
+  transition: background-size 280ms ease-out, color 280ms ease-out;
+  &:dir(rtl) {
+    background-position: right 55%;
+  }
+  &[data-done="true"] {
+    background-size: 100% 1.5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Project report (PDF via the browser's print dialog): A4, light colors, keep fills, no row split across pages. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  .report {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .report tr,
+  .report li,
+  .report .avoid-break {
+    break-inside: avoid;
+  }
+}

@@ -621,7 +621,8 @@
       "effort": "Estimated effort",
       "overCapacity": "Over today's capacity ({capacity}): delegate or reschedule",
       "effortOfCapacity": "Estimated effort out of today's capacity",
-      "doneToday": "Done today"
+      "doneToday": "Done today",
+      "withHabits": "Includes {hours} of habits"
     }
   },
   "priorities": {
@@ -728,5 +729,179 @@
       "critical": "No critical tasks",
       "done": "Nothing finished this week yet"
     }
+  },
+  "todos": {
+    "lists": {
+      "myday": "My Day",
+      "important": "Important",
+      "planned": "Planned",
+      "tasks": "Tasks"
+    },
+    "empty": {
+      "myday": {
+        "title": "Focus on your day",
+        "description": "Add what you want to get done today. The list starts fresh every day."
+      },
+      "important": {
+        "title": "No important to-dos",
+        "description": "Star a to-do to see it here."
+      },
+      "planned": {
+        "title": "Nothing planned",
+        "description": "To-dos with a due date show up here."
+      },
+      "tasks": {
+        "title": "No to-dos yet",
+        "description": "Type a to-do and press Enter."
+      },
+      "custom": {
+        "title": "This list is empty",
+        "description": "Type a to-do and press Enter."
+      }
+    },
+    "dueGroups": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "later": "Later"
+    },
+    "completed": "Completed",
+    "stepsOf": "{done} of {total}",
+    "hasNote": "Has a note",
+    "star": "Mark as important",
+    "unstar": "Remove importance",
+    "addPlaceholder": "Add a to-do",
+    "newList": "New list",
+    "newListPlaceholder": "List name",
+    "renameList": "Rename list",
+    "deleteList": {
+      "title": "Delete list",
+      "message": "“{name}” and its to-dos will be deleted for good. This cannot be undone.",
+      "done": "List deleted"
+    },
+    "detailTitle": "To-do details",
+    "fields": {
+      "title": "To-do title",
+      "due": "Due date",
+      "list": "List",
+      "note": "Add a note"
+    },
+    "addStep": "Next step",
+    "removeStep": "Delete step",
+    "inMyDay": "Added to My Day",
+    "addToMyDay": "Add to My Day",
+    "removeFromMyDay": "Remove from My Day",
+    "move": {
+      "button": "Move to a project",
+      "title": "It becomes a full project task and joins the priority ranking.",
+      "project": "Project",
+      "submit": "Move",
+      "done": "Moved to the project",
+      "noProjects": "No projects yet. Create one first in"
+    },
+    "delete": {
+      "title": "Delete to-do",
+      "message": "“{title}” and its steps will be deleted for good.",
+      "done": "To-do deleted"
+    },
+    "errors": {
+      "saveFailed": "Could not save. Please try again.",
+      "titleRequired": "Type a title first.",
+      "nameRequired": "Type a list name.",
+      "listNotFound": "List not found.",
+      "notFound": "To-do not found.",
+      "projectRequired": "Choose a project."
+    }
+  },
+  "habits": {
+    "new": "New habit",
+    "edit": "Edit habit",
+    "create": "Add habit",
+    "empty": {
+      "title": "No habits yet",
+      "description": "Add a small habit, tick it every day and watch your streak grow 🔥"
+    },
+    "kpi": {
+      "today": "Today's habits",
+      "ofCount": "{done} of {total}",
+      "weekRate": "This week's commitment",
+      "weekRateOf": "That week's commitment",
+      "bestStreak": "Best current streak"
+    },
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "weekRange": "{from} – {to}",
+    "columns": {
+      "habit": "Habit",
+      "streak": "Streak",
+      "rate": "Commitment"
+    },
+    "minutes": {
+      "one": "1 min",
+      "other": "{count} min"
+    },
+    "fields": {
+      "name": "Habit name",
+      "namePlaceholder": "e.g. Read 20 pages",
+      "icon": "Icon",
+      "color": "Color",
+      "days": "Days",
+      "minutes": "Duration in minutes (optional)",
+      "minutesHint": "Counts toward Today's hours."
+    },
+    "colors": {
+      "brand": "Indigo",
+      "violet": "Violet",
+      "success": "Green",
+      "warning": "Orange",
+      "info": "Blue",
+      "danger": "Red"
+    },
+    "delete": {
+      "title": "Delete habit",
+      "message": "“{name}” and its history will be deleted for good.",
+      "done": "Habit deleted"
+    },
+    "toasts": {
+      "created": "Habit added",
+      "updated": "Habit saved"
+    },
+    "errors": {
+      "saveFailed": "Could not save. Please try again.",
+      "notFound": "Habit not found.",
+      "futureDay": "You cannot tick a day that has not come yet.",
+      "nameRequired": "Type a habit name.",
+      "nameLong": "The name is too long (60 characters max).",
+      "daysRequired": "Pick at least one day.",
+      "minutesInvalid": "Enter 1 to 600 minutes."
+    }
+  },
+  "report": {
+    "title": "Project report",
+    "open": "Project report: {name}",
+    "download": "Download PDF",
+    "fileName": "{name} report — {date}",
+    "generatedOn": "Prepared on {date}",
+    "kpi": {
+      "completion": "Completion",
+      "done": "Done",
+      "ofTotal": "{done} of {total}",
+      "overdue": "Overdue",
+      "critical": "Critical"
+    },
+    "openTasks": "Open tasks by priority",
+    "noOpen": "No open tasks. Everything is done.",
+    "columns": {
+      "task": "Task",
+      "assignee": "Owner",
+      "due": "Due",
+      "status": "Status",
+      "priority": "Priority"
+    },
+    "blocked": "Waiting on another task",
+    "conflicts": "Conflicts",
+    "doneTasks": "Done",
+    "footer": "Prepared with Priority Pilot — ranked by impact and deadline."
   }
 }

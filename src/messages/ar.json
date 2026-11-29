@@ -683,7 +683,8 @@
       "effort": "الجهد التقديري",
       "overCapacity": "أكثر من طاقة اليوم ({capacity}): فوّض أو أعد الجدولة",
       "effortOfCapacity": "الجهد التقديري من طاقة اليوم",
-      "doneToday": "أنجزت اليوم"
+      "doneToday": "أنجزت اليوم",
+      "withHabits": "تشمل {hours} من العادات"
     }
   },
   "priorities": {
@@ -793,5 +794,183 @@
       "critical": "لا مهام حرجة",
       "done": "لم تُنجز مهام هذا الأسبوع بعد"
     }
+  },
+  "todos": {
+    "lists": {
+      "myday": "يومي",
+      "important": "مهم",
+      "planned": "مخطط",
+      "tasks": "المهام"
+    },
+    "empty": {
+      "myday": {
+        "title": "ركّز على يومك",
+        "description": "أضف ما تريد إنجازه اليوم. تبدأ القائمة من جديد كل يوم."
+      },
+      "important": {
+        "title": "لا مهام مهمة",
+        "description": "ضع ⭐ على مهمة لتظهر هنا."
+      },
+      "planned": {
+        "title": "لا مهام مخططة",
+        "description": "المهام التي لها موعد تظهر هنا."
+      },
+      "tasks": {
+        "title": "لا مهام بعد",
+        "description": "اكتب مهمة واضغط Enter."
+      },
+      "custom": {
+        "title": "القائمة فارغة",
+        "description": "اكتب مهمة واضغط Enter."
+      }
+    },
+    "dueGroups": {
+      "overdue": "متأخرة",
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "later": "لاحقًا"
+    },
+    "completed": "المنجزة",
+    "stepsOf": "{done} من {total}",
+    "hasNote": "فيها ملاحظة",
+    "star": "ضع علامة مهم",
+    "unstar": "أزل علامة مهم",
+    "addPlaceholder": "أضف مهمة",
+    "newList": "قائمة جديدة",
+    "newListPlaceholder": "اسم القائمة",
+    "renameList": "إعادة تسمية القائمة",
+    "deleteList": {
+      "title": "حذف القائمة",
+      "message": "ستُحذف قائمة «{name}» ومهامها نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+      "done": "حُذفت القائمة"
+    },
+    "detailTitle": "تفاصيل المهمة",
+    "fields": {
+      "title": "عنوان المهمة",
+      "due": "الموعد",
+      "list": "القائمة",
+      "note": "أضف ملاحظة"
+    },
+    "addStep": "خطوة جديدة",
+    "removeStep": "حذف الخطوة",
+    "inMyDay": "في «يومي»",
+    "addToMyDay": "أضف إلى «يومي»",
+    "removeFromMyDay": "أزل من «يومي»",
+    "move": {
+      "button": "انقلها إلى مشروع",
+      "title": "تصبح مهمة كاملة في المشروع وتدخل ترتيب الأولويات.",
+      "project": "المشروع",
+      "submit": "انقل",
+      "done": "نُقلت إلى المشروع",
+      "noProjects": "لا مشاريع بعد. أنشئ مشروعًا أولًا من"
+    },
+    "delete": {
+      "title": "حذف المهمة",
+      "message": "ستُحذف «{title}» وخطواتها نهائيًا.",
+      "done": "حُذفت المهمة"
+    },
+    "errors": {
+      "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "titleRequired": "اكتب عنوانًا أولًا.",
+      "nameRequired": "اكتب اسم القائمة.",
+      "listNotFound": "القائمة غير موجودة.",
+      "notFound": "المهمة غير موجودة.",
+      "projectRequired": "اختر مشروعًا."
+    }
+  },
+  "habits": {
+    "new": "عادة جديدة",
+    "edit": "تعديل العادة",
+    "create": "إضافة العادة",
+    "empty": {
+      "title": "لا عادات بعد",
+      "description": "أضف عادة صغيرة وتابعها كل يوم، وشاهد سلسلتك تكبر 🔥"
+    },
+    "kpi": {
+      "today": "عادات اليوم",
+      "ofCount": "{done} من {total}",
+      "weekRate": "التزام هذا الأسبوع",
+      "weekRateOf": "التزام ذلك الأسبوع",
+      "bestStreak": "أطول سلسلة الآن"
+    },
+    "prevWeek": "الأسبوع السابق",
+    "nextWeek": "الأسبوع التالي",
+    "thisWeek": "هذا الأسبوع",
+    "weekRange": "{from} – {to}",
+    "columns": {
+      "habit": "العادة",
+      "streak": "السلسلة",
+      "rate": "الالتزام"
+    },
+    "minutes": {
+      "zero": "0 دقيقة",
+      "one": "دقيقة واحدة",
+      "two": "دقيقتان",
+      "few": "{count} دقائق",
+      "many": "{count} دقيقة",
+      "other": "{count} دقيقة"
+    },
+    "fields": {
+      "name": "اسم العادة",
+      "namePlaceholder": "مثال: قراءة 20 صفحة",
+      "icon": "الأيقونة",
+      "color": "اللون",
+      "days": "الأيام",
+      "minutes": "المدة بالدقائق (اختياري)",
+      "minutesHint": "تُحسب في ساعات «مهام اليوم»."
+    },
+    "colors": {
+      "brand": "نيلي",
+      "violet": "بنفسجي",
+      "success": "أخضر",
+      "warning": "برتقالي",
+      "info": "أزرق",
+      "danger": "أحمر"
+    },
+    "delete": {
+      "title": "حذف العادة",
+      "message": "ستُحذف عادة «{name}» وسجلها نهائيًا.",
+      "done": "حُذفت العادة"
+    },
+    "toasts": {
+      "created": "أُضيفت العادة",
+      "updated": "حُفظت تعديلات العادة"
+    },
+    "errors": {
+      "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "notFound": "العادة غير موجودة.",
+      "futureDay": "لا يمكن تسجيل يوم لم يأتِ بعد.",
+      "nameRequired": "اكتب اسم العادة.",
+      "nameLong": "الاسم طويل جدًا (60 حرفًا كحد أقصى).",
+      "daysRequired": "اختر يومًا واحدًا على الأقل.",
+      "minutesInvalid": "اكتب مدة من 1 إلى 600 دقيقة."
+    }
+  },
+  "report": {
+    "title": "تقرير المشروع",
+    "open": "تقرير المشروع: {name}",
+    "download": "تنزيل PDF",
+    "fileName": "تقرير {name} — {date}",
+    "generatedOn": "أُعدّ في {date}",
+    "kpi": {
+      "completion": "نسبة الإنجاز",
+      "done": "المنجز",
+      "ofTotal": "{done} من {total}",
+      "overdue": "متأخرة",
+      "critical": "حرجة"
+    },
+    "openTasks": "المهام المفتوحة حسب الأولوية",
+    "noOpen": "لا مهام مفتوحة. أُنجز كل شيء.",
+    "columns": {
+      "task": "المهمة",
+      "assignee": "المسؤول",
+      "due": "الموعد",
+      "status": "الحالة",
+      "priority": "الأولوية"
+    },
+    "blocked": "بانتظار مهمة أخرى",
+    "conflicts": "التعارضات",
+    "doneTasks": "المنجزة",
+    "footer": "أُعدّ بواسطة «موجّه الأولويات» — الترتيب بالأثر والموعد."
   }
 }

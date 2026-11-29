@@ -26,7 +26,7 @@ type Paths<T, P extends string = ""> = {
 export type MessageKey = Paths<typeof ar>;
 
 /** A date filled in by the translator in the reader's language. */
-export type DateValue = { date: string; format: "short" | "long" | "weekday" };
+export type DateValue = { date: string; format: "short" | "long" | "weekday" | "weekdayShort" | "day" };
 export type MsgValue = string | number | Msg | DateValue;
 
 /**
@@ -64,6 +64,8 @@ const DATE_OPTIONS: Record<DateValue["format"], Intl.DateTimeFormatOptions> = {
   short: { day: "numeric", month: "long" },
   long: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
   weekday: { weekday: "long" },
+  weekdayShort: { weekday: "short" },
+  day: { day: "numeric" },
 };
 
 export function createTranslator(messages: Messages, locale: Locale): Translator {

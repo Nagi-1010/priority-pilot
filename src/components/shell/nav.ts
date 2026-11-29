@@ -55,9 +55,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "nav.groups.personal",
     items: [
-      // Session 08.2.
-      { href: "/dashboard/todos", label: "nav.todos", icon: ListChecks, hidden: true },
-      { href: "/dashboard/habits", label: "nav.habits", icon: Repeat, hidden: true },
+      // Personal to-dos and habits, apart from project tasks.
+      { href: "/dashboard/todos", label: "nav.todos", icon: ListChecks },
+      { href: "/dashboard/habits", label: "nav.habits", icon: Repeat },
     ],
   },
 ];
