@@ -22,7 +22,7 @@ export function TopBar() {
           <SearchField />
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Suspense fallback={<NewTaskButtonFallback />}>
             <NewTaskLauncher />
           </Suspense>
@@ -31,7 +31,7 @@ export function TopBar() {
           <Suspense fallback={<BellLink />}>
             <NotificationBell />
           </Suspense>
-          <div className="h-6 w-px bg-line" aria-hidden="true" />
+          <div className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>

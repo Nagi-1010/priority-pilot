@@ -277,6 +277,17 @@ html[lang="en"] {
   }
 }
 
+/* User-typed text (titles, names) with dir="auto": an Arabic title in the English UI (or the reverse) gets the
+   ellipsis on its own end, but stays aligned like the page (left/right keyed to the page's dir, so it is still logical). */
+@utility auto-dir {
+  html[dir="ltr"] & {
+    text-align: left;
+  }
+  html[dir="rtl"] & {
+    text-align: right;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

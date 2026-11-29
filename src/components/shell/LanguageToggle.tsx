@@ -41,7 +41,7 @@ export function LanguageToggle() {
       className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-ink-muted transition-colors outline-none hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-70"
     >
       {pending ? <Spinner /> : <Languages className="size-4" aria-hidden="true" />}
-      <span>{NATIVE_NAME[other]}</span>
+      <span className="hidden sm:inline">{NATIVE_NAME[other]}</span>
     </button>
   );
 }

@@ -178,7 +178,7 @@ async function AccountCard() {
             {user.email}
           </p>
         </div>
-        <span className="ms-auto text-xs text-ink-subtle">{t("settings.timeZone")}</span>
+        <span className="ms-auto hidden shrink-0 text-xs text-ink-subtle sm:block">{t("settings.timeZone")}</span>
       </div>
     </Card>
   );

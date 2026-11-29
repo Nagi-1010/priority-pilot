@@ -57,7 +57,7 @@ export async function UpcomingTimeline({ days, today }: { days: DashboardMetrics
                           className={`size-1.5 shrink-0 rounded-full ${DOT[PRIORITY_TONE[task.priority.level]]}`}
                           aria-hidden="true"
                         />
-                        <span className="truncate">{task.title}</span>
+                        <span dir="auto" className="auto-dir truncate">{task.title}</span>
                       </li>
                     ))}
                     {day.tasks.length > SHOW && (

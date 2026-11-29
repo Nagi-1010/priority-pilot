@@ -78,7 +78,7 @@ async function ProjectsContent() {
                     <FolderKanban className="lift-icon size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="truncate text-sm font-semibold text-ink">{project.name}</h2>
+                    <h2 dir="auto" className="auto-dir truncate text-sm font-semibold text-ink">{project.name}</h2>
                     {d && (
                       <Badge tone={d.tone} className="mt-1">
                         {t(d.label)}

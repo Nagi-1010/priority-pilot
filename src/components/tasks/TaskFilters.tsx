@@ -58,8 +58,9 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
           className="h-9 w-full rounded-lg border border-line bg-surface ps-9 pe-3 text-sm text-ink shadow-sm transition-colors outline-none placeholder:text-ink-subtle hover:border-line-strong focus:border-brand-500 focus:ring-3 focus:ring-brand-100"
         />
       </form>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 sm:w-48 sm:flex-none">
+      {/* Phones: project on its own row, status + sort side by side (long English labels stay readable). */}
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div className="w-full sm:w-48">
           <Select
             name="project"
             aria-label={t("tasks.filters.byProject")}
@@ -76,7 +77,7 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
             <option value="none">{t("tasks.filters.noProject")}</option>
           </Select>
         </div>
-        <div className="flex-1 sm:w-40 sm:flex-none">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <Select
             name="status"
             aria-label={t("tasks.filters.byStatus")}
@@ -92,7 +93,7 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
             ))}
           </Select>
         </div>
-        <div className="flex-1 sm:w-40 sm:flex-none">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <Select
             name="sort"
             aria-label={t("tasks.filters.sort")}

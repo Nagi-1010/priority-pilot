@@ -10,7 +10,6 @@ import { Card, CardHeader, cardClasses } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { getT, pageTitle } from "@/i18n/server";
-import { relativeDueLabel } from "@/lib/dashboard/dates";
 import { computeMetrics } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { detectConflicts, taskTitles, toPanelConflict } from "@/lib/priority/conflicts";
@@ -68,9 +67,6 @@ async function AiContent() {
                     {top.title}
                   </Link>
                   <PriorityBadge level={top.priority.level} score={top.priority.score} />
-                  {top.due_date && (
-                    <span className="text-xs text-ink-subtle">{t.cap(relativeDueLabel(top.due_date, today))}</span>
-                  )}
                 </div>
                 {top.priority.reasons.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t("priority.reasonsLabel")}>

@@ -21,11 +21,13 @@ export async function TaskRow({ task, today, projectName }: TaskRowProps) {
       >
       <PriorityBadge level={task.priority.level} score={task.priority.score} />
       <div className="min-w-0 flex-1">
-        <p className={`truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>{task.title}</p>
+        <p dir="auto" className={`auto-dir truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>{task.title}</p>
         {projectName && (
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-subtle">
-            <FolderKanban className="size-3" aria-hidden="true" />
-            {projectName}
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-subtle">
+            <FolderKanban className="size-3 shrink-0" aria-hidden="true" />
+            <span dir="auto" className="auto-dir min-w-0 truncate">
+              {projectName}
+            </span>
           </p>
         )}
       </div>

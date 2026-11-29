@@ -38,7 +38,7 @@ export async function AlertsPanel({ overdue, today, conflictsCount }: AlertsPane
               >
                 <Clock className="mt-0.5 size-4 shrink-0 text-danger-700" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{task.title}</p>
+                  <p dir="auto" className="auto-dir truncate text-sm font-medium text-ink">{task.title}</p>
                   <p className="text-xs text-danger-700">{task.due_date && t.cap(relativeDueLabel(task.due_date, today))}</p>
                 </div>
               </li>

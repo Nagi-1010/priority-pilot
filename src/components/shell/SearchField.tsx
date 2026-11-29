@@ -188,7 +188,7 @@ function ResultLink({
         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink outline-none hover:bg-canvas focus-visible:bg-canvas"
       >
         <Icon className={`size-4 shrink-0 ${done ? "text-success-700" : "text-ink-subtle"}`} aria-hidden="true" />
-        <span className={`min-w-0 flex-1 truncate ${done ? "text-ink-subtle line-through" : ""}`}>{title}</span>
+        <span dir="auto" className={`auto-dir min-w-0 flex-1 truncate ${done ? "text-ink-subtle line-through" : ""}`}>{title}</span>
         {meta && <span className="max-w-32 shrink-0 truncate text-xs text-ink-subtle">{meta}</span>}
       </Link>
     </li>

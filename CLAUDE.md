@@ -67,7 +67,7 @@ src/
         search-actions.ts   # searchAction(q): ≤5 tasks + ≤5 projects (ILIKE, wildcards escaped) for the top-bar search
         status/             # «حالة المهام»: tabs ?tab=overdue|today|critical|done with task rows
         ai/                 # «رؤية الذكاء الاصطناعي»: top task + ExplainPanel, link to the weekly report, ConflictsPanel
-        reports/            # «التقرير الأسبوعي»: week numbers + completion + 3 lists + «لخّص بالذكاء الاصطناعي»
+        reports/            # «التقرير الأسبوعي»: this / last week (`?week=last`) numbers + completion + 3 lists + «لخّص بالذكاء الاصطناعي»
         tasks/, projects/, priorities/, alerts/, today/, settings/   # as before (settings: appearance + language too)
         error.tsx, loading.tsx (+ one loading.tsx per page, skeletons in shell/PageSkeletons.tsx)
   components/
@@ -108,6 +108,8 @@ claude/priority-pilot-handoff.md   # short handoff for the user (links, accounts
   - A component that receives a function/icon prop from a Server Component must stay a Server Component (use `getT`).
   - Logical Tailwind utilities only (`ps/pe`, `ms/me`, `start/end`, `text-start/end`). Directional icons (ArrowLeft,
     ChevronLeft, PanelRight*) get `ltr:-scale-x-100`. Email/password inputs use the `ltr` prop on `<Input>`.
+  - User-typed text that may be in the other language (task titles, project names) gets `dir="auto"` + the
+    `auto-dir` utility (correct ellipsis side, still aligned with the page).
   - Dates: Gregorian, Latin digits (`ar-u-ca-gregory-nu-latn` / `en-US`), "today" in `Asia/Riyadh`.
   - Claude answers in the user's language (`replyLanguage(t.locale)`); prompts are English, data marked as data.
 - **Theme:** light / dark / system. `theme` cookie read by `THEME_SCRIPT` in `<head>` before paint (no flash), saved to
@@ -180,17 +182,9 @@ private). **Deferred on purpose:** the user rotates the Claude API key the day b
 - هـ ✅ dashboard per the user's notes: plain search with inline results, «حالة المهام» card → /dashboard/status,
   greeting + date only, simpler hero, whole AI card → /dashboard/ai (conflicts moved there from the dashboard)
 - و ✅ weekly report (/dashboard/reports) + «لخّص بالذكاء الاصطناعي» (verified in Arabic with the real key)
-- **ز — next (closing):**
-  1. Add a **«هذا الأسبوع / الأسبوع الماضي»** switch to the weekly report (approved by the user): `?week=last` →
-     `weeklyReport(..., today)` with `today` shifted 7 days back (done = finished that week; overdue/critical stay "now"
-     or label clearly); the AI summary takes the same week (pass it to `summarizeWeekAction`). Add a test.
-  2. Review **every page** in both languages × both themes × 390px and 1440px with screenshots (login, signup, 404,
-     dashboard, status, today, tasks + dialogs, projects, priorities, alerts + bell, AI, weekly report, settings).
-     Fix overflow, contrast, direction (arrows, drawer, switch) and any leftover long text.
-  3. Small known leftovers to check: the hero's PriorityBadge sits on a `bg-surface` chip (looks dark in dark mode);
-     duplicate "overdue" between the hero's due line and its first reason chip; 404 document title flips to the bare
-     app name after hydration.
-  4. Update this file and `claude/priority-pilot-handoff.md`; lint → test → build; commit + push to `v2`.
+- ز ✅ weekly report «هذا الأسبوع / الأسبوع الماضي» (`?week=last` → `weeklyReport(…, week)`: done + completion for
+  that week, overdue/critical stay "now"; `summarizeWeekAction(week)`), full review of every page (fixes listed in
+  `docs/v2-plan.md` §1 «حالة 08.1»). 28 tests. **08.1 is done → next is 08.2.**
 
 **Session 08.2 — to-dos & habits** (see plan §2): tables `todo_lists`, `todos`, `todo_steps`, `habits`, `habit_logs`
 (additive migration, owner-only RLS), To Do–style lists (My Day, Important, Planned, custom), «انقلها إلى مشروع»,

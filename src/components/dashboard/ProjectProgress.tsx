@@ -51,7 +51,7 @@ export async function ProjectProgress({ projects }: { projects: Progress[] }) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">{project.name}</p>
+                      <p dir="auto" className="auto-dir truncate text-sm font-semibold text-ink">{project.name}</p>
                       {project.goal && <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">{project.goal}</p>}
                     </div>
                     {d && <Badge tone={d.tone}>{t(d.label)}</Badge>}
