@@ -937,6 +937,20 @@
       "unsupported": "This browser doesn’t support notifications. Reminders still show in the bell and in the app.",
       "title": "Notifications",
       "hint": "To-do reminders show in the bell, as an in-app message and as a browser notification while the app is open or installed."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "button": "Shortcuts",
+      "new": "New to-do",
+      "move": "Move between to-dos",
+      "open": "Open details",
+      "done": "Complete / undo",
+      "star": "Important",
+      "myday": "Add to or remove from My Day",
+      "delete": "Delete (asks first)",
+      "close": "Close details",
+      "help": "This list",
+      "note": "They work with an Arabic or English keyboard, and never while you type in a field."
     }
   },
   "habits": {

@@ -80,6 +80,9 @@ src/
     dashboard/              # TaskStatusCard, TopTaskHero, AiInsightCard (whole card → /dashboard/ai), TodayTasksPanel,
                             # AlertsPanel, ConflictsPanel, PriorityMatrix, UpcomingTimeline, ProjectProgress, TaskRow, KpiCard, …
     reports/                # WeeklySummary (client: summarize button, copy)
+    todos/                  # TodoApp (state, ops, shortcuts), QuickAdd (chips), TodoRow, TodoDetail (side panel), ListNav,
+                            # pickers (date/reminder/repeat/list menus), Popover/ContextMenu (fixed, in viewport),
+                            # ReminderWatcher + notifications.ts + EnableNotifications, useReorder, useSort
     ai/, alerts/, priorities/, today/, auth/, tasks/, projects/   # as before
   lib/
     preferences/            # theme.ts (THEMES, THEME_COOKIE, THEME_SCRIPT), theme-client.ts (cookie + <html data-theme>)
@@ -190,6 +193,12 @@ private). **Deferred on purpose:** the user rotates the Claude API key the day b
 (additive migration, owner-only RLS), To Do–style lists (My Day, Important, Planned, custom), «انقلها إلى مشروع»,
 Notion-style weekly habit grid with streak + weekly rate; habit minutes count in «مهام اليوم» hours. Unhide the
 nav items (`hidden` in nav.ts). Demo data for محمد in a separate SQL file (no DELETE). Tests for streak/rate/hours.
+**08.2-4 ✅ To Do behaviour** (plan «حالة 08.2-4»): migration `…todos_v2` (start, reminder, repeat, position,
+`repeat_source_id` unique per user, list colour/icon); quick-add chips, row meta line + drag + right-click menu,
+smart lists All/Completed + «اقتراحات», side detail panel (`TodoDetail`, `?todo=`), reminders while the app is open
+(`ReminderWatcher` in the dashboard layout: bell alert type `reminder`, toast, browser notification, one tab via
+Web Lock), «فعّل الإشعارات», keyboard shortcuts on `event.code` (`lib/todos/shortcuts.ts`). Closed-app push: plan only.
+Demo: `seed_demo_todos_v2.sql`.
 
 **Session 08.3 — project sharing** (plan §3, security-critical: show tables + RLS to the user before any code):
 3 roles (viewer / commenter / editor), invites by email, chat (Supabase Realtime) and files (private Storage bucket).

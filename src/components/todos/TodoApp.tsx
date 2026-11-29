@@ -1,8 +1,9 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useOptimistic, useState, useTransition } from "react";
 import {
   ArrowUpDown,
+  Keyboard,
   CalendarDays,
   CalendarX,
   Check,
@@ -48,6 +49,10 @@ import {
   type TodoStep,
 } from "@/lib/todos/lists";
 import { nextRepeatDates } from "@/lib/todos/recurrence";
+import { moveCursor, shortcutFor } from "@/lib/todos/shortcuts";
+import { IconButton } from "@/components/ui/IconButton";
+import { QUICK_ADD_ID } from "./QuickAdd";
+import { ShortcutsDialog } from "./ShortcutsDialog";
 import { ContextMenu } from "./ContextMenu";
 import { ListGlyph, listText } from "./ListGlyph";
 import { ListActions, ListNav, RenameForm, SMART } from "./ListNav";
@@ -104,6 +109,9 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
   const [suggesting, setSuggesting] = useState(false);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; lists?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<Todo | null>(null);
+  /** The row the keyboard is on (↑ / ↓), apart from the one open in the panel. */
+  const [cursorId, setCursorId] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [, startTransition] = useTransition();
 
   const [items, applyTodo] = useOptimistic(todos, (state: Todo[], a: TodoAction) => {
@@ -247,6 +255,67 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
   );
   const ordered = canDrag ? order.map((id) => open.find((x) => x.id === id)!).filter(Boolean) : open;
 
+  // ── Keyboard (event.code, so any layout works; never while typing) ──
+  const plannedOrder = DUE_GROUPS.flatMap((g) => open.filter((x) => dueGroup(x.due_date!, today) === g));
+  const visibleIds = [
+    ...(key === "planned" ? plannedOrder : ordered),
+    ...(key === "completed" || showDone ? done : []),
+  ]
+    .map((x) => x.id)
+    .filter((id) => !isTmp(id));
+
+  const onShortcut = useEffectEvent((e: KeyboardEvent) => {
+    const el = e.target as HTMLElement | null;
+    const editable = !!el?.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']");
+    const { code, shiftKey, ctrlKey, metaKey, altKey } = e;
+    const action = shortcutFor({ code, shiftKey, ctrlKey, metaKey, altKey, editable });
+    if (!action) return;
+    // An open dialog or menu keeps its own keys.
+    if (document.querySelector("dialog[open], [role=menu]")) return;
+    const targetId = cursorId ?? selectedId;
+    const target = items.find((x) => x.id === targetId);
+    switch (action) {
+      case "new":
+        e.preventDefault();
+        document.getElementById(QUICK_ADD_ID)?.focus();
+        return;
+      case "help":
+        e.preventDefault();
+        setHelpOpen(true);
+        return;
+      case "next":
+      case "prev": {
+        e.preventDefault();
+        const id = moveCursor(visibleIds, targetId, action === "next" ? 1 : -1);
+        setCursorId(id);
+        if (selectedId && id) setSelectedId(id);
+        if (id) document.querySelector(`[data-todo-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      case "close":
+        // The panel closes itself on Escape; here only the keyboard cursor is cleared.
+        if (!selectedId) setCursorId(null);
+        return;
+    }
+    // A focused button or link answers Enter itself.
+    if (action === "open" && el?.closest("button, a")) return;
+    if (!target) return;
+    e.preventDefault();
+    if (action === "open") setSelectedId(target.id);
+    else if (action === "done") ops.toggleDone(target);
+    else if (action === "star") ops.patch(target.id, { important: !target.important }, { important: !target.important });
+    else if (action === "myday") {
+      const on = target.my_day === today;
+      ops.patch(target.id, { myDay: !on }, { my_day: on ? null : today });
+    } else if (action === "delete") setDeleting(target);
+  });
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => onShortcut(e);
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, []);
+
   const renderRow = (todo: Todo, draggable = false) => {
     const own = todo.list_id ? listById.get(todo.list_id) : undefined;
     const showList = key !== "tasks" && !customList;
@@ -257,6 +326,7 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
         today={today}
         striking={completing.includes(todo.id)}
         selected={selectedId === todo.id}
+        cursor={cursorId === todo.id}
         list={
           showList
             ? own
@@ -270,7 +340,11 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
         dragging={draggingId === todo.id}
         onToggle={() => ops.toggleDone(todo)}
         onStar={() => ops.patch(todo.id, { important: !todo.important }, { important: !todo.important })}
-        onOpen={() => !isTmp(todo.id) && setSelectedId(todo.id)}
+        onOpen={() => {
+          if (isTmp(todo.id)) return;
+          setSelectedId(todo.id);
+          setCursorId(todo.id);
+        }}
         onMenu={(x, y) => !isTmp(todo.id) && setMenu({ id: todo.id, x, y })}
       />
     );
@@ -327,6 +401,12 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
               </button>
             )}
             {key !== "planned" && key !== "completed" && <SortMenu value={sort} onChange={setSort} />}
+            {/* Phones have no keyboard shortcuts to show. */}
+            <span className="hidden md:contents">
+              <IconButton label={`${t("todos.shortcuts.title")} (?)`} onClick={() => setHelpOpen(true)}>
+                <Keyboard className="size-4" aria-hidden="true" />
+              </IconButton>
+            </span>
             {customList && !renaming && (
               <ListActions
                 list={customList}
@@ -464,6 +544,8 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
           return r;
         }}
       />
+
+      <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
 
       {selected && (
         <TodoDetail

@@ -2,7 +2,7 @@
 -- شغّله صباح يوم العرض بعد reset_demo_dates.sql. يمكن تشغيله أي عدد من المرات.
 --
 -- ماذا يفعل: يزيح كل تواريخ القسم بعدد الأيام منذ تشغيل seed_demo_todos_habits.sql (أو منذ آخر ضبط):
---   «يومي» والمواعيد وتاريخ الإنجاز والخطوات وسجل العادات وتاريخ إنشائها، فتبقى الصورة كما راجعناها
+--   «يومي» والمواعيد وتاريخ البدء والتذكيرات (بالوقت نفسه) وتاريخ الإنجاز والخطوات وسجل العادات وتاريخ إنشائها، فتبقى الصورة كما راجعناها
 --   (السلاسل نفسها، والمتأخرة متأخرة، و«يومي» ممتلئ لليوم).
 -- ما لا يفعله: لا يحذف شيئًا، ولا يلمس أي حساب آخر (كل تحديث مقيّد بـ user_id لحساب محمد).
 -- كله أو لا شيء: أي خطأ يلغي التغييرات كلها.
@@ -29,8 +29,10 @@ begin
   end if;
 
   update public.todos
-     set my_day   = my_day + shift,
-         due_date = due_date + shift,
+     set my_day     = my_day + shift,
+         due_date   = due_date + shift,
+         start_date = start_date + shift,
+         remind_at  = remind_at + make_interval(days => shift),
          done_at  = done_at + make_interval(days => shift),
          created_at = created_at + make_interval(days => shift)
    where user_id = uid;

@@ -59,6 +59,7 @@ export function TodoRow({
   today,
   striking,
   selected,
+  cursor = false,
   list,
   showMyDay,
   steps,
@@ -73,6 +74,8 @@ export function TodoRow({
   today: string;
   striking: boolean;
   selected: boolean;
+  /** The keyboard cursor (↑ / ↓) is on this row. */
+  cursor?: boolean;
   list?: { name: string; glyph: ReactNode };
   showMyDay: boolean;
   steps?: { done: number; total: number };
@@ -190,7 +193,7 @@ export function TodoRow({
           : selected
             ? "border-brand-200 bg-brand-50/40"
             : "border-line hover:border-line-strong"
-      }`}
+      } ${cursor ? "ring-2 ring-brand-300" : ""}`}
     >
       <TodoCheck done={done} onToggle={onToggle} label={todo.title} />
       <button type="button" onClick={onOpen} className="min-w-0 flex-1 ps-1 text-start select-text">
