@@ -103,6 +103,7 @@
   --animate-fade-in: fade-in 180ms ease-out;
   --animate-pop-in: pop-in 140ms ease-out;
   --animate-drawer-in: drawer-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-panel-in: panel-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
   @keyframes fade-in {
@@ -116,6 +117,11 @@
   /* The drawer opens from the right edge (start side in RTL; see drawer-in-ltr below). */
   @keyframes drawer-in {
     from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+  /* The to-do detail panel opens from the end edge: the left in Arabic (see panel-in-ltr below). */
+  @keyframes panel-in {
+    from { transform: translateX(-100%); }
     to { transform: none; }
   }
   @keyframes shimmer {
@@ -236,6 +242,16 @@ html[lang="en"] {
 }
 [dir="ltr"] .animate-drawer-in {
   animation-name: drawer-in-ltr;
+}
+@keyframes panel-in-ltr {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+/* Below xl the panel slides over the page; at xl it sits beside the list and only fades in. */
+@media (width < 80rem) {
+  [dir="ltr"] .animate-panel-in {
+    animation-name: panel-in-ltr;
+  }
 }
 
 /* Respect the OS "reduce motion" setting everywhere (lifts, fades, drawers, shimmer). */

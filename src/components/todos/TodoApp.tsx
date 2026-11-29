@@ -275,7 +275,11 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
   const empty = open.length === 0 && done.length === 0;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+    <div
+      className={`grid grid-cols-1 items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 ${
+        selected ? "xl:grid-cols-[13rem_minmax(0,1fr)_22rem] xl:gap-6" : ""
+      }`}
+    >
       <ListNav lists={lists} current={key} counts={counts} onSelect={selectList} />
 
       <section className="min-w-0 space-y-5">

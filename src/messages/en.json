@@ -919,7 +919,9 @@
       "icon": "Icon",
       "noIcon": "No icon"
     },
-    "added": "To-do added"
+    "added": "To-do added",
+    "createdOn": "Created {date}",
+    "closePanel": "Close details"
   },
   "habits": {
     "new": "New habit",

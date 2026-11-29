@@ -101,13 +101,13 @@ export function DateOptions({
         {t("todos.when.nextWeek")}
       </MenuItem>
       <MenuSeparator />
-      <label className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-ink-muted">
-        <span className="flex-1">{t("todos.when.pickDate")}</span>
+      <label className="block space-y-1.5 px-2.5 py-1.5 text-sm text-ink-muted">
+        <span className="block">{t("todos.when.pickDate")}</span>
         <input
           type="date"
           defaultValue={value ?? ""}
           onChange={(e) => e.currentTarget.value && onPick(e.currentTarget.value)}
-          className="tabular h-8 rounded-md border border-line bg-surface px-1.5 text-sm text-ink outline-none focus:border-brand-500"
+          className="tabular h-9 w-full min-w-0 rounded-md border border-line bg-surface px-2 text-sm text-ink outline-none focus:border-brand-500"
         />
       </label>
       {value && (
@@ -200,14 +200,15 @@ export function ReminderOptions({
         }}
       >
         <p className="text-sm text-ink-muted">{t("todos.when.pickDateTime")}</p>
-        <div className="flex gap-1.5">
+        {/* Stacked: a phone's date field needs the full width. */}
+        <div className="grid grid-cols-1 gap-1.5">
           <input
             type="date"
             required
             value={date}
             onChange={(e) => setDate(e.currentTarget.value)}
             aria-label={t("todos.when.pickDate")}
-            className="tabular h-8 min-w-0 flex-1 rounded-md border border-line bg-surface px-1.5 text-sm text-ink outline-none focus:border-brand-500"
+            className="tabular h-9 w-full min-w-0 rounded-md border border-line bg-surface px-2 text-sm text-ink outline-none focus:border-brand-500"
           />
           <input
             type="time"
@@ -215,7 +216,7 @@ export function ReminderOptions({
             value={time}
             onChange={(e) => setTime(e.currentTarget.value)}
             aria-label={t("todos.chips.remind")}
-            className="tabular h-8 w-28 rounded-md border border-line bg-surface px-1.5 text-sm text-ink outline-none focus:border-brand-500"
+            className="tabular h-9 w-full min-w-0 rounded-md border border-line bg-surface px-2 text-sm text-ink outline-none focus:border-brand-500"
           />
         </div>
         <button

@@ -69,7 +69,9 @@ export function Popover({
   buttonClassName,
   children,
   onClose,
+  className = "relative",
 }: {
+  className?: string;
   label: string;
   button: ReactNode;
   buttonClassName: string;
@@ -113,7 +115,7 @@ export function Popover({
   }, [open, close]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={className}>
       <button
         ref={triggerRef}
         type="button"
