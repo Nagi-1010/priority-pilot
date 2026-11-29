@@ -737,7 +737,9 @@
       "myday": "My Day",
       "important": "Important",
       "planned": "Planned",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "all": "All",
+      "completed": "Completed"
     },
     "empty": {
       "myday": {
@@ -759,12 +761,21 @@
       "custom": {
         "title": "This list is empty",
         "description": "Type a to-do and press Enter."
+      },
+      "all": {
+        "title": "No to-dos yet",
+        "description": "Every to-do from every list shows up here."
+      },
+      "completed": {
+        "title": "Nothing completed",
+        "description": "What you finish shows up here."
       }
     },
     "dueGroups": {
       "overdue": "Overdue",
       "today": "Today",
       "tomorrow": "Tomorrow",
+      "thisWeek": "This week",
       "later": "Later"
     },
     "completed": "Completed",

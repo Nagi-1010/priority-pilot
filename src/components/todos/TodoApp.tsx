@@ -172,6 +172,12 @@ export function TodoApp({ today, lists, todos, steps, projects, initialList }: P
           important: key === "important",
           my_day: key === "myday" ? today : null,
           due_date: key === "planned" ? today : null,
+          start_date: null,
+          remind_at: null,
+          repeat_unit: null,
+          repeat_every: 1,
+          repeat_days: null,
+          position: null,
           created_at: new Date().toISOString(),
         },
       });

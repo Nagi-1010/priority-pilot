@@ -802,7 +802,9 @@
       "myday": "يومي",
       "important": "مهم",
       "planned": "مخطط",
-      "tasks": "المهام"
+      "tasks": "المهام",
+      "all": "الكل",
+      "completed": "المنجزة"
     },
     "empty": {
       "myday": {
@@ -824,12 +826,21 @@
       "custom": {
         "title": "القائمة فارغة",
         "description": "اكتب مهمة واضغط Enter."
+      },
+      "all": {
+        "title": "لا مهام بعد",
+        "description": "كل مهامك من كل القوائم تظهر هنا."
+      },
+      "completed": {
+        "title": "لا مهام منجزة",
+        "description": "ما تنجزه يظهر هنا."
       }
     },
     "dueGroups": {
       "overdue": "متأخرة",
       "today": "اليوم",
       "tomorrow": "غدًا",
+      "thisWeek": "هذا الأسبوع",
       "later": "لاحقًا"
     },
     "completed": "المنجزة",
