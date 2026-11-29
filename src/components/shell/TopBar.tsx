@@ -11,7 +11,7 @@ import { UserMenu, UserMenuSkeleton } from "./UserMenu";
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md print:hidden">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <MobileNav />
         <div className="min-w-0 flex-1 md:flex-none md:basis-48 xl:basis-60">

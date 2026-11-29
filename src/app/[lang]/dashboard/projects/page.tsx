@@ -1,10 +1,11 @@
 import { getT, pageTitle } from "@/i18n/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, FolderKanban, Target } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, FolderKanban, Target } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { iconButtonClasses } from "@/components/ui/IconButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ProjectsGridSkeleton } from "@/components/shell/PageSkeletons";
 import { deadlineBadge } from "@/components/dashboard/ProjectProgress";
@@ -86,7 +87,17 @@ async function ProjectsContent() {
                     )}
                   </div>
                 </div>
-                <ProjectCardButtons project={project} taskCount={total} />
+                <div className="flex shrink-0 items-center">
+                  <Link
+                    href={`/dashboard/projects/report?project=${project.id}`}
+                    className={`${iconButtonClasses} size-8`}
+                    aria-label={t("report.open", { name: project.name })}
+                    title={t("report.title")}
+                  >
+                    <FileText className="size-4" aria-hidden="true" />
+                  </Link>
+                  <ProjectCardButtons project={project} taskCount={total} />
+                </div>
               </div>
 
               {project.goal && (
