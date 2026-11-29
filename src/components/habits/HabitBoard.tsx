@@ -40,7 +40,7 @@ export function HabitBoard({ habits, logs, today }: { habits: Habit[]; logs: Hab
 
   const days = weekDays(today, offset);
   const byHabit = logsByHabit(items);
-  const overall = overallWeekRate(habits, items, days);
+  const overall = overallWeekRate(habits, items, days, today);
   const todayCount = todayHabits(habits, items, today);
   const bestStreak = Math.max(0, ...habits.map((h) => streak(h, byHabit.get(h.id) ?? new Set(), today)));
 
@@ -158,7 +158,7 @@ export function HabitBoard({ habits, logs, today }: { habits: Habit[]; logs: Hab
                   {habits.map((h) => {
                     const done = byHabit.get(h.id) ?? new Set<string>();
                     const s = streak(h, done, today);
-                    const r = weekRate(h, done, days);
+                    const r = weekRate(h, done, days, today);
                     const color = swatch(h.color);
                     return (
                       <tr key={h.id} className="border-b border-line last:border-0 hover:bg-surface-muted/60">

@@ -6,6 +6,7 @@ import { PageTitle } from "./PageTitle";
 import { SearchField } from "./SearchField";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
+import { InstallAppButton } from "./InstallAppButton";
 import { BellLink, NotificationBell } from "./NotificationBell";
 import { UserMenu, UserMenuSkeleton } from "./UserMenu";
 
@@ -26,6 +27,7 @@ export function TopBar() {
           <Suspense fallback={<NewTaskButtonFallback />}>
             <NewTaskLauncher />
           </Suspense>
+          <InstallAppButton />
           <LanguageToggle />
           <ThemeToggle />
           <Suspense fallback={<BellLink />}>

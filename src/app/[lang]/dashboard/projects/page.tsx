@@ -1,9 +1,10 @@
 import { getT, pageTitle } from "@/i18n/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, FileText, FolderKanban, Target } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, FolderKanban, Sparkles, Target } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
+import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { iconButtonClasses } from "@/components/ui/IconButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -13,6 +14,7 @@ import { NewProjectButton, ProjectCardButtons } from "@/components/projects/Proj
 import { SeedButton } from "@/components/tasks/SeedButton";
 import { computeMetrics } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
+import { getReportedProjectIds } from "@/lib/reports/queries";
 
 export const generateMetadata = pageTitle("nav.projects");
 
@@ -33,7 +35,10 @@ export default async function ProjectsPage() {
 
 async function ProjectsContent() {
   const t = await getT();
-  const { tasks, projects, dependencies, today, loadError } = await getDashboardData();
+  const [{ tasks, projects, dependencies, today, loadError }, reported] = await Promise.all([
+    getDashboardData(),
+    getReportedProjectIds(),
+  ]);
   const progress = computeMetrics(tasks, projects, dependencies, today).projects;
   const openByProject = new Map<string, number>();
   for (const task of tasks) {
@@ -66,7 +71,7 @@ async function ProjectsContent() {
       {loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {progress.map(({ project, total, done, percent, daysLeft }) => {
-          const d = deadlineBadge(daysLeft);
+          const d = deadlineBadge(daysLeft, total > 0 && percent === 100);
           const open = openByProject.get(project.id) ?? 0;
           return (
             <li
@@ -120,6 +125,15 @@ async function ProjectsContent() {
                   label={t("projects.progressOf", { name: project.name })}
                   className="mt-2"
                 />
+                {total > 0 && percent === 100 && (
+                  <Link
+                    href={`/dashboard/projects/report?project=${project.id}`}
+                    className={`${buttonClasses("primary", true, "sm")} mt-4`}
+                  >
+                    <Sparkles className="size-4" aria-hidden="true" />
+                    {reported.has(project.id) ? t("report.ai.view") : t("report.ai.generate")}
+                  </Link>
+                )}
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 text-xs">
                   <span className="flex items-center gap-1.5 text-ink-subtle">
                     <CalendarDays className="size-3.5" aria-hidden="true" />

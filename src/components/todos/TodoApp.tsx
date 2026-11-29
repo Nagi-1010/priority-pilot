@@ -455,7 +455,7 @@ function ListNav({
 
   return (
     <nav aria-label={t("nav.todos")} className="min-w-0">
-      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
         {SMART.map((s) => item(s.key, t(s.label), s.icon))}
         {lists.length > 0 && <li aria-hidden="true" className="mx-1 w-px shrink-0 bg-line lg:mx-3 lg:my-2 lg:h-px lg:w-auto" />}
         {lists.map((l) => item(l.id, l.name, List))}

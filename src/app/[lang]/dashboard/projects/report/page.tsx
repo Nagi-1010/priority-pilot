@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { deadlineBadge } from "@/components/dashboard/ProjectProgress";
 import { PrintButton } from "@/components/report/PrintButton";
+import { ProjectAiReport } from "@/components/report/ProjectAiReport";
 import { TodaySkeleton } from "@/components/shell/PageSkeletons";
 import { Badge } from "@/components/ui/Badge";
 import { LogoMark } from "@/components/ui/Logo";
@@ -12,7 +13,8 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getT, pageTitle } from "@/i18n/server";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { conflictsForProject } from "@/lib/priority/conflicts";
-import { projectReport } from "@/lib/reports/project";
+import { isComplete, projectReport } from "@/lib/reports/project";
+import { getSavedProjectReport } from "@/lib/reports/queries";
 import { isUuid, STATUS_LABELS } from "@/lib/tasks/validation";
 
 export const generateMetadata = pageTitle("report.title");
@@ -34,13 +36,17 @@ async function ReportContent({ searchParams }: Pick<PageProps<"/[lang]/dashboard
   const sp = await searchParams;
   const id = (Array.isArray(sp.project) ? sp.project[0] : sp.project) ?? "";
   if (!isUuid(id)) notFound();
-  const [t, { today, tasks, projects, dependencies }] = await Promise.all([getT(), getDashboardData()]);
+  const [t, { today, tasks, projects, dependencies }, saved] = await Promise.all([
+    getT(),
+    getDashboardData(),
+    getSavedProjectReport(id),
+  ]);
   const project = projects.find((p) => p.id === id);
   if (!project) notFound();
 
   const r = projectReport(project.id, project.delivery_date, tasks, dependencies, today);
   const conflicts = conflictsForProject(tasks, dependencies, today, project.id);
-  const deadline = deadlineBadge(r.daysLeft);
+  const deadline = deadlineBadge(r.daysLeft, isComplete(r));
   const fileName = t("report.fileName", { name: project.name, date: today });
 
   const stats = [
@@ -88,6 +94,8 @@ async function ReportContent({ searchParams }: Pick<PageProps<"/[lang]/dashboard
             {deadline && <Badge tone={deadline.tone}>{t(deadline.label)}</Badge>}
           </div>
         </header>
+
+        <ProjectAiReport projectId={project.id} saved={saved} complete={isComplete(r)} />
 
         <section className="avoid-break space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

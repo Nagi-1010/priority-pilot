@@ -9,6 +9,8 @@ import { AI_FAILURE_MESSAGES } from "@/lib/ai/client";
 import { analyzeConflictsWithAi, type AiConflict } from "@/lib/ai/conflicts";
 import { explainPriority } from "@/lib/ai/explain";
 import { summarizeWeek } from "@/lib/ai/weekly";
+import { writeProjectReport } from "@/lib/ai/project";
+import { projectReport, projectStats } from "@/lib/reports/project";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { parseReportWeek, weeklyReport } from "@/lib/reports/weekly";
 import { conflictsForProject, toPanelConflict, type ConflictTask } from "@/lib/priority/conflicts";
@@ -17,6 +19,7 @@ import { isUuid } from "@/lib/tasks/validation";
 
 export type ExplainResult = { ok: true; reason: string } | { ok: false; message: string };
 export type SummaryResult = { ok: true; summary: string } | { ok: false; message: string };
+export type ProjectReportResult = { ok: true } | { ok: false; message: string };
 export type ConflictsResult =
   | { ok: true; conflicts: AiConflict[]; titles: Record<string, string> }
   | { ok: false; message: string };
@@ -120,4 +123,36 @@ export async function summarizeWeekAction(week?: unknown): Promise<SummaryResult
   if (loadError) return { ok: false, message: t(AI_FAILURE_MESSAGES.error) };
   const result = await summarizeWeek(weeklyReport(tasks, dependencies, today, parseReportWeek(week)), t);
   return result.ok ? { ok: true, summary: result.data } : { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
+}
+
+/**
+ * «جهّز تقرير المشروع» / «إعادة التوليد»: the app computes the numbers, Claude writes the text, and both are
+ * saved in project_reports (one per project). Failure → a calm notice; the computed report stays.
+ */
+export async function generateProjectReportAction(projectId: unknown): Promise<ProjectReportResult> {
+  const t = await getActionT();
+  if (typeof projectId !== "string" || !isUuid(projectId)) return { ok: false, message: t("actions.projectNotFound") };
+  const { user, today, tasks, projects, dependencies, loadError } = await getDashboardData(); // also checks the session
+  if (loadError) return { ok: false, message: t(AI_FAILURE_MESSAGES.error) };
+  const project = projects.find((p) => p.id === projectId);
+  if (!project) return { ok: false, message: t("actions.projectNotFound") };
+
+  const report = projectReport(project.id, project.delivery_date, tasks, dependencies, today);
+  const stats = projectStats(report, conflictsForProject(tasks, dependencies, today, project.id).length);
+  const result = await writeProjectReport(project, report, stats, today, t);
+  if (!result.ok) return { ok: false, message: t(AI_FAILURE_MESSAGES[result.reason]) };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("project_reports")
+    .upsert(
+      { project_id: project.id, user_id: user.id, locale: t.locale, summary: result.data, stats },
+      { onConflict: "project_id" },
+    );
+  if (error) {
+    console.error("[ai:project] save failed:", error.code, error.message);
+    return { ok: false, message: t("report.ai.saveFailed") };
+  }
+  refresh();
+  return { ok: true };
 }

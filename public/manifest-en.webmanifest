@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Priority Pilot",
+  "short_name": "Priority Pilot",
+  "description": "Rank your project's tasks by impact and deadline, and let AI explain why to start with this one first.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5246e5",
+  "theme_color": "#5246e5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

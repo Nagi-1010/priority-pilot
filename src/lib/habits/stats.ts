@@ -64,19 +64,19 @@ export type Rate = { done: number; due: number; percent: number };
 
 const rate = (done: number, due: number): Rate => ({ done, due, percent: due ? Math.round((done / due) * 100) : 0 });
 
-/** Weekly commitment: due days of the week done / due days of the week. */
-export function weekRate(habit: Pick<Habit, "days" | "since">, done: Set<string>, days: string[]): Rate {
-  const due = days.filter((d) => isDue(habit, d));
+/** Weekly commitment: due days done / due days so far (up to today; a past week counts whole). */
+export function weekRate(habit: Pick<Habit, "days" | "since">, done: Set<string>, days: string[], today: string): Rate {
+  const due = days.filter((d) => d <= today && isDue(habit, d));
   return rate(due.filter((d) => done.has(d)).length, due.length);
 }
 
 /** Same, over all habits. */
-export function overallWeekRate(habits: Habit[], logs: HabitLog[], days: string[]): Rate {
+export function overallWeekRate(habits: Habit[], logs: HabitLog[], days: string[], today: string): Rate {
   const byHabit = logsByHabit(logs);
   let done = 0;
   let due = 0;
   for (const h of habits) {
-    const r = weekRate(h, byHabit.get(h.id) ?? new Set(), days);
+    const r = weekRate(h, byHabit.get(h.id) ?? new Set(), days, today);
     done += r.done;
     due += r.due;
   }

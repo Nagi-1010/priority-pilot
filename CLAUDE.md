@@ -89,7 +89,7 @@ src/
     priority/, alerts/, tasks/, auth/, supabase/   # as before; all user-facing text is returned as `Msg`
     ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, AI_FAILURE_MESSAGES keys, replyLanguage),
                             # explain.ts, conflicts.ts, weekly.ts (summary for management)
-supabase/migrations/        # schema + RLS; 20261128000000_profile_preferences.sql (profiles.theme, profiles.locale) ✅ run
+supabase/migrations/        # schema + RLS; …profile_preferences ✅, …todos_habits ✅, …project_reports (08.2)
 supabase/scripts/           # one-off data fixes (seed_demo_mohammed.sql, reset_demo_dates.sql, …)
 docs/v2-plan.md             # the v2 plan (sessions 08.1–08.4) — read it first
 docs/demo-script.md         # live demo script (Arabic) + pre-demo checklist (still v1: update in 08.4)
@@ -186,7 +186,7 @@ private). **Deferred on purpose:** the user rotates the Claude API key the day b
   that week, overdue/critical stay "now"; `summarizeWeekAction(week)`), full review of every page (fixes listed in
   `docs/v2-plan.md` §1 «حالة 08.1»). 28 tests. **08.1 is done → next is 08.2.**
 
-**Session 08.2 — to-dos & habits** (see plan §2): tables `todo_lists`, `todos`, `todo_steps`, `habits`, `habit_logs`
+**Session 08.2 — to-dos & habits ✅** (plan §2, «حالة 08.2»: also project report PDF + Claude report in `project_reports`, weekly report PDF, PWA manifest + install button; routes `/dashboard/todos`, `/dashboard/habits`, `/dashboard/projects/report?project=`; pure logic in `lib/todos/lists.ts`, `lib/habits/stats.ts`, `lib/reports/project.ts`; print via `PrintButton` + `.report` print CSS; a dynamic `[id]` segment under /dashboard breaks the static shell (usePathname), so use search params). Original brief: tables `todo_lists`, `todos`, `todo_steps`, `habits`, `habit_logs`
 (additive migration, owner-only RLS), To Do–style lists (My Day, Important, Planned, custom), «انقلها إلى مشروع»,
 Notion-style weekly habit grid with streak + weekly rate; habit minutes count in «مهام اليوم» hours. Unhide the
 nav items (`hidden` in nav.ts). Demo data for محمد in a separate SQL file (no DELETE). Tests for streak/rate/hours.

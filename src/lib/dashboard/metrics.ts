@@ -69,6 +69,7 @@ export function computeMetrics(
     return { date, tasks: open.filter((t) => t.due_date === date) };
   });
 
+  const due = (p: ProjectProgress) => (p.total > 0 && p.percent === 100 ? Infinity : (p.daysLeft ?? Number.MAX_SAFE_INTEGER));
   const projectProgress = projects
     .map((project): ProjectProgress => {
       const own = tasks.filter((t) => t.project_id === project.id);
@@ -81,7 +82,8 @@ export function computeMetrics(
         daysLeft: project.delivery_date ? daysBetween(today, project.delivery_date) : null,
       };
     })
-    .sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
+    // Nearest deadline first; complete projects (all tasks done) go last.
+    .sort((a, b) => due(a) - due(b));
 
   return {
     totalCount: tasks.length,

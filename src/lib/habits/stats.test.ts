@@ -50,10 +50,14 @@ test("streak skips days the habit isn't due", () => {
   assert.equal(streak(habit({ days: WEEKDAYS }), done, TODAY), 5);
 });
 
-test("weekly rate = done due days / due days of the week", () => {
+test("weekly rate = done due days / due days so far", () => {
   const h = habit({ days: WEEKDAYS });
-  const r = weekRate(h, new Set(["2026-11-22", "2026-11-23", "2026-11-27"]), weekDays(TODAY)); // Friday isn't due
+  const r = weekRate(h, new Set(["2026-11-22", "2026-11-23", "2026-11-27"]), weekDays(TODAY), TODAY); // Friday isn't due
   assert.deepEqual(r, { done: 2, due: 5, percent: 40 });
+  // Monday: only Sunday and Monday count so far.
+  assert.deepEqual(weekRate(h, new Set(["2026-11-22"]), weekDays(TODAY), "2026-11-23"), { done: 1, due: 2, percent: 50 });
+  // A past week counts whole.
+  assert.equal(weekRate(h, new Set(), weekDays(TODAY, -1), TODAY).due, 5);
 });
 
 test("overall rate adds all habits; today's habits are counted", () => {
@@ -62,7 +66,7 @@ test("overall rate adds all habits; today's habits are counted", () => {
     { habit_id: "a", day: "2026-11-22" },
     { habit_id: "b", day: TODAY },
   ];
-  assert.deepEqual(overallWeekRate(habits, logs, weekDays(TODAY)), { done: 2, due: 8, percent: 25 });
+  assert.deepEqual(overallWeekRate(habits, logs, weekDays(TODAY), TODAY), { done: 2, due: 6, percent: 33 });
   assert.deepEqual(todayHabits(habits, logs, TODAY), { due: 2, done: 1 });
 });
 

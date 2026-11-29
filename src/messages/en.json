@@ -520,7 +520,8 @@
     "deadline": {
       "late": "{days} late",
       "today": "Due today",
-      "left": "{days} left"
+      "left": "{days} left",
+      "done": "Complete"
     },
     "edit": "Edit project",
     "delete": "Delete project",
@@ -660,7 +661,8 @@
       "completion": "Last week's completion",
       "dueDone": "{done} of {total} tasks due last week",
       "empty": "Nothing finished last week"
-    }
+    },
+    "fileName": "Weekly report {start} – {end}"
   },
   "notFound": {
     "title": "Page not found",
@@ -902,6 +904,21 @@
     "blocked": "Waiting on another task",
     "conflicts": "Conflicts",
     "doneTasks": "Done",
-    "footer": "Prepared with Priority Pilot — ranked by impact and deadline."
+    "footer": "Prepared with Priority Pilot — ranked by impact and deadline.",
+    "ai": {
+      "generate": "Prepare project report",
+      "regenerate": "Regenerate",
+      "view": "View project report",
+      "ready": "The report is ready",
+      "completeHint": "Project complete! Prepare its closing report for management.",
+      "by": "Written by Claude · {date}",
+      "otherLanguage": "Written in another language: regenerate to get it in the interface language.",
+      "saveFailed": "Claude wrote the report but it could not be saved. Please try again."
+    }
+  },
+  "pwa": {
+    "install": "Install app",
+    "installed": "App installed",
+    "iosHint": "On iPhone: tap Share, then Add to Home Screen."
   }
 }

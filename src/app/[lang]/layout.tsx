@@ -33,6 +33,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t("app.name"), template: `%s · ${t("app.name")}` },
     description: t("app.description"),
+    // Installable app (PWA): one manifest per language so the home-screen name matches the interface.
+    manifest: `/manifest-${t.locale}.webmanifest`,
+    appleWebApp: { capable: true, title: t("app.name"), statusBarStyle: "default" },
   };
 }
 

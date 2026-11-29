@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CircleCheck, Clock, Flame, Sparkles, type LucideIcon } from "lucide-react";
 import { TaskRow } from "@/components/dashboard/TaskRow";
 import { WeeklySummary } from "@/components/reports/WeeklySummary";
+import { PrintButton } from "@/components/report/PrintButton";
+import { LogoMark } from "@/components/ui/Logo";
 import { TodaySkeleton } from "@/components/shell/PageSkeletons";
 import { Alert } from "@/components/ui/Alert";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -64,7 +66,16 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
   const completion = last ? t("reports.last.completion") : t("reports.completion");
 
   return (
-    <>
+    <div className="report space-y-8">
+      {/* Print header (PDF): same look as «تقرير المشروع». */}
+      <div className="hidden items-center justify-between gap-3 border-b border-line pb-4 text-xs text-ink-muted print:flex">
+        <span className="inline-flex items-center gap-2 font-semibold text-brand-700">
+          <LogoMark className="size-5" />
+          {t("app.name")}
+        </span>
+        <span>{t("report.generatedOn", { date: { date: today, format: "long" } })}</span>
+      </div>
+
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink">{t("nav.weeklyReport")}</h1>
@@ -72,6 +83,7 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
             {t("reports.range", { start: { date: r.start, format: "short" }, end: { date: r.end, format: "short" } })}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
         <nav aria-label={t("reports.week.label")} className="inline-flex rounded-lg bg-surface-muted p-1 ring-1 ring-line">
           {REPORT_WEEKS.map((key) => {
             const active = key === week;
@@ -90,6 +102,10 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
             );
           })}
         </nav>
+        <PrintButton
+          fileName={t("reports.fileName", { start: { date: r.start, format: "short" }, end: { date: r.end, format: "short" } })}
+        />
+        </div>
       </header>
 
       {loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
@@ -124,7 +140,7 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
         </Card>
       )}
 
-      <Card aria-labelledby="summary-heading">
+      <Card aria-labelledby="summary-heading" className="print:not-has-[[data-summary]]:hidden">
         <CardHeader id="summary-heading" icon={Sparkles} title={t("reports.summaryTitle")} />
         <div className="px-5 pb-5">
           <WeeklySummary key={week} week={week} />
@@ -144,7 +160,7 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
           />
         ))}
       </div>
-    </>
+    </div>
   );
 
 }

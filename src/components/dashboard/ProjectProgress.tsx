@@ -10,7 +10,8 @@ import { msg, type Msg } from "@/i18n/translate";
 import { daysLabel } from "@/lib/dashboard/dates";
 import type { ProjectProgress as Progress } from "@/lib/dashboard/metrics";
 
-export function deadlineBadge(daysLeft: number | null): { label: Msg; tone: BadgeTone } | null {
+export function deadlineBadge(daysLeft: number | null, complete = false): { label: Msg; tone: BadgeTone } | null {
+  if (complete) return { label: msg("projects.deadline.done"), tone: "success" };
   if (daysLeft === null) return null;
   if (daysLeft < 0) return { label: msg("projects.deadline.late", { days: daysLabel(-daysLeft) }), tone: "danger" };
   if (daysLeft === 0) return { label: msg("projects.deadline.today"), tone: "danger" };
@@ -43,7 +44,7 @@ export async function ProjectProgress({ projects }: { projects: Progress[] }) {
         ) : (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {projects.map(({ project, total, done, percent, daysLeft }) => {
-              const d = deadlineBadge(daysLeft);
+              const d = deadlineBadge(daysLeft, total > 0 && percent === 100);
               return (
                 <li
                   key={project.id}

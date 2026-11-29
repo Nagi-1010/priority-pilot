@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "موجّه الأولويات",
+  "short_name": "موجّه الأولويات",
+  "description": "رتّب مهام مشروعك بالأثر والموعد، ودع الذكاء الاصطناعي يشرح لماذا تبدأ بهذه المهمة أولًا.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5246e5",
+  "theme_color": "#5246e5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

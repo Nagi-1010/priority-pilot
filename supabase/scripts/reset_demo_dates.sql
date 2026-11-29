@@ -108,7 +108,10 @@ begin
 
   select count(*) into n_extra
   from public.tasks t
-  where t.owner_id = uid and not exists (select 1 from demo_tasks d where d.title = t.title);
+  where t.owner_id = uid and not exists (select 1 from demo_tasks d where d.title = t.title)
+    -- مهام المشروع المكتمل (seed_demo_completed_project.sql) جزء من العرض، وليست إضافات تدريب.
+    and not exists (select 1 from public.projects p
+                    where p.id = t.project_id and p.name = 'تحديث الهوية البصرية للشركة');
   select count(*) into n_deps
   from public.task_dependencies dep join public.tasks t on t.id = dep.task_id
   where t.owner_id = uid;

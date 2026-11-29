@@ -46,24 +46,26 @@ export function WeeklySummary({ week }: { week: ReportWeek }) {
             <button
               type="button"
               onClick={() => navigator.clipboard.writeText(summary).then(() => toast(t("reports.copied")))}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+              className="print:hidden inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
             >
               <Copy className="size-3.5" aria-hidden="true" />
               {t("reports.copy")}
             </button>
           </div>
-          <p className="mt-2 text-sm leading-7 whitespace-pre-line text-ink">{summary}</p>
+          <p data-summary className="mt-2 text-sm leading-7 whitespace-pre-line text-ink">
+            {summary}
+          </p>
         </div>
       )}
 
       {notice && (
-        <p role="status" className="flex items-start gap-1.5 text-xs leading-5 text-ink-muted">
+        <p role="status" className="flex items-start gap-1.5 text-xs leading-5 text-ink-muted print:hidden">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {notice}
         </p>
       )}
 
-      <Button variant="secondary" size="sm" onClick={run} disabled={pending} aria-busy={pending}>
+      <Button variant="secondary" size="sm" className="print:hidden" onClick={run} disabled={pending} aria-busy={pending}>
         {pending ? <Spinner /> : <Sparkles className="size-4 text-violet-700" aria-hidden="true" />}
         {pending ? t("ai.analyzing") : summary ? t("reports.resummarize") : t("reports.summarize")}
       </Button>

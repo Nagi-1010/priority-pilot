@@ -28,3 +28,33 @@ export function projectReport(
     daysLeft: deliveryDate ? daysBetween(today, deliveryDate) : null,
   };
 }
+
+export type ProjectReport = ReturnType<typeof projectReport>;
+
+/** The numbers saved with Claude's text (`project_reports.stats`): computed here, never by Claude. */
+export type ProjectStats = {
+  total: number;
+  done: number;
+  percent: number;
+  overdue: number;
+  critical: number;
+  blocked: number;
+  conflicts: number;
+  daysLeft: number | null;
+};
+
+export function projectStats(r: ProjectReport, conflicts: number): ProjectStats {
+  return {
+    total: r.total,
+    done: r.done.length,
+    percent: r.percent,
+    overdue: r.overdue,
+    critical: r.critical,
+    blocked: r.blocked,
+    conflicts,
+    daysLeft: r.daysLeft,
+  };
+}
+
+/** Complete = has tasks and all of them are done (the «جهّز تقرير المشروع» button stands out). */
+export const isComplete = (r: Pick<ProjectReport, "total" | "percent">) => r.total > 0 && r.percent === 100;
