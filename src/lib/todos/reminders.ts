@@ -2,8 +2,15 @@
 
 export type RemindableTodo = { id: string; title: string; done: boolean; remind_at: string | null };
 
-/** `reminder:<id>:<instant>`; a new reminder time gives a new key, so it rings again. */
-export const reminderKey = (id: string, remindAt: string) => `reminder:${id}:${new Date(remindAt).toISOString()}`;
+/**
+ * `reminder:<id>:<minute>` (the minute in base 36, so the key also fits `dismissed_alerts`); a new
+ * reminder time gives a new key, so it rings again.
+ */
+export const reminderKey = (id: string, remindAt: string) =>
+  `reminder:${id}:${Math.floor(Date.parse(remindAt) / 60_000).toString(36)}`;
+
+/** The instant (ms) a reminder key is for; NaN when it is not a reminder key. */
+export const reminderKeyTime = (key: string) => parseInt(key.split(":")[2] ?? "", 36) * 60_000;
 
 /** Open to-dos whose reminder time has come and that were not dismissed, latest first. */
 export function dueReminders<T extends RemindableTodo>(todos: T[], now: Date, dismissed: Set<string>): T[] {
@@ -33,6 +40,7 @@ export type KeyStore = Pick<Storage, "getItem" | "setItem">;
  * open in two tabs notifies once. The caller holds a Web Lock around it to close the tiny race.
  */
 export function claimReminder(store: KeyStore, key: string): boolean {
+  if (!key.startsWith("reminder:")) return false;
   const slot = `pp-reminded:${key}`;
   if (store.getItem(slot)) return false;
   store.setItem(slot, "1");

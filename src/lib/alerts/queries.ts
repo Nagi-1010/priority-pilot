@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardData } from "@/lib/dashboard/queries";
-import { attentionCount, computeAlerts, visibleAlerts } from "./alerts";
+import { attentionCount, computeAlerts, reminderAlerts, visibleAlerts } from "./alerts";
 
 /**
  * Rule-based alerts for the signed-in user minus the ones marked «تمت المراجعة».
@@ -11,11 +11,20 @@ import { attentionCount, computeAlerts, visibleAlerts } from "./alerts";
 export const getAlerts = cache(async () => {
   const { today, tasks, dependencies, loadError } = await getDashboardData();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("dismissed_alerts").select("alert_key");
+  const [{ data, error }, reminders] = await Promise.all([
+    supabase.from("dismissed_alerts").select("alert_key"),
+    // Open to-dos whose reminder time has come (RLS: own rows only).
+    supabase
+      .from("todos")
+      .select("id, title, done, remind_at")
+      .eq("done", false)
+      .lte("remind_at", new Date().toISOString()),
+  ]);
+  if (reminders.error) console.error("[alerts] reminders query failed:", reminders.error.message);
   // A missing table (migration not run yet) just means nothing is dismissed.
   if (error) console.error("[alerts] dismissed_alerts query failed:", error.message);
 
-  const all = computeAlerts(tasks, dependencies, today);
+  const all = [...reminderAlerts(reminders.data ?? [], new Date()), ...computeAlerts(tasks, dependencies, today)];
   const visible = visibleAlerts(all, (data ?? []).map((r) => r.alert_key as string));
   return {
     today,

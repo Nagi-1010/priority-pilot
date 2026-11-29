@@ -8,7 +8,7 @@ import { getTodosData } from "@/lib/todos/queries";
 
 export const generateMetadata = pageTitle("nav.todos");
 
-/** «قائمة المهام»: personal to-dos (Microsoft To Do style), apart from project tasks. ?list=myday|important|planned|tasks|<id> */
+/** «قائمة المهام»: personal to-dos (Microsoft To Do style), apart from project tasks. ?list=myday|important|planned|all|completed|tasks|<id>, ?todo=<id> opens its panel */
 export default function TodosPage({ searchParams }: PageProps<"/[lang]/dashboard/todos">) {
   return (
     <div className="animate-fade-in space-y-8">
@@ -24,11 +24,16 @@ async function TodosContent({ searchParams }: Pick<PageProps<"/[lang]/dashboard/
   const raw = (Array.isArray(sp.list) ? sp.list[0] : sp.list) ?? "";
   const [t, data] = await Promise.all([getT(), getTodosData()]);
   const initialList = isSmartList(raw) || data.lists.some((l) => l.id === raw) ? raw : "myday";
+  const rawTodo = (Array.isArray(sp.todo) ? sp.todo[0] : sp.todo) ?? "";
+  const initialSelected = data.todos.some((x) => x.id === rawTodo) ? rawTodo : null;
 
   return (
     <>
       {data.loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
       <TodoApp
+        // A new ?list= / ?todo= (e.g. a reminder clicked while this page is open) starts fresh.
+        key={`${initialList}:${initialSelected ?? ""}`}
+        initialSelected={initialSelected}
         today={data.today}
         lists={data.lists}
         todos={data.todos}

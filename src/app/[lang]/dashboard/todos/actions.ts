@@ -348,3 +348,37 @@ export async function moveTodoToProject(
   refresh();
   return {};
 }
+
+// ── Reminders (polled by the open app) ──────────────────────────────────────
+
+export type UpcomingReminder = { id: string; title: string; remind_at: string };
+
+/** How far back a reminder still rings when the app opens late, and how far ahead timers are set. */
+const RING_LATE_MS = 15 * 60_000;
+const LOOK_AHEAD_MS = 26 * 3_600_000;
+
+/**
+ * Open to-dos whose reminder rings from 15 minutes ago to 26 hours ahead. Signed out → [] (it is
+ * polled in the background, so it never redirects).
+ */
+export async function upcomingReminders(): Promise<UpcomingReminder[]> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+  const now = Date.now();
+  const { data, error } = await supabase
+    .from("todos")
+    .select("id, title, remind_at")
+    .eq("done", false)
+    .gte("remind_at", new Date(now - RING_LATE_MS).toISOString())
+    .lte("remind_at", new Date(now + LOOK_AHEAD_MS).toISOString())
+    .order("remind_at")
+    .limit(50);
+  if (error) {
+    console.error("[todos] reminders query failed:", error.message);
+    return [];
+  }
+  return (data ?? []) as UpcomingReminder[];
+}

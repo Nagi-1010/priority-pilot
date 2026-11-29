@@ -1,10 +1,11 @@
 import { Suspense } from "react";
-import { Calculator, GitMerge, Languages, Palette, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { Calculator, GitMerge, Languages, Palette, ShieldCheck, Sparkles, UserRound, BellRing } from "lucide-react";
 import { LanguageChoice } from "@/components/shell/LanguageToggle";
 import { ThemeChoice } from "@/components/shell/ThemeToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { EnableNotifications } from "@/components/todos/EnableNotifications";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getT, pageTitle } from "@/i18n/server";
@@ -65,6 +66,14 @@ export default async function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <Card aria-labelledby="notifications-heading">
+        <CardHeader id="notifications-heading" icon={BellRing} title={t("todos.notifications.title")} />
+        <div className="space-y-3 px-5 pb-5">
+          <p className="text-sm leading-6 text-ink-muted">{t("todos.notifications.hint")}</p>
+          <EnableNotifications />
+        </div>
+      </Card>
 
       <Card aria-labelledby="rules-heading">
         <CardHeader

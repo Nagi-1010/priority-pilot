@@ -1,9 +1,10 @@
 import type { MessageKey } from "@/i18n/translate";
-import { CalendarClock, Clock, GitPullRequestArrow, Hourglass, Link2Off, type LucideIcon } from "lucide-react";
+import { BellRing, CalendarClock, Clock, GitPullRequestArrow, Hourglass, Link2Off, type LucideIcon } from "lucide-react";
 import type { BadgeTone } from "@/components/ui/Badge";
 import type { AlertSeverity, AlertType } from "@/lib/alerts/alerts";
 
 export const ALERT_ICONS: Record<AlertType, LucideIcon> = {
+  reminder: BellRing,
   overdue: Clock,
   due_today: CalendarClock,
   due_soon: Hourglass,

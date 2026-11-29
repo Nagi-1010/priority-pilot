@@ -1,5 +1,6 @@
 import { msg, type Msg } from "@/i18n/translate";
-import { daysBetween, relativeDueLabel } from "@/lib/dashboard/dates";
+import { daysBetween, relativeDueLabel, todayISO } from "@/lib/dashboard/dates";
+import { dueReminders, reminderKey, type RemindableTodo } from "@/lib/todos/reminders";
 import { detectConflicts, SEVERITY_ORDER, type Conflict, type ConflictTask, type Severity } from "@/lib/priority/conflicts";
 import type { DependencyRow } from "@/lib/priority/score";
 
@@ -9,7 +10,7 @@ import type { DependencyRow } from "@/lib/priority/score";
  * date in it changes (e.g. the task is rescheduled), which makes a new key.
  */
 
-export const ALERT_TYPES = ["overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
+export const ALERT_TYPES = ["reminder", "overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
 export type AlertType = (typeof ALERT_TYPES)[number];
 export type AlertSeverity = Severity;
 
@@ -137,6 +138,26 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
       (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
   );
 }
+
+/**
+ * A to-do reminder whose time has come (open to-dos only): high, so the bell counts it, and keyed
+ * by the reminder time so a new time rings again. Latest first.
+ */
+export function reminderAlerts(todos: RemindableTodo[], now: Date): TaskAlert[] {
+  return dueReminders(todos, now, new Set()).map((t) => ({
+    key: reminderKey(t.id, t.remind_at!),
+    type: "reminder" as const,
+    severity: "high" as const,
+    message: msg("alerts.messages.reminder", { task: t.title }),
+    task_id: t.id,
+    task_title: t.title,
+    href: todoHref(t.id),
+    date: todayISO(new Date(t.remind_at!)),
+  }));
+}
+
+/** Opens the to-do's detail panel («الكل» shows every to-do). */
+export const todoHref = (id: string) => `/dashboard/todos?list=all&todo=${id}`;
 
 /** Alerts the user hasn't marked «تمت المراجعة». */
 export function visibleAlerts(alerts: TaskAlert[], dismissed: Iterable<string>): TaskAlert[] {

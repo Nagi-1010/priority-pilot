@@ -119,6 +119,7 @@
   },
   "alerts": {
     "types": {
+      "reminder": "Reminder",
       "overdue": "Overdue task",
       "due_today": "Due today",
       "due_soon": "Due within 48 hours",
@@ -143,7 +144,8 @@
       "blockedMore": {
         "one": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and 1 more task.",
         "other": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and {count} more tasks."
-      }
+      },
+      "reminder": "Reminder: “{task}”"
     },
     "headings": {
       "high": "High severity",
@@ -921,7 +923,21 @@
     },
     "added": "To-do added",
     "createdOn": "Created {date}",
-    "closePanel": "Close details"
+    "closePanel": "Close details",
+    "reminder": {
+      "toast": "Reminder: “{title}”",
+      "open": "Open",
+      "notificationTitle": "Reminder — Priority Pilot"
+    },
+    "notifications": {
+      "enable": "Turn on notifications",
+      "enabled": "Notifications are on. Reminders reach you while the app is open.",
+      "on": "Notifications are on in this browser.",
+      "blocked": "Notifications are blocked. Allow them in the browser’s site settings.",
+      "unsupported": "This browser doesn’t support notifications. Reminders still show in the bell and in the app.",
+      "title": "Notifications",
+      "hint": "To-do reminders show in the bell, as an in-app message and as a browser notification while the app is open or installed."
+    }
   },
   "habits": {
     "new": "New habit",

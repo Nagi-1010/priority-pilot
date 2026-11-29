@@ -93,6 +93,15 @@
 - **بيانات العرض (لمحمد فقط، بلا حذف):** `seed_demo_todos_habits.sql` ✅ و`seed_demo_completed_project.sql` (مشروع «تحديث الهوية البصرية للشركة» مكتمل بتقرير جاهز)، وضبط التواريخ: `reset_demo_todos_habits.sql`.
 - الفحوص: lint، و43 اختبارًا، وbuild. وصور للمهام والعادات (1440 وجوال، باللغتين، داكن) وللتقريرين.
 
+### لاحقًا: إشعارات التذكير والتطبيق مغلق (غير مبني الآن)
+الآن تعمل التذكيرات فقط والتطبيق مفتوح (تبويب أو تطبيق مثبّت): الجرس، ورسالة داخل التطبيق، وإشعار المتصفح (`ReminderWatcher`). لإيصالها والتطبيق مغلق يلزم:
+1. **Service Worker** (`public/sw.js`) يُسجَّل من التطبيق، ويستقبل حدث `push` فيعرض `showNotification`، و`notificationclick` يفتح `/dashboard/todos?list=all&todo=<id>`. (يحلّ أيضًا مشكلة أندرويد التي لا تسمح بـ `new Notification` خارج Service Worker.)
+2. **مفاتيح VAPID**: عام (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`) وخاص (`VAPID_PRIVATE_KEY`، في Vercel فقط).
+3. **جدول اشتراكات** (migration إضافية): `push_subscriptions(id, user_id, endpoint unique, p256dh, auth, user_agent, created_at)` مع RLS للمالك، ويُحذف الاشتراك عند رد 404/410.
+4. **مُرسِل مجدول** كل دقيقة: Supabase Cron (`pg_cron` + Edge Function) أو Vercel Cron (الخطة المجانية مرة يوميًا فقط، فالأنسب Supabase). يختار التذكيرات المستحقة غير المرسلة ويرسلها بمكتبة `web-push`، ويسجّل الإرسال (عمود `reminded_at` أو جدول `sent_reminders`) حتى لا يتكرر، ويتجاهلها `ReminderWatcher` إن أُرسلت.
+5. **iPhone**: Web Push يعمل فقط للتطبيق المثبّت على الشاشة الرئيسية (iOS 16.4+).
+6. الأمان: المفتاح الخاص ومفتاح `service_role` في الخادم فقط، ونص الإشعار عنوان المهمة فقط.
+
 ## 3. الجلسة 08.3 — مشاركة المشاريع (المحادثة والملفات)
 **أخطر جلسة أمنيًا.** ابدأ بعرض التصميم (الجداول + سياسات RLS) على MECO قبل أي كود.
 

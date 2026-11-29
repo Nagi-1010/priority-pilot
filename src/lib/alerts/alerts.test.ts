@@ -180,3 +180,22 @@ test("count labels use the right plural form in both languages", () => {
   assert.deepEqual([1, 2, 3, 10, 11].map((n) => count(ar, n)), ["تنبيه واحد", "تنبيهان", "3 تنبيهات", "10 تنبيهات", "11 تنبيهًا"]);
   assert.deepEqual([1, 2, 11].map((n) => count(en, n)), ["1 alert", "2 alerts", "11 alerts"]);
 });
+
+test("to-do reminders whose time has come are high alerts that open the to-do", async () => {
+  const { reminderAlerts } = await import("./alerts");
+  const now = new Date("2026-11-26T10:00:00Z");
+  const alerts = reminderAlerts(
+    [
+      { id: "11111111-1111-1111-1111-111111111111", title: "اتصل", done: false, remind_at: "2026-11-26T09:59:00Z" },
+      { id: "22222222-2222-2222-2222-222222222222", title: "later", done: false, remind_at: "2026-11-26T10:30:00Z" },
+      { id: "33333333-3333-3333-3333-333333333333", title: "done", done: true, remind_at: "2026-11-26T09:00:00Z" },
+    ],
+    now,
+  );
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].type, "reminder");
+  assert.equal(alerts[0].severity, "high");
+  assert.equal(alerts[0].href, "/dashboard/todos?list=all&todo=11111111-1111-1111-1111-111111111111");
+  // Fits the dismissed_alerts key check: type:uuid:[0-9a-z~#-]
+  assert.match(alerts[0].key, /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/);
+});

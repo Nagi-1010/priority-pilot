@@ -57,7 +57,9 @@ import { QuickAdd, type QuickAddOptions } from "./QuickAdd";
 import { Suggestions } from "./Suggestions";
 import { TodoDetail } from "./TodoDetail";
 import { TodoRow } from "./TodoRow";
+import { remindersChanged } from "./ReminderWatcher";
 import { useReorder } from "./useReorder";
+import { EnableNotifications } from "./EnableNotifications";
 import { defaultSort, useSort } from "./useSort";
 
 type TodoAction =
@@ -85,15 +87,17 @@ type Props = {
   steps: TodoStep[];
   projects: { id: string; name: string }[];
   initialList: string;
+  /** Open this to-do's panel first (a reminder link: ?todo=). */
+  initialSelected?: string | null;
 };
 
 const isTmp = (id: string) => id.startsWith("tmp-");
 
-export function TodoApp({ today, lists: serverLists, todos, steps, projects, initialList }: Props) {
+export function TodoApp({ today, lists: serverLists, todos, steps, projects, initialList, initialSelected = null }: Props) {
   const t = useT();
   const w = useWhen(today);
   const [listKey, setListKey] = useState(initialList);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelected);
   const [completing, setCompleting] = useState<string[]>([]);
   const [showDone, setShowDone] = useState(true);
   const [renaming, setRenaming] = useState(false);
@@ -149,6 +153,8 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
     startTransition(async () => {
       const r = await action();
       if (r.error) toast(t(r.error), "error");
+      // Reminder times may have changed (set, moved, done, deleted): re-arm the timers.
+      else remindersChanged();
     });
   }
 
@@ -306,6 +312,7 @@ export function TodoApp({ today, lists: serverLists, todos, steps, projects, ini
             {key === "myday" && <p className="mt-1 text-sm text-ink-muted">{t.date(today, "long")}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            <EnableNotifications compact />
             {key === "myday" && (
               <button
                 type="button"
