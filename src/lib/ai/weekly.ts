@@ -17,13 +17,14 @@ export function buildWeeklyPrompt(report: WeeklyReport): string {
       .slice(0, REPORT_LIST_LIMIT)
       .map((x) => x.title)
       .join("; ") || "none";
+  const week = report.week === "last" ? "last week" : "this week";
   return [
-    `Week: ${report.start} → ${report.end}`,
+    `Week: ${report.start} → ${report.end} (${week})`,
     `<data>`,
-    `Done this week: ${report.done.length} (${titles(report.done)})`,
+    `Done ${week}: ${report.done.length} (${titles(report.done)})`,
     `Overdue now: ${report.overdue.length} (${titles(report.overdue)})`,
     `Critical open: ${report.critical.length} (${titles(report.critical)})`,
-    `Due this week: ${report.dueThisWeek.total}, done ${report.dueThisWeek.done}` +
+    `Due ${week}: ${report.dueThisWeek.total}, done ${report.dueThisWeek.done}` +
       (report.dueThisWeek.percent === null ? "" : ` (${report.dueThisWeek.percent}%)`),
     `Open tasks in total: ${report.openCount}`,
     `</data>`,

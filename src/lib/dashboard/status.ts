@@ -28,14 +28,19 @@ export function taskStatusGroups(
   const scored = withPriority(tasks, deps, today);
   const open = scored.filter((t) => t.status !== "done").sort(byPriority);
   const { start, end } = weekRange(today);
-  const doneDay = (t: DashboardTask) => todayISO(new Date(t.updated_at));
 
   return {
     overdue: open.filter((t) => t.due_date !== null && t.due_date < today),
     today: open.filter((t) => t.due_date === today),
     critical: open.filter((t) => t.priority.level === "critical"),
-    done: scored
-      .filter((t) => t.status === "done" && doneDay(t) >= start && doneDay(t) <= end)
-      .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+    done: doneBetween(scored, start, end),
   };
+}
+
+/** Done tasks whose last update (Asia/Riyadh day) falls in start…end, most recent first. */
+export function doneBetween(scored: ScoredTask[], start: string, end: string): ScoredTask[] {
+  const doneDay = (t: DashboardTask) => todayISO(new Date(t.updated_at));
+  return scored
+    .filter((t) => t.status === "done" && doneDay(t) >= start && doneDay(t) <= end)
+    .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
 }

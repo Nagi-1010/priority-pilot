@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { toast } from "@/components/ui/Toast";
 import { useT } from "@/i18n/client";
+import type { ReportWeek } from "@/lib/reports/weekly";
 
 /** «لخّص بالذكاء الاصطناعي»: Claude writes a short summary for management, only on click. */
-export function WeeklySummary() {
+export function WeeklySummary({ week }: { week: ReportWeek }) {
   const t = useT();
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
@@ -22,7 +23,7 @@ export function WeeklySummary() {
     setNotice(undefined);
     startTransition(async () => {
       try {
-        const res = await summarizeWeekAction();
+        const res = await summarizeWeekAction(week);
         if (res.ok) setSummary(res.summary);
         else setNotice(res.message);
       } catch {

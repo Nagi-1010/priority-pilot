@@ -648,7 +648,18 @@
     "summarize": "Summarize with AI",
     "resummarize": "Summarize again",
     "copy": "Copy",
-    "copied": "Summary copied"
+    "copied": "Summary copied",
+    "week": {
+      "label": "Week",
+      "this": "This week",
+      "last": "Last week"
+    },
+    "last": {
+      "done": "Done last week",
+      "completion": "Last week's completion",
+      "dueDone": "{done} of {total} tasks due last week",
+      "empty": "Nothing finished last week"
+    }
   },
   "notFound": {
     "title": "Page not found",
