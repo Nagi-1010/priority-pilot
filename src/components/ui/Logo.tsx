@@ -1,17 +1,35 @@
 "use client";
 
 import { useT } from "@/i18n/client";
-/** Brand mark: three stacked bars of decreasing priority. */
+
+/** Brand mark «القائمة الصاعدة»: bars of decreasing priority with a rising arrow. Mirrored in RTL. */
+export function LogoMark({ className = "size-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={`${className} rtl:-scale-x-100`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="10" y="12" width="28" height="9" rx="4.5" fill="currentColor" />
+      <rect x="10" y="28" width="22" height="9" rx="4.5" />
+      <rect x="10" y="44" width="16" height="9" rx="4.5" />
+      <path d="M50 50V14" />
+      <path d="M43 21l7-7 7 7" />
+    </svg>
+  );
+}
+
 export function Logo({ showName = true }: { showName?: boolean }) {
   const t = useT();
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-on-brand shadow-sm">
-        <svg viewBox="0 0 20 20" className="size-4.5" fill="currentColor" aria-hidden="true">
-          <rect x="3" y="3.5" width="14" height="3" rx="1.5" />
-          <rect x="3" y="8.5" width="10" height="3" rx="1.5" opacity="0.8" />
-          <rect x="3" y="13.5" width="6" height="3" rx="1.5" opacity="0.6" />
-        </svg>
+      <span className="grid size-8 place-items-center text-brand-700">
+        <LogoMark />
       </span>
       {showName && <span className="text-base font-semibold tracking-tight text-ink">{t("app.name")}</span>}
     </span>
