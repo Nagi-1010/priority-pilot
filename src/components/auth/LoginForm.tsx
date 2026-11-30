@@ -1,7 +1,8 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useActionState } from "react";
-import { login, type LoginState } from "@/app/(auth)/actions";
+import { login, type LoginState } from "@/app/[lang]/(auth)/actions";
 import { readLoginForm, validateLogin } from "@/lib/auth/validation";
 import { Alert } from "@/components/ui/Alert";
 import { Input } from "@/components/ui/Input";
@@ -11,6 +12,7 @@ import { useClientValidation } from "./useClientValidation";
 const initialState: LoginState = {};
 
 export function LoginForm() {
+  const t = useT();
   const [state, formAction] = useActionState(login, initialState);
   const { clientErrors, onSubmit, onInput } = useClientValidation((formData) =>
     validateLogin(readLoginForm(formData)),
@@ -19,12 +21,12 @@ export function LoginForm() {
 
   return (
     <form action={formAction} onSubmit={onSubmit} onInput={onInput} noValidate className="space-y-5">
-      {state.error && !clientErrors && <Alert tone="error">{state.error}</Alert>}
+      {state.error && !clientErrors && <Alert tone="error">{t(state.error)}</Alert>}
 
       <Input
         name="email"
         type="email"
-        label="البريد الإلكتروني"
+        label={t("auth.fields.email")}
         placeholder="name@company.com"
         autoComplete="email"
         ltr
@@ -34,15 +36,15 @@ export function LoginForm() {
       <Input
         name="password"
         type="password"
-        label="كلمة المرور"
+        label={t("auth.fields.password")}
         placeholder="••••••••"
         autoComplete="current-password"
         ltr
         error={errors.password}
       />
 
-      <SubmitButton fullWidth pendingText="جارٍ تسجيل الدخول…">
-        تسجيل الدخول
+      <SubmitButton fullWidth pendingText={t("auth.login.pending")}>
+        {t("auth.login.submit")}
       </SubmitButton>
     </form>
   );

@@ -1,4 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { Locale } from "@/i18n/config";
+import type { MessageKey } from "@/i18n/translate";
 
 /**
  * Server-only Claude client. Import this only from Server Actions / Server Components:
@@ -21,13 +23,18 @@ export function getAnthropic(): Anthropic | null {
 export type AiFailure = "no_key" | "timeout" | "error" | "invalid";
 export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: AiFailure };
 
-/** Gentle Arabic notice shown next to the deterministic fallback. */
-export const AI_FAILURE_MESSAGES: Record<AiFailure, string> = {
-  no_key: "الذكاء الاصطناعي غير مفعّل بعد (لا يوجد مفتاح Claude). إليك التحليل المحسوب تلقائيًا.",
-  timeout: "استغرق Claude وقتًا أطول من المعتاد. إليك التحليل المحسوب تلقائيًا، وجرّب مرة أخرى لاحقًا.",
-  error: "تعذّر الوصول إلى Claude الآن. إليك التحليل المحسوب تلقائيًا، وجرّب مرة أخرى بعد قليل.",
-  invalid: "لم يصل رد صالح من Claude هذه المرة. إليك التحليل المحسوب تلقائيًا.",
+/** Gentle notice shown next to the deterministic fallback (`ai.failure.*`, translated where shown). */
+export const AI_FAILURE_MESSAGES: Record<AiFailure, MessageKey> = {
+  no_key: "ai.failure.no_key",
+  timeout: "ai.failure.timeout",
+  error: "ai.failure.error",
+  invalid: "ai.failure.invalid",
 };
+
+/** The language Claude must answer in. */
+export function replyLanguage(locale: Locale): string {
+  return locale === "ar" ? "simple Modern Standard Arabic" : "plain, simple English";
+}
 
 /** Maps a thrown SDK error to a failure reason (logged server-side, never shown raw). */
 export function failureOf(error: unknown, label: string): AiFailure {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -8,8 +9,9 @@ import { Spinner } from "@/components/ui/Spinner";
 import type { ProjectOption } from "@/lib/tasks/queries";
 import { STATUS_LABELS, TASK_STATUSES } from "@/lib/tasks/validation";
 
-/** Search + project/status filters and sort for "كل المهام". State lives in the URL (?q, ?project, ?status, ?sort). */
+/** Search + project/status filters and sort for «كل المهام». State lives in the URL (?q, ?project, ?status, ?sort). */
 export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -51,55 +53,56 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
           name="q"
           type="search"
           defaultValue={q}
-          aria-label="بحث في المهام"
-          placeholder="ابحث بالعنوان أو الوصف أو المسؤول… ثم Enter"
+          aria-label={t("tasks.filters.search")}
+          placeholder={t("tasks.filters.searchPlaceholder")}
           className="h-9 w-full rounded-lg border border-line bg-surface ps-9 pe-3 text-sm text-ink shadow-sm transition-colors outline-none placeholder:text-ink-subtle hover:border-line-strong focus:border-brand-500 focus:ring-3 focus:ring-brand-100"
         />
       </form>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 sm:w-48 sm:flex-none">
+      {/* Phones: project on its own row, status + sort side by side (long English labels stay readable). */}
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div className="w-full sm:w-48">
           <Select
             name="project"
-            aria-label="تصفية حسب المشروع"
+            aria-label={t("tasks.filters.byProject")}
             size="sm"
             value={project}
             onChange={(e) => update({ project: e.target.value })}
           >
-            <option value="">كل المشاريع</option>
+            <option value="">{t("tasks.filters.allProjects")}</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-            <option value="none">بدون مشروع</option>
+            <option value="none">{t("tasks.filters.noProject")}</option>
           </Select>
         </div>
-        <div className="flex-1 sm:w-40 sm:flex-none">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <Select
             name="status"
-            aria-label="تصفية حسب الحالة"
+            aria-label={t("tasks.filters.byStatus")}
             size="sm"
             value={status}
             onChange={(e) => update({ status: e.target.value })}
           >
-            <option value="">كل الحالات</option>
+            <option value="">{t("tasks.filters.allStatuses")}</option>
             {TASK_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {STATUS_LABELS[s]}
+                {t(STATUS_LABELS[s])}
               </option>
             ))}
           </Select>
         </div>
-        <div className="flex-1 sm:w-40 sm:flex-none">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <Select
             name="sort"
-            aria-label="ترتيب المهام"
+            aria-label={t("tasks.filters.sort")}
             size="sm"
             value={sort}
             onChange={(e) => update({ sort: e.target.value })}
           >
-            <option value="">الأعلى أولوية</option>
-            <option value="due">الأقرب موعدًا</option>
+            <option value="">{t("tasks.filters.sortPriority")}</option>
+            <option value="due">{t("tasks.filters.sortDue")}</option>
           </Select>
         </div>
         {pending ? (
@@ -114,7 +117,7 @@ export function TaskFilters({ projects }: { projects: ProjectOption[] }) {
               className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-ink-muted hover:bg-canvas hover:text-ink"
             >
               <X className="size-3.5" aria-hidden="true" />
-              مسح
+              {t("tasks.filters.clear")}
             </button>
           )
         )}

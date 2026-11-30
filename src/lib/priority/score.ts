@@ -1,4 +1,5 @@
-import { daysBetween, relativeDueLabel } from "@/lib/dashboard/dates";
+import { msg, type Msg } from "@/i18n/translate";
+import { daysBetween, daysLabel } from "@/lib/dashboard/dates";
 
 /**
  * Priority score (0–100) for one task. Pure: no I/O, same input → same output.
@@ -19,10 +20,12 @@ export const OPEN_DEPENDENCY_PENALTY = 25;
 /** Lower bounds (inclusive) for each level. */
 export const LEVEL_THRESHOLDS = { critical: 70, high: 50, medium: 30 } as const;
 
-export type PriorityLevel = "حرجة" | "عالية" | "متوسطة" | "منخفضة";
+export const PRIORITY_LEVELS = ["critical", "high", "medium", "low"] as const;
+/** Shown as حرجة / عالية / متوسطة / منخفضة (`priority.levels.*`). */
+export type PriorityLevel = (typeof PRIORITY_LEVELS)[number];
 export type Urgency = keyof typeof URGENCY_POINTS;
 
-/** Points each factor contributed (before clamping to 0–100). Sent to Claude for "لماذا أولًا؟". */
+/** Points each factor contributed (before clamping to 0–100). Sent to Claude for "why first?". */
 export type ScoreBreakdown = {
   impact: number;
   urgency: number;
@@ -32,7 +35,7 @@ export type ScoreBreakdown = {
   dependencyPenalty: number;
 };
 
-export type PriorityResult = { score: number; level: PriorityLevel; reasons: string[]; breakdown: ScoreBreakdown };
+export type PriorityResult = { score: number; level: PriorityLevel; reasons: Msg[]; breakdown: ScoreBreakdown };
 
 export type ScoreInput = {
   impact: number;
@@ -51,17 +54,20 @@ export function urgencyOf(due: string | null, today: string): Urgency {
 }
 
 export function levelOf(score: number): PriorityLevel {
-  if (score >= LEVEL_THRESHOLDS.critical) return "حرجة";
-  if (score >= LEVEL_THRESHOLDS.high) return "عالية";
-  if (score >= LEVEL_THRESHOLDS.medium) return "متوسطة";
-  return "منخفضة";
+  if (score >= LEVEL_THRESHOLDS.critical) return "critical";
+  if (score >= LEVEL_THRESHOLDS.high) return "high";
+  if (score >= LEVEL_THRESHOLDS.medium) return "medium";
+  return "low";
 }
 
-function urgencyReason(urgency: Urgency, due: string | null, today: string): string | null {
+function urgencyReason(urgency: Urgency, due: string | null, today: string): Msg | null {
   if (!due) return null;
-  if (urgency === "overdue") return relativeDueLabel(due, today); // "متأخرة يومين"
-  if (urgency === "today") return "مستحقة اليوم";
-  if (urgency === "week") return `مستحقة ${relativeDueLabel(due, today)}`; // "مستحقة غدًا"
+  const diff = daysBetween(today, due);
+  if (urgency === "overdue") return msg("priority.reasons.overdue", { days: daysLabel(-diff) }); // "متأخرة يومين"
+  if (urgency === "today") return msg("priority.reasons.dueToday");
+  if (urgency === "week") {
+    return diff === 1 ? msg("priority.reasons.dueTomorrow") : msg("priority.reasons.dueIn", { days: daysLabel(diff) });
+  }
   return null;
 }
 
@@ -69,17 +75,17 @@ const clamp15 =(n: number) => Math.min(5, Math.max(1, Math.round(n)));
 
 /**
  * `openDependencies` = how many tasks this one depends on that are not done yet.
- * Reasons are short Arabic phrases, strongest factor first (Step 4 builds on them).
+ * Reasons are short messages (translated where shown), strongest factor first.
  */
 export function scoreTask(task: ScoreInput, today: string, openDependencies = 0): PriorityResult {
   const impact = clamp15(task.impact);
   const effort = clamp15(task.effort);
   const urgency = urgencyOf(task.due_date, today);
 
-  const parts: { points: number; reason: string | null }[] = [
+  const parts: { points: number; reason: Msg | null }[] = [
     {
       points: ((impact - 1) / 4) * IMPACT_WEIGHT,
-      reason: impact >= 5 ? "أثر حرج على المشروع (5/5)" : impact === 4 ? "أثر عالٍ على المشروع (4/5)" : null,
+      reason: impact >= 5 ? msg("priority.reasons.impactCritical") : impact === 4 ? msg("priority.reasons.impactHigh") : null,
     },
     {
       points: URGENCY_POINTS[urgency],
@@ -87,11 +93,11 @@ export function scoreTask(task: ScoreInput, today: string, openDependencies = 0)
     },
     {
       points: task.blocks_others ? BLOCKS_OTHERS_BONUS : 0,
-      reason: task.blocks_others ? "تعطّل مهام أخرى حتى تُنجز" : null,
+      reason: task.blocks_others ? msg("priority.reasons.blocksOthers") : null,
     },
     {
       points: ((5 - effort) / 4) * EFFORT_WEIGHT,
-      reason: effort <= 2 ? "جهد قليل — إنجاز سريع" : null,
+      reason: effort <= 2 ? msg("priority.reasons.lowEffort") : null,
     },
   ];
 
@@ -103,12 +109,10 @@ export function scoreTask(task: ScoreInput, today: string, openDependencies = 0)
 
   if (openDependencies > 0) {
     score -= OPEN_DEPENDENCY_PENALTY;
-    reasons.push(
-      openDependencies === 1 ? "تنتظر مهمة أخرى لم تُنجز بعد" : `تنتظر ${openDependencies} مهام لم تُنجز بعد`,
-    );
+    reasons.push(msg("priority.reasons.waiting", { count: openDependencies }));
   }
-  if (urgency === "none") reasons.push("بلا موعد نهائي");
-  if (effort >= 5) reasons.push("تحتاج جهدًا كبيرًا");
+  if (urgency === "none") reasons.push(msg("priority.reasons.noDueDate"));
+  if (effort >= 5) reasons.push(msg("priority.reasons.bigEffort"));
 
   const round1 = (n: number) => Math.round(n * 10) / 10;
   const breakdown: ScoreBreakdown = {

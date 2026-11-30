@@ -1,16 +1,22 @@
+"use client";
+
+import { useT } from "@/i18n/client";
+import type { Msg } from "@/i18n/translate";
 import type { TextareaHTMLAttributes } from "react";
 
 type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   name: string;
   label: string;
-  error?: string;
+  /** Validation message (translated here). */
+  error?: Msg;
   hint?: string;
 };
 
 export function Textarea({ name, label, error, hint, id, className = "", rows = 3, ...props }: TextareaProps) {
   const inputId = id ?? name;
   const messageId = `${inputId}-message`;
-  const message = error ?? hint;
+  const t = useT();
+  const message = error ? t(error) : hint;
   return (
     <div className="space-y-1.5">
       <label htmlFor={inputId} className="block text-sm font-medium text-ink">

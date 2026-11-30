@@ -1,8 +1,9 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useActionState, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { deleteProject, saveProject, type ProjectFormState } from "@/app/dashboard/actions";
+import { deleteProject, saveProject, type ProjectFormState } from "@/app/[lang]/dashboard/actions";
 import { useClientValidation } from "@/components/auth/useClientValidation";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -19,10 +20,11 @@ import { readProjectForm, validateProject } from "@/lib/tasks/validation";
 const initialState: ProjectFormState = {};
 
 function ProjectForm({ project, onDone }: { project?: DashboardProject; onDone: () => void }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(async (prev: ProjectFormState, fd: FormData) => {
     const next = await saveProject(prev, fd);
     if (next.savedAt) {
-      toast(project ? "حُفظت تعديلات المشروع" : "أُنشئ المشروع");
+      toast(project ? t("toasts.projectUpdated") : t("toasts.projectCreated"));
       onDone();
     }
     return next;
@@ -43,12 +45,12 @@ function ProjectForm({ project, onDone }: { project?: DashboardProject; onDone: 
   return (
     <form onSubmit={onSubmit} onInput={onInput} noValidate>
       <div className="space-y-5 px-5 py-5">
-        {state.error && !clientErrors && <Alert tone="error">{state.error}</Alert>}
+        {state.error && !clientErrors && <Alert tone="error">{t(state.error)}</Alert>}
         {project && <input type="hidden" name="id" value={project.id} />}
         <Input
           name="name"
-          label="اسم المشروع"
-          placeholder="مثال: إطلاق منصة الخدمات الرقمية"
+          label={t("projects.fields.name")}
+          placeholder={t("projects.fields.namePlaceholder")}
           defaultValue={project?.name}
           error={errors.name}
           autoFocus
@@ -56,8 +58,8 @@ function ProjectForm({ project, onDone }: { project?: DashboardProject; onDone: 
         />
         <Textarea
           name="goal"
-          label="الهدف (اختياري)"
-          placeholder="ما النتيجة التي يجب أن يحققها المشروع؟"
+          label={t("projects.fields.goal")}
+          placeholder={t("projects.fields.goalPlaceholder")}
           defaultValue={project?.goal ?? ""}
           error={errors.goal}
           maxLength={500}
@@ -65,18 +67,18 @@ function ProjectForm({ project, onDone }: { project?: DashboardProject; onDone: 
         <Input
           name="deliveryDate"
           type="date"
-          label="موعد التسليم (اختياري)"
+          label={t("projects.fields.deliveryDate")}
           defaultValue={project?.delivery_date ?? ""}
           error={errors.deliveryDate}
         />
       </div>
       <footer className="flex justify-end gap-2 border-t border-line bg-surface-muted px-5 py-3">
         <Button variant="secondary" size="sm" onClick={onDone} disabled={pending}>
-          إلغاء
+          {t("common.cancel")}
         </Button>
         <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
           {pending && <Spinner />}
-          {pending ? "جارٍ الحفظ…" : project ? "حفظ التعديلات" : "إنشاء المشروع"}
+          {pending ? t("common.saving") : project ? t("common.saveChanges") : t("projects.create")}
         </Button>
       </footer>
     </form>
@@ -90,12 +92,13 @@ function ProjectDialog({
   project?: DashboardProject;
   trigger: (open: () => void) => ReactNode;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <>
       {trigger(() => setOpen(true))}
-      <Dialog open={open} onClose={close} title={project ? "تعديل المشروع" : "مشروع جديد"} size="sm">
+      <Dialog open={open} onClose={close} title={project ? t("projects.edit") : t("projects.new")} size="sm">
         <ProjectForm project={project} onDone={close} />
       </Dialog>
     </>
@@ -103,12 +106,13 @@ function ProjectDialog({
 }
 
 export function NewProjectButton({ variant = "primary" }: { variant?: "primary" | "secondary" }) {
+  const t = useT();
   return (
     <ProjectDialog
       trigger={(open) => (
         <Button size="sm" variant={variant} onClick={open} className={variant === "primary" ? "shadow-brand" : ""}>
           <Plus className="size-4" aria-hidden="true" />
-          مشروع جديد
+          {t("projects.new")}
         </Button>
       )}
     />
@@ -116,28 +120,29 @@ export function NewProjectButton({ variant = "primary" }: { variant?: "primary" 
 }
 
 export function ProjectCardButtons({ project, taskCount }: { project: DashboardProject; taskCount: number }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-0.5">
       <ProjectDialog
         project={project}
         trigger={(open) => (
-          <IconButton label="تعديل المشروع" onClick={open} className="size-8">
+          <IconButton label={t("projects.edit")} onClick={open} className="size-8">
             <Pencil className="size-4" aria-hidden="true" />
           </IconButton>
         )}
       />
       <ConfirmDialog
-        title="حذف المشروع؟"
+        title={t("projects.deleteConfirm.title")}
         message={
           taskCount > 0
-            ? `سيتم حذف «${project.name}» ومهامه (${taskCount}) نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
-            : `سيتم حذف «${project.name}» نهائيًا. لا يمكن التراجع عن هذا الإجراء.`
+            ? t("projects.deleteConfirm.withTasks", { name: project.name, count: taskCount })
+            : t("projects.deleteConfirm.message", { name: project.name })
         }
-        confirmLabel="حذف المشروع"
-        successMessage="حُذف المشروع"
+        confirmLabel={t("projects.delete")}
+        successMessage={t("toasts.projectDeleted")}
         onConfirm={() => deleteProject(project.id)}
         trigger={(open) => (
-          <IconButton label="حذف المشروع" onClick={open} className="size-8 hover:bg-danger-50 hover:text-danger-600">
+          <IconButton label={t("projects.delete")} onClick={open} className="size-8 hover:bg-danger-50 hover:text-danger-700">
             <Trash2 className="size-4" aria-hidden="true" />
           </IconButton>
         )}

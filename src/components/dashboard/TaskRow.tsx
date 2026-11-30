@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { FolderKanban } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -8,8 +9,10 @@ import type { ScoredTask } from "@/lib/dashboard/types";
 type TaskRowProps = { task: ScoredTask; today: string; projectName?: string };
 
 /** Compact task line used in dashboard lists. */
-export function TaskRow({ task, today, projectName }: TaskRowProps) {
-  const overdue = task.due_date !== null && task.due_date < today;
+export async function TaskRow({ task, today, projectName }: TaskRowProps) {
+  const t = await getT();
+  const done = task.status === "done";
+  const overdue = !done && task.due_date !== null && task.due_date < today;
   return (
     <li>
       <Link
@@ -18,17 +21,19 @@ export function TaskRow({ task, today, projectName }: TaskRowProps) {
       >
       <PriorityBadge level={task.priority.level} score={task.priority.score} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-ink">{task.title}</p>
+        <p dir="auto" className={`auto-dir truncate text-sm font-medium ${done ? "text-ink-subtle line-through" : "text-ink"}`}>{task.title}</p>
         {projectName && (
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-subtle">
-            <FolderKanban className="size-3" aria-hidden="true" />
-            {projectName}
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-subtle">
+            <FolderKanban className="size-3 shrink-0" aria-hidden="true" />
+            <span dir="auto" className="auto-dir min-w-0 truncate">
+              {projectName}
+            </span>
           </p>
         )}
       </div>
-      {task.due_date && (
-        <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-600" : "text-ink-muted"}`}>
-          {relativeDueLabel(task.due_date, today)}
+      {task.due_date && !done && (
+        <span className={`shrink-0 text-xs font-medium ${overdue ? "text-danger-700" : "text-ink-muted"}`}>
+          {t.cap(relativeDueLabel(task.due_date, today))}
         </span>
       )}
       {task.assignee_name && <Avatar name={task.assignee_name} size="xs" />}

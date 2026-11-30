@@ -1,8 +1,9 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useRef, useState, useTransition } from "react";
 import { Info, Sparkles } from "lucide-react";
-import { explainTaskAction } from "@/app/dashboard/ai-actions";
+import { explainTaskAction } from "@/app/[lang]/dashboard/ai-actions";
 import { Spinner } from "@/components/ui/Spinner";
 
 type ExplainPanelProps = {
@@ -21,19 +22,19 @@ type ExplainPanelProps = {
  */
 const STYLES = {
   dark: {
-    wrap: "mt-3 border-t border-white/15 pt-3",
-    box: "mb-3 rounded-lg bg-white/10 p-3 ring-1 ring-white/15",
-    label: "text-brand-100",
-    stale: "text-brand-200",
-    text: "text-white",
-    notice: "text-brand-100",
+    wrap: "",
+    box: "mb-3 rounded-lg bg-on-brand/10 p-3 ring-1 ring-on-brand/15",
+    label: "text-on-brand/85",
+    stale: "text-on-brand/70",
+    text: "text-on-brand",
+    notice: "text-on-brand/85",
     button:
-      "h-8 bg-white text-brand-700 shadow-sm hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-white/60",
+      "h-8 bg-on-brand text-brand-700 shadow-sm hover:bg-on-brand/90 focus-visible:ring-2 focus-visible:ring-on-brand/60 dark:text-brand-600",
   },
   light: {
     wrap: "",
     box: "mb-2 rounded-lg bg-violet-500/5 p-3 ring-1 ring-violet-500/15",
-    label: "text-violet-600",
+    label: "text-violet-700",
     stale: "text-ink-subtle",
     text: "text-ink",
     notice: "text-ink-muted",
@@ -44,6 +45,7 @@ const STYLES = {
 
 export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, tone = "dark" }: ExplainPanelProps) {
   const s = STYLES[tone];
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
   const [notice, setNotice] = useState<string>();
@@ -62,7 +64,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         if (res.ok) setFresh(res.reason);
         else setNotice(res.message);
       } catch {
-        setNotice("تعذّر الوصول إلى Claude الآن. الأسباب المحسوبة أعلاه ما زالت صالحة.");
+        setNotice(t("ai.explainFailed"));
       } finally {
         busy.current = false;
       }
@@ -75,8 +77,8 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         <div className={s.box}>
           <p className={`inline-flex flex-wrap items-center gap-1.5 text-xs font-medium ${s.label}`}>
             <Sparkles className="size-3.5" aria-hidden="true" />
-            شرح Claude
-            {stale && <span className={s.stale}>· الدرجة تغيّرت منذ هذا الشرح</span>}
+            {t("ai.explanation")}
+            {stale && <span className={s.stale}>· {t("ai.stale")}</span>}
           </p>
           <p className={`mt-1.5 text-sm leading-6 ${s.text}`}>{reason}</p>
         </div>
@@ -99,9 +101,9 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
         {pending ? (
           <Spinner className="size-3.5" />
         ) : (
-          <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-600" : ""}`} aria-hidden="true" />
+          <Sparkles className={`size-3.5 ${tone === "light" ? "text-violet-700" : ""}`} aria-hidden="true" />
         )}
-        {pending ? "Claude يحلّل…" : reason ? "حدّث الشرح بالذكاء الاصطناعي" : "اشرح بالذكاء الاصطناعي"}
+        {pending ? t("ai.analyzing") : reason ? t("ai.refresh") : t("ai.explain")}
       </button>
     </div>
   );

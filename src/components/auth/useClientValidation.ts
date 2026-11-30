@@ -5,7 +5,7 @@ import { hasErrors, type FieldErrors } from "@/lib/auth/validation";
 
 /**
  * Runs the shared validator before the form is sent to the server action.
- * Invalid → blocks the submit, shows Arabic errors and focuses the first bad field.
+ * Invalid → blocks the submit, shows the errors and focuses the first bad field.
  */
 export function useClientValidation<Field extends string>(
   validate: (formData: FormData) => FieldErrors<Field>,

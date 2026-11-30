@@ -1,6 +1,7 @@
 // Pure validators for projects and tasks, shared by the client forms and the server actions.
-// Each returns a map of field → Arabic error message (empty when valid).
+// Each returns a map of field → message (translated by the form; empty when valid).
 
+import { msg, type MessageKey } from "@/i18n/translate";
 import type { FieldErrors } from "@/lib/auth/validation";
 import type { TaskStatus } from "@/components/ui/StatusBadge";
 
@@ -47,10 +48,10 @@ export function readProjectForm(formData: FormData): ProjectInput {
 
 export function validateProject(v: ProjectInput) {
   const errors: FieldErrors<ProjectField> = {};
-  if (!v.name) errors.name = "يرجى إدخال اسم المشروع.";
-  else if (v.name.length > 120) errors.name = "اسم المشروع طويل جدًا (120 حرفًا كحد أقصى).";
-  if (v.goal.length > 500) errors.goal = "الهدف طويل جدًا (500 حرف كحد أقصى).";
-  if (v.deliveryDate && !isValidDate(v.deliveryDate)) errors.deliveryDate = "تاريخ التسليم غير صحيح.";
+  if (!v.name) errors.name = msg("validation.projectNameRequired");
+  else if (v.name.length > 120) errors.name = msg("validation.projectNameLong");
+  if (v.goal.length > 500) errors.goal = msg("validation.goalLong");
+  if (v.deliveryDate && !isValidDate(v.deliveryDate)) errors.deliveryDate = msg("validation.deliveryDateInvalid");
   return errors;
 }
 
@@ -91,25 +92,39 @@ const isScale = (n: number) => Number.isInteger(n) && n >= 1 && n <= 5;
 
 export function validateTask(v: TaskInput) {
   const errors: FieldErrors<TaskField> = {};
-  if (!v.title) errors.title = "يرجى إدخال عنوان المهمة.";
-  else if (v.title.length > 200) errors.title = "العنوان طويل جدًا (200 حرف كحد أقصى).";
-  if (v.description.length > 2000) errors.description = "الوصف طويل جدًا (2000 حرف كحد أقصى).";
-  if (v.projectId && !isUuid(v.projectId)) errors.projectId = "المشروع المحدد غير صالح.";
-  if (v.assigneeName.length > 80) errors.assigneeName = "اسم المسؤول طويل جدًا.";
-  if (!isScale(v.impact)) errors.impact = "اختر الأثر من 1 إلى 5.";
-  if (!isScale(v.effort)) errors.effort = "اختر الجهد من 1 إلى 5.";
-  if (v.dueDate && !isValidDate(v.dueDate)) errors.dueDate = "تاريخ الاستحقاق غير صحيح.";
-  if (!isTaskStatus(v.status)) errors.status = "الحالة غير صالحة.";
-  if (v.dependsOn.some((d) => !isUuid(d))) errors.dependsOn = "إحدى التبعيات غير صالحة.";
+  if (!v.title) errors.title = msg("validation.titleRequired");
+  else if (v.title.length > 200) errors.title = msg("validation.titleLong");
+  if (v.description.length > 2000) errors.description = msg("validation.descriptionLong");
+  if (v.projectId && !isUuid(v.projectId)) errors.projectId = msg("validation.projectInvalid");
+  if (v.assigneeName.length > 80) errors.assigneeName = msg("validation.assigneeLong");
+  if (!isScale(v.impact)) errors.impact = msg("validation.impactInvalid");
+  if (!isScale(v.effort)) errors.effort = msg("validation.effortInvalid");
+  if (v.dueDate && !isValidDate(v.dueDate)) errors.dueDate = msg("validation.dueDateInvalid");
+  if (!isTaskStatus(v.status)) errors.status = msg("validation.statusInvalid");
+  if (v.dependsOn.some((d) => !isUuid(d))) errors.dependsOn = msg("validation.dependencyInvalid");
   return errors;
 }
 
 // ── Labels ──────────────────────────────────────────────────────────────────
 
-export const IMPACT_LABELS = ["منخفض جدًا", "منخفض", "متوسط", "عالٍ", "حرج"] as const;
-export const EFFORT_LABELS = ["سهل جدًا", "سهل", "متوسط", "كبير", "كبير جدًا"] as const;
-export const STATUS_LABELS: Record<TaskStatus, string> = {
-  todo: "للتنفيذ",
-  in_progress: "قيد التنفيذ",
-  done: "منجزة",
+/** Scale 1…5 labels: منخفض جدًا … حرج (impact) and سهل جدًا … كبير جدًا (effort). */
+export const IMPACT_LABELS = [
+  "tasks.impactLevels.1",
+  "tasks.impactLevels.2",
+  "tasks.impactLevels.3",
+  "tasks.impactLevels.4",
+  "tasks.impactLevels.5",
+] as const satisfies readonly MessageKey[];
+export const EFFORT_LABELS = [
+  "tasks.effortLevels.1",
+  "tasks.effortLevels.2",
+  "tasks.effortLevels.3",
+  "tasks.effortLevels.4",
+  "tasks.effortLevels.5",
+] as const satisfies readonly MessageKey[];
+/** للتنفيذ، قيد التنفيذ، منجزة. */
+export const STATUS_LABELS: Record<TaskStatus, MessageKey> = {
+  todo: "tasks.status.todo",
+  in_progress: "tasks.status.in_progress",
+  done: "tasks.status.done",
 };

@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { ArrowLeft, CalendarCheck, Coffee } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -7,21 +8,21 @@ import { TaskRow } from "./TaskRow";
 
 type Props = { tasks: ScoredTask[]; today: string; projectNames: Map<string, string> };
 
-export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
+export async function TodayTasksPanel({ tasks, today, projectNames }: Props) {
+  const t = await getT();
   return (
     <Card aria-labelledby="today-heading" className="flex flex-col">
       <CardHeader
         id="today-heading"
         icon={CalendarCheck}
-        title="مهام اليوم"
-        description="أعلى المهام أولوية مما يمكن البدء به الآن"
+        title={t("nav.today")}
         action={
           <Link
             href="/dashboard/today"
-            className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-800"
           >
-            عرض الكل
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            {t("common.viewAll")}
+            <ArrowLeft className="ltr:-scale-x-100 size-3.5" aria-hidden="true" />
           </Link>
         }
       />
@@ -29,18 +30,18 @@ export function TodayTasksPanel({ tasks, today, projectNames }: Props) {
         <div className="px-5 pb-5">
           <EmptyState
             icon={Coffee}
-            title="لا مهام جاهزة للتنفيذ"
-            description="أضف مهامًا مفتوحة، أو أنجز المهام التي تنتظرها غيرها، لتظهر هنا مرتّبة حسب الأولوية."
+            title={t("dashboard.todayEmpty.title")}
+            description={t("dashboard.todayEmpty.description")}
           />
         </div>
       ) : (
         <ul className="divide-y divide-line border-t border-line">
-          {tasks.map((t) => (
+          {tasks.map((task) => (
             <TaskRow
-              key={t.id}
-              task={t}
+              key={task.id}
+              task={task}
               today={today}
-              projectName={t.project_id ? projectNames.get(t.project_id) : undefined}
+              projectName={task.project_id ? projectNames.get(task.project_id) : undefined}
             />
           ))}
         </ul>

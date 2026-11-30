@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { testTranslator } from "@/i18n/testing";
 import { addDays } from "@/lib/dashboard/dates";
 import type { DependencyRow } from "@/lib/priority/score";
 import {
-  alertsCountLabel,
   attentionCount,
   computeAlerts,
   groupBySeverity,
-  overdueCountLabel,
+  inviteAlerts,
+  messageAlerts,
   visibleAlerts,
   type AlertTask,
 } from "./alerts";
 
 const TODAY = "2026-11-26";
+const ar = testTranslator("ar");
+const en = testTranslator("en");
 
 let seq = 0;
 function task(over: Partial<AlertTask> = {}): AlertTask {
@@ -32,7 +35,7 @@ const dep = (task: AlertTask, on: AlertTask): DependencyRow => ({ task_id: task.
 const types = (tasks: AlertTask[], deps: DependencyRow[] = []) => computeAlerts(tasks, deps, TODAY).map((a) => a.type);
 
 describe("computeAlerts — due dates", () => {
-  test("overdue task → one high alert with its key, Arabic text and link", () => {
+  test("overdue task → one high alert with its key, text in both languages and link", () => {
     const t = task({ title: "مراجعة العقد", due_date: addDays(TODAY, -2) });
     const [a, ...rest] = computeAlerts([t], [], TODAY);
     assert.equal(rest.length, 0);
@@ -40,8 +43,9 @@ describe("computeAlerts — due dates", () => {
     assert.equal(a.severity, "high");
     assert.equal(a.key, `overdue:${t.id}:2026-11-24`);
     assert.equal(a.date, "2026-11-24");
-    assert.match(a.message_ar, /«مراجعة العقد» متأخرة يومين/);
-    assert.match(a.message_ar, /24 نوفمبر/);
+    assert.match(ar(a.message), /«مراجعة العقد» متأخرة يومين/);
+    assert.match(ar(a.message), /24 نوفمبر/);
+    assert.equal(en(a.message), "“مراجعة العقد” is overdue by 2 days — it was due November 24.");
     assert.equal(a.href, `/dashboard/tasks?q=${encodeURIComponent("مراجعة العقد")}`);
   });
 
@@ -60,7 +64,8 @@ describe("computeAlerts — due dates", () => {
         ["due_soon", "low", in2.id],
       ],
     );
-    assert.match(alerts[1].message_ar, /مستحقة غدًا/);
+    assert.match(ar(alerts[1].message), /مستحقة غدًا/);
+    assert.match(en(alerts[1].message), /is due tomorrow/);
   });
 
   test("done tasks never alert", () => {
@@ -78,7 +83,7 @@ describe("computeAlerts — blocked by an overdue task", () => {
     assert.equal(blocked.severity, "medium");
     assert.equal(blocked.task_id, waiting.id);
     assert.equal(blocked.key, `blocked_by_overdue:${waiting.id}:${addDays(TODAY, -1)}`);
-    assert.match(blocked.message_ar, /«الإطلاق» لا يمكن أن تبدأ: تنتظر «الترحيل» \(متأخرة منذ أمس\)/);
+    assert.match(ar(blocked.message), /«الإطلاق» لا يمكن أن تبدأ: تنتظر «الترحيل» \(متأخرة منذ أمس\)/);
   });
 
   test("no alert when the prerequisite is done, on time, or the waiting task is done", () => {
@@ -100,7 +105,8 @@ describe("computeAlerts — blocked by an overdue task", () => {
     const blocked = alerts.filter((a) => a.type === "blocked_by_overdue");
     assert.equal(blocked.length, 1);
     assert.equal(blocked[0].date, older.due_date);
-    assert.match(blocked[0].message_ar, /«أقدم».*ومهمة أخرى/);
+    assert.match(ar(blocked[0].message), /«أقدم».*ومهمة أخرى/);
+    assert.match(en(blocked[0].message), /and 1 more task\.$/);
   });
 });
 
@@ -171,7 +177,54 @@ describe("keys, order and helpers", () => {
   });
 });
 
-test("Arabic count labels use the right plural form", () => {
-  assert.deepEqual([1, 2, 3, 10, 11].map(alertsCountLabel), ["تنبيه واحد", "تنبيهان", "3 تنبيهات", "10 تنبيهات", "11 تنبيهًا"]);
-  assert.deepEqual([1, 2, 5, 12].map(overdueCountLabel), ["مهمة متأخرة واحدة", "مهمتان متأخرتان", "5 مهام متأخرة", "12 مهمة متأخرة"]);
+test("count labels use the right plural form in both languages", () => {
+  const count = (t: typeof ar, n: number) => t("alerts.count", { count: n });
+  assert.deepEqual([1, 2, 3, 10, 11].map((n) => count(ar, n)), ["تنبيه واحد", "تنبيهان", "3 تنبيهات", "10 تنبيهات", "11 تنبيهًا"]);
+  assert.deepEqual([1, 2, 11].map((n) => count(en, n)), ["1 alert", "2 alerts", "11 alerts"]);
+});
+
+test("to-do reminders whose time has come are high alerts that open the to-do", async () => {
+  const { reminderAlerts } = await import("./alerts");
+  const now = new Date("2026-11-26T10:00:00Z");
+  const alerts = reminderAlerts(
+    [
+      { id: "11111111-1111-1111-1111-111111111111", title: "اتصل", done: false, remind_at: "2026-11-26T09:59:00Z" },
+      { id: "22222222-2222-2222-2222-222222222222", title: "later", done: false, remind_at: "2026-11-26T10:30:00Z" },
+      { id: "33333333-3333-3333-3333-333333333333", title: "done", done: true, remind_at: "2026-11-26T09:00:00Z" },
+    ],
+    now,
+  );
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].type, "reminder");
+  assert.equal(alerts[0].severity, "high");
+  assert.equal(alerts[0].href, "/dashboard/todos?list=all&todo=11111111-1111-1111-1111-111111111111");
+  // Fits the dismissed_alerts key check: type:uuid:[0-9a-z~#-]
+  assert.match(alerts[0].key, /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/);
+});
+
+test("sharing alerts: an invite counts in the bell; new messages link to the chat, newest first", () => {
+  const invites = inviteAlerts([
+    { id: "11111111-1111-1111-1111-111111111111", project_name: "إطلاق", inviter_name: "محمد", created_at: "2026-11-30T08:00:00Z" },
+    { id: "22222222-2222-2222-2222-222222222222", project_name: "Launch", inviter_name: null, created_at: "2026-11-30T09:00:00Z" },
+  ]);
+  assert.equal(invites[0].severity, "high");
+  assert.equal(invites[0].key, "invite:11111111-1111-1111-1111-111111111111:pending");
+  assert.equal(invites[0].href, "/dashboard/projects/invite?invite=11111111-1111-1111-1111-111111111111");
+  assert.equal(invites[0].message.key, "alerts.messages.invite");
+  assert.equal(invites[1].message.key, "alerts.messages.inviteNoName");
+
+  const p1 = "33333333-3333-3333-3333-333333333333";
+  const p2 = "44444444-4444-4444-4444-444444444444";
+  const messages = messageAlerts([
+    { project_id: p1, project_name: "A", unread: 2, last_at: "2026-11-30T08:00:00Z" },
+    { project_id: p2, project_name: "B", unread: 1, last_at: "2026-11-30T09:00:00Z" },
+    { project_id: p2, project_name: "B", unread: 0, last_at: "2026-11-30T07:00:00Z" },
+  ]);
+  assert.deepEqual(messages.map((m) => m.task_id), [p2, p1]);
+  assert.equal(messages[0].href, `/dashboard/projects/view?project=${p2}&tab=chat`);
+  assert.equal(messages[0].key, `message:${p2}:${Date.parse("2026-11-30T09:00:00Z")}`);
+  assert.equal(attentionCount([...invites, ...messages]), 4);
+  // Keys pass the same check as «تمت المراجعة» (dismissAlerts).
+  const ALERT_KEY = /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/;
+  for (const a of [...invites, ...messages]) assert.match(a.key, ALERT_KEY);
 });

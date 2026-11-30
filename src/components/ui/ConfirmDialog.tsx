@@ -1,5 +1,7 @@
 "use client";
 
+import type { Msg } from "@/i18n/translate";
+import { useT } from "@/i18n/client";
 import { useState, useTransition, type ReactNode } from "react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
@@ -8,28 +10,35 @@ import { Spinner } from "./Spinner";
 import { toast } from "./Toast";
 
 type ConfirmDialogProps = {
-  /** Renders the trigger; call `open()` to show the dialog. */
-  trigger: (open: () => void) => ReactNode;
+  /** Renders the trigger; call `open()` to show the dialog. Omit it to control the dialog with `open` / `onOpenChange`. */
+  trigger?: (open: () => void) => ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   message: string;
   confirmLabel?: string;
   /** Toast shown after a successful confirm. */
   successMessage?: string;
-  /** Resolves with an Arabic error message on failure. */
-  onConfirm: () => Promise<{ error?: string }>;
+  /** Resolves with an error message on failure. */
+  onConfirm: () => Promise<{ error?: Msg }>;
 };
 
-/** Arabic "are you sure?" dialog for destructive actions. */
+/** "Are you sure?" dialog for destructive actions. */
 export function ConfirmDialog({
   trigger,
   title,
   message,
-  confirmLabel = "حذف",
+  confirmLabel,
   successMessage,
   onConfirm,
+  open: controlledOpen,
+  onOpenChange,
 }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string>();
+  const t = useT();
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setOwnOpen(v));
+  const [error, setError] = useState<Msg>();
   const [pending, startTransition] = useTransition();
 
   const close = () => {
@@ -40,19 +49,19 @@ export function ConfirmDialog({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      {trigger?.(() => setOpen(true))}
       <Dialog open={open} onClose={close} title={title} size="sm">
         <div className="space-y-4 px-5 py-4">
           <p className="text-sm leading-6 text-ink-muted">{message}</p>
-          {error && <Alert tone="error">{error}</Alert>}
+          {error && <Alert tone="error">{t(error)}</Alert>}
         </div>
         <footer className="flex justify-end gap-2 border-t border-line bg-surface-muted px-5 py-3">
           <Button variant="secondary" size="sm" onClick={close} disabled={pending}>
-            إلغاء
+            {t("common.cancel")}
           </Button>
           <Button
             size="sm"
-            className="bg-danger-600 hover:bg-danger-700 active:bg-danger-700 disabled:bg-danger-600/60"
+            className="bg-danger-600 hover:bg-danger-700 active:bg-danger-700 dark:hover:bg-danger-500 dark:active:bg-danger-500 disabled:bg-danger-600/60"
             disabled={pending}
             aria-busy={pending}
             onClick={() =>
@@ -69,7 +78,7 @@ export function ConfirmDialog({
             }
           >
             {pending && <Spinner />}
-            {confirmLabel}
+            {confirmLabel ?? t("common.delete")}
           </Button>
         </footer>
       </Dialog>

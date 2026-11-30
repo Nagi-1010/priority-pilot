@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { IconButton } from "./IconButton";
@@ -17,6 +18,7 @@ const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-2xl" } as const;
 
 /** Modal built on the native <dialog>: focus trap, Esc to close and top-layer stacking for free. */
 export function Dialog({ open, onClose, title, description, children, size = "md" }: DialogProps) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -36,7 +38,7 @@ export function Dialog({ open, onClose, title, description, children, size = "md
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${SIZES[size]} animate-pop-in overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-popover backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${SIZES[size]} animate-pop-in overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-popover backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
@@ -47,7 +49,7 @@ export function Dialog({ open, onClose, title, description, children, size = "md
               </h2>
               {description && <p className="mt-0.5 text-xs leading-5 text-ink-subtle">{description}</p>}
             </div>
-            <IconButton label="إغلاق" onClick={onClose} className="-me-2 -mt-1">
+            <IconButton label={t("common.close")} onClick={onClose} className="-me-2 -mt-1">
               <X className="size-4" aria-hidden="true" />
             </IconButton>
           </header>

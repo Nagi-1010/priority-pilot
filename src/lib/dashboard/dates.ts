@@ -1,12 +1,11 @@
+import { msg, type Msg } from "@/i18n/translate";
+
 /**
- * Date helpers. Due dates are plain `YYYY-MM-DD` strings (Postgres `date`),
+ * Date helpers (text formatting lives in the translator: `t.date(iso)`). Due dates are plain `YYYY-MM-DD` strings (Postgres `date`),
  * and "today" is computed in the team's time zone so the dashboard flips at local midnight.
  */
 
 export const TIME_ZONE = "Asia/Riyadh";
-
-/** Arabic text, Gregorian calendar, Latin digits. */
-const LOCALE = "ar-u-ca-gregory-nu-latn";
 
 const DAY_MS = 86_400_000;
 
@@ -39,39 +38,17 @@ export function weekRange(iso: string): { start: string; end: string } {
   return { start, end: addDays(start, 6) };
 }
 
-function format(iso: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", ...options }).format(toUTC(iso));
+/** Count of days, in the reader's language ("يومين" / "2 days"). */
+export function daysLabel(n: number): Msg {
+  return msg("time.days", { count: n });
 }
 
-/** "الأربعاء، 25 نوفمبر 2026" */
-export function formatLongDate(iso: string): string {
-  return format(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-}
-
-/** "25 نوفمبر" */
-export function formatShortDate(iso: string): string {
-  return format(iso, { day: "numeric", month: "long" });
-}
-
-/** "الأربعاء" */
-export function formatWeekday(iso: string): string {
-  return format(iso, { weekday: "long" });
-}
-
-/** Arabic count of days with the right plural form. */
-export function daysLabel(n: number): string {
-  if (n === 1) return "يوم واحد";
-  if (n === 2) return "يومين";
-  if (n >= 3 && n <= 10) return `${n} أيام`;
-  return `${n} يومًا`;
-}
-
-/** Short relative label for a due date: "اليوم"، "غدًا"، "بعد 3 أيام"، "متأخرة يومين". */
-export function relativeDueLabel(due: string, today: string): string {
+/** Short relative label for a due date: "اليوم"، "غدًا"، "بعد 3 أيام"، "متأخرة يومين" / "today", "in 3 days"… */
+export function relativeDueLabel(due: string, today: string): Msg {
   const diff = daysBetween(today, due);
-  if (diff === 0) return "اليوم";
-  if (diff === 1) return "غدًا";
-  if (diff === -1) return "متأخرة منذ أمس";
-  if (diff < 0) return `متأخرة ${daysLabel(-diff)}`;
-  return `بعد ${daysLabel(diff)}`;
+  if (diff === 0) return msg("time.today");
+  if (diff === 1) return msg("time.tomorrow");
+  if (diff === -1) return msg("time.overdueSinceYesterday");
+  if (diff < 0) return msg("time.overdueBy", { days: daysLabel(-diff) });
+  return msg("time.inDays", { days: daysLabel(diff) });
 }

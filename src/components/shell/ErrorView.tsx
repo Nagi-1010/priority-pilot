@@ -1,13 +1,15 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect } from "react";
 import Link from "next/link";
 import { RotateCcw, TriangleExclamationPoint } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { StatusScreen } from "./StatusScreen";
 
-/** Arabic body for every error.tsx: retry + a way home. */
+/** Body for every error.tsx: retry + a way home. */
 export function ErrorView({ error, retry, homeHref }: { error: unknown; retry: () => void; homeHref: string }) {
+  const t = useT();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,15 +20,15 @@ export function ErrorView({ error, retry, homeHref }: { error: unknown; retry: (
     <StatusScreen
       icon={TriangleExclamationPoint}
       tone="danger"
-      title="حدث خطأ غير متوقع"
-      description="لم نتمكن من عرض هذه الصفحة الآن. بياناتك محفوظة؛ أعد المحاولة، وإن تكرر الخطأ فحدّث الصفحة بعد قليل."
+      title={t("errors.title")}
+      description={t("errors.description")}
     >
       <Button onClick={() => retry()}>
         <RotateCcw className="size-4" aria-hidden="true" />
-        إعادة المحاولة
+        {t("errors.retry")}
       </Button>
       <Link href={homeHref} className={buttonClasses("secondary")}>
-        العودة إلى لوحة التحكم
+        {t("common.backToDashboard")}
       </Link>
       {digest && (
         <p dir="ltr" className="tabular w-full text-xs text-ink-subtle">

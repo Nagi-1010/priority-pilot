@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { CalendarCheck, CalendarClock, Clock, Coffee, FolderKanban, GitMerge, User } from "lucide-react";
 import { ExplainPanel } from "@/components/ai/ExplainPanel";
@@ -9,24 +10,24 @@ import { relativeDueLabel } from "@/lib/dashboard/dates";
 import type { PlanItem, PlanReason, WaitingItem } from "@/lib/dashboard/today";
 import { hoursLabel } from "@/lib/priority/conflicts";
 
-const GROUPS: { reason: PlanReason; title: string; hint: string; dot: string }[] = [
-  { reason: "overdue", title: "متأخرة: ابدأ بها", hint: "تجاوزت موعدها ولا تنتظر شيئًا", dot: "bg-danger-500" },
-  { reason: "today", title: "مستحقة اليوم", hint: "موعدها قبل نهاية اليوم", dot: "bg-warning-500" },
-  { reason: "next", title: "التالي حسب الأولوية", hint: "الأعلى درجة مما يتّسع له يومك", dot: "bg-brand-500" },
+const GROUPS: { reason: PlanReason; dot: string }[] = [
+  { reason: "overdue", dot: "bg-danger-500" },
+  { reason: "today", dot: "bg-warning-500" },
+  { reason: "next", dot: "bg-brand-500" },
 ];
 
 type Props = { items: PlanItem[]; today: string; projectNames: Map<string, string> };
 
 /** Today's plan grouped by why each task is in it; quick status + «اشرح بالذكاء الاصطناعي» per task. */
-export function TodayPlanList({ items, today, projectNames }: Props) {
+export async function TodayPlanList({ items, today, projectNames }: Props) {
+  const t = await getT();
   if (items.length === 0) {
     return (
       <Card>
         <div className="p-5">
           <EmptyState
             icon={Coffee}
-            title="لا مهام جاهزة لليوم"
-            description="لا مهام متأخرة أو مستحقة اليوم، ولا مهام مفتوحة يمكن البدء بها الآن."
+            title={t("today.empty")}
           />
         </div>
       </Card>
@@ -40,8 +41,7 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
       <CardHeader
         id="plan-heading"
         icon={CalendarCheck}
-        title="خطة اليوم"
-        description="غيّر الحالة إلى «منجزة» لتخرج المهمة من الخطة، واطلب من Claude شرح سبب ترتيب أي مهمة."
+        title={t("today.plan")}
       />
       <div className="border-t border-line">
         {GROUPS.map((g) => {
@@ -54,16 +54,15 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
                 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line bg-surface-muted px-5 py-2 text-xs font-semibold text-ink"
               >
                 <span className={`size-2 rounded-full ${g.dot}`} aria-hidden="true" />
-                {g.title}
+                {t(`today.groups.${g.reason}`)}
                 <span className="tabular text-ink-subtle">({list.length})</span>
-                <span className="font-normal text-ink-subtle">· {g.hint}</span>
               </h3>
               <ol className="divide-y divide-line">
-                {list.map(({ task: t, hours, rank }) => {
-                  const overdue = t.due_date !== null && t.due_date < today;
-                  const project = t.project_id ? projectNames.get(t.project_id) : undefined;
+                {list.map(({ task, hours, rank }) => {
+                  const overdue = task.due_date !== null && task.due_date < today;
+                  const project = task.project_id ? projectNames.get(task.project_id) : undefined;
                   return (
-                    <li key={t.id} className="px-5 py-4">
+                    <li key={task.id} className="px-5 py-4">
                       <div className="flex items-start gap-3">
                         <span className="tabular mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-ink-muted ring-1 ring-line">
                           {rank}
@@ -73,12 +72,12 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link
-                                  href={`/dashboard/tasks?q=${encodeURIComponent(t.title)}`}
+                                  href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
                                   className="text-sm font-medium text-ink hover:text-brand-700 hover:underline"
                                 >
-                                  {t.title}
+                                  {task.title}
                                 </Link>
-                                <PriorityBadge level={t.priority.level} score={t.priority.score} />
+                                <PriorityBadge level={task.priority.level} score={task.priority.score} />
                               </div>
                               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-subtle">
                                 {project && (
@@ -87,28 +86,28 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
                                     {project}
                                   </span>
                                 )}
-                                <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-600" : ""}`}>
+                                <span className={`inline-flex items-center gap-1 ${overdue ? "font-medium text-danger-700" : ""}`}>
                                   <CalendarClock className="size-3.5" aria-hidden="true" />
-                                  {t.due_date ? relativeDueLabel(t.due_date, today) : "بلا موعد"}
+                                  {task.due_date ? t.cap(relativeDueLabel(task.due_date, today)) : t("tasks.noDueDate")}
                                 </span>
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="size-3.5" aria-hidden="true" />≈ {hoursLabel(hours)}
+                                  <Clock className="size-3.5" aria-hidden="true" />≈ {t(hoursLabel(hours))}
                                 </span>
-                                {t.assignee_name && (
+                                {task.assignee_name && (
                                   <span className="inline-flex items-center gap-1">
                                     <User className="size-3.5" aria-hidden="true" />
-                                    {t.assignee_name}
+                                    {task.assignee_name}
                                   </span>
                                 )}
                               </div>
                             </div>
-                            <StatusSelect task={t} />
+                            <StatusSelect task={task} />
                           </div>
-                          {t.priority.reasons.length > 0 && (
-                            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="أسباب الأولوية">
-                              {t.priority.reasons.map((r) => (
-                                <li key={r} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-line">
-                                  {r}
+                          {task.priority.reasons.length > 0 && (
+                            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("priority.reasonsLabel")}>
+                              {task.priority.reasons.map((r) => (
+                                <li key={r.key} className="rounded-md bg-canvas px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-line">
+                                  {t(r)}
                                 </li>
                               ))}
                             </ul>
@@ -116,10 +115,10 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
                           <div className="mt-3">
                             <ExplainPanel
                               tone="light"
-                              taskId={t.id}
-                              savedReason={t.ai_reason}
-                              savedScore={t.priority_score === null ? null : Math.round(Number(t.priority_score))}
-                              currentScore={t.priority.score}
+                              taskId={task.id}
+                              savedReason={task.ai_reason}
+                              savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
+                              currentScore={task.priority.score}
                             />
                           </div>
                         </div>
@@ -137,29 +136,29 @@ export function TodayPlanList({ items, today, projectNames }: Props) {
 }
 
 /** Blocked tasks due soon: they can't start until their prerequisites are done. */
-export function WaitingList({ items, today }: { items: WaitingItem[]; today: string }) {
+export async function WaitingList({ items, today }: { items: WaitingItem[]; today: string }) {
   if (items.length === 0) return null;
+  const t = await getT();
   return (
     <Card aria-labelledby="waiting-heading">
       <CardHeader
         id="waiting-heading"
         icon={GitMerge}
-        title="تنتظر مهام أخرى"
-        description="مستحقة خلال يومين لكنها لا تبدأ قبل إنجاز ما تعتمد عليه، لذلك ليست في خطة اليوم."
+        title={t("today.waiting")}
       />
       <ul className="divide-y divide-line border-t border-line">
-        {items.map(({ task: t, waitsOn }) => (
-          <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm">
-            <PriorityBadge level={t.priority.level} score={t.priority.score} />
-            <span className="font-medium text-ink">{t.title}</span>
-            {t.due_date && (
-              <span className={`text-xs ${t.due_date < today ? "font-medium text-danger-600" : "text-ink-subtle"}`}>
-                {relativeDueLabel(t.due_date, today)}
+        {items.map(({ task, waitsOn }) => (
+          <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm">
+            <PriorityBadge level={task.priority.level} score={task.priority.score} />
+            <span className="font-medium text-ink">{task.title}</span>
+            {task.due_date && (
+              <span className={`text-xs ${task.due_date < today ? "font-medium text-danger-700" : "text-ink-subtle"}`}>
+                {t.cap(relativeDueLabel(task.due_date, today))}
               </span>
             )}
             {waitsOn.length > 0 && (
               <span className="basis-full text-xs text-warning-700">
-                تنتظر: {waitsOn.map((w) => `«${w.title}»`).join("، ")}
+                {t("today.waitsOn", { tasks: waitsOn.map((w) => w.title).join(t("common.listSeparator")) })}
               </span>
             )}
           </li>

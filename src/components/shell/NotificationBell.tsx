@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { iconButtonClasses } from "@/components/ui/IconButton";
@@ -13,9 +14,10 @@ export async function NotificationBell() {
 }
 
 /** Static fallback while the count streams in: a plain link to the alerts page. */
-export function BellLink() {
+export async function BellLink() {
+  const t = await getT();
   return (
-    <Link href="/dashboard/alerts" aria-label="التنبيهات" title="التنبيهات" className={iconButtonClasses}>
+    <Link href="/dashboard/alerts" aria-label={t("nav.alerts")} title={t("nav.alerts")} className={iconButtonClasses}>
       <Bell className="size-4.5" aria-hidden="true" />
     </Link>
   );

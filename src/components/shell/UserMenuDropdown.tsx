@@ -1,9 +1,10 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
-import { logout } from "@/app/(auth)/actions";
+import { logout } from "@/app/[lang]/(auth)/actions";
 import { Avatar } from "@/components/ui/Avatar";
 import { Spinner } from "@/components/ui/Spinner";
 import { useFormStatus } from "react-dom";
@@ -11,6 +12,7 @@ import { useFormStatus } from "react-dom";
 type Props = { name: string; email: string };
 
 export function UserMenuDropdown({ name, email }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +37,7 @@ export function UserMenuDropdown({ name, email }: Props) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`قائمة الحساب — ${name}`}
+        aria-label={`${t("account.menu")} — ${name}`}
         className="flex items-center gap-2 rounded-lg p-1 transition-colors outline-none hover:bg-canvas focus-visible:ring-2 focus-visible:ring-brand-200 xl:pe-2"
       >
         <Avatar name={name} size="sm" />
@@ -68,7 +70,7 @@ export function UserMenuDropdown({ name, email }: Props) {
             className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           >
             <Settings className="size-4" aria-hidden="true" />
-            الإعدادات
+            {t("nav.settings")}
           </Link>
           <form action={logout}>
             <LogoutItem />
@@ -81,15 +83,16 @@ export function UserMenuDropdown({ name, email }: Props) {
 
 function LogoutItem() {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button
       type="submit"
       role="menuitem"
       disabled={pending}
-      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-danger-600 transition-colors hover:bg-danger-50 disabled:opacity-70"
+      className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-danger-700 transition-colors hover:bg-danger-50 disabled:opacity-70"
     >
       {pending ? <Spinner /> : <LogOut className="size-4" aria-hidden="true" />}
-      {pending ? "جارٍ الخروج…" : "تسجيل الخروج"}
+      {pending ? t("account.signingOut") : t("account.signOut")}
     </button>
   );
 }

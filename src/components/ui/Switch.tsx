@@ -1,6 +1,6 @@
 type SwitchProps = { name: string; label: string; description?: string; defaultChecked?: boolean };
 
-/** Checkbox styled as a toggle switch. Submits "on" when checked. The knob slides toward the end side (left in RTL). */
+/** Checkbox styled as a toggle switch. Submits "on" when checked. The knob slides toward the end side. */
 export function Switch({ name, label, description, defaultChecked }: SwitchProps) {
   return (
     <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-line bg-surface px-3.5 py-3 transition-colors hover:border-line-strong">
@@ -11,7 +11,7 @@ export function Switch({ name, label, description, defaultChecked }: SwitchProps
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input type="checkbox" role="switch" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
         <span className="h-5 w-9 rounded-full bg-line-strong transition-colors peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-200" />
-        <span className="absolute start-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform peer-checked:-translate-x-4" />
+        <span className="absolute start-0.5 top-0.5 size-4 rounded-full bg-on-brand shadow-sm transition-transform rtl:peer-checked:-translate-x-4 ltr:peer-checked:translate-x-4" />
       </span>
     </label>
   );

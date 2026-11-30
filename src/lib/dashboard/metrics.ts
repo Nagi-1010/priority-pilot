@@ -69,6 +69,7 @@ export function computeMetrics(
     return { date, tasks: open.filter((t) => t.due_date === date) };
   });
 
+  const due = (p: ProjectProgress) => (p.total > 0 && p.percent === 100 ? Infinity : (p.daysLeft ?? Number.MAX_SAFE_INTEGER));
   const projectProgress = projects
     .map((project): ProjectProgress => {
       const own = tasks.filter((t) => t.project_id === project.id);
@@ -81,14 +82,15 @@ export function computeMetrics(
         daysLeft: project.delivery_date ? daysBetween(today, project.delivery_date) : null,
       };
     })
-    .sort((a, b) => (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity));
+    // Nearest deadline first; complete projects (all tasks done) go last.
+    .sort((a, b) => due(a) - due(b));
 
   return {
     totalCount: tasks.length,
     openCount: open.length,
     dueTodayCount: open.filter((t) => t.due_date === today).length,
     overdueCount: overdue.length,
-    criticalCount: open.filter((t) => t.priority.level === "حرجة").length,
+    criticalCount: open.filter((t) => t.priority.level === "critical").length,
     week: {
       done: weekDone,
       total: thisWeek.length,
@@ -103,14 +105,6 @@ export function computeMetrics(
   };
 }
 
-/** One-line focus message for the greeting, based on real numbers only. */
-export function focusMessage(m: DashboardMetrics): string {
-  if (m.totalCount === 0) return "ابدأ بإضافة مشروعك الأول ومهامه، وسنرتّبها لك حسب الأثر والموعد النهائي.";
-  if (m.overdueCount > 0) return `لديك مهام متأخرة (${m.overdueCount}) — ابدأ بها قبل أي شيء آخر.`;
-  if (m.dueTodayCount > 0) return `مهام مستحقة اليوم: ${m.dueTodayCount}. ركّز على الأعلى أولوية أولًا.`;
-  if (m.openCount === 0) return "أنجزت كل مهامك المفتوحة — عمل رائع!";
-  return "لا مهام عاجلة اليوم — وقت مناسب للتقدّم في المهام المهمة غير العاجلة.";
-}
 
 /** Impact × urgency quadrants (الأولويات page). Urgent = overdue or due within 7 days. */
 export type UrgencyQuadrant = "do" | "plan" | "squeeze" | "later";

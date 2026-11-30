@@ -1,6 +1,9 @@
-import { daysBetween, formatShortDate, relativeDueLabel } from "@/lib/dashboard/dates";
+import { msg, type Msg } from "@/i18n/translate";
+import { daysBetween, relativeDueLabel, todayISO } from "@/lib/dashboard/dates";
+import { dueReminders, reminderKey, type RemindableTodo } from "@/lib/todos/reminders";
 import { detectConflicts, SEVERITY_ORDER, type Conflict, type ConflictTask, type Severity } from "@/lib/priority/conflicts";
 import type { DependencyRow } from "@/lib/priority/score";
+import { inviteLinkPath, projectHref } from "@/lib/sharing/roles";
 
 /**
  * Rule-based alerts (no AI). Pure: same tasks + dependencies + today → same alerts, same order.
@@ -8,22 +11,13 @@ import type { DependencyRow } from "@/lib/priority/score";
  * date in it changes (e.g. the task is rescheduled), which makes a new key.
  */
 
-export const ALERT_TYPES = ["overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
+export const ALERT_TYPES = ["invite", "reminder", "message", "overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
 export type AlertType = (typeof ALERT_TYPES)[number];
 export type AlertSeverity = Severity;
 
 /** "Within 48 hours" on day-granular due dates = due tomorrow or the day after. */
 export const SOON_DAYS = 2;
 
-export const ALERT_LABELS: Record<AlertType, string> = {
-  overdue: "مهمة متأخرة",
-  due_today: "مستحقة اليوم",
-  due_soon: "مستحقة خلال 48 ساعة",
-  blocked_by_overdue: "محجوبة بمهمة متأخرة",
-  conflict: "تعارض عالي الخطورة",
-};
-
-export const SEVERITY_LABELS: Record<AlertSeverity, string> = { high: "عالية", medium: "متوسطة", low: "منخفضة" };
 
 export type AlertTask = ConflictTask;
 
@@ -31,7 +25,7 @@ export type TaskAlert = {
   key: string;
   type: AlertType;
   severity: AlertSeverity;
-  message_ar: string;
+  message: Msg;
   /** The task the alert is about (for a conflict: the first task it names). */
   task_id: string;
   task_title: string;
@@ -45,7 +39,7 @@ const TYPE_ORDER: Record<AlertType, number> = Object.fromEntries(ALERT_TYPES.map
   number
 >;
 
-/** Same link convention as the rest of the app: "كل المهام" searched by title. */
+/** Same link convention as the rest of the app: «كل المهام» searched by title. */
 export function taskHref(title: string) {
   return `/dashboard/tasks?q=${encodeURIComponent(title)}`;
 }
@@ -54,7 +48,7 @@ export function alertKey(type: string, taskId: string, date: string | null) {
   return `${type}:${taskId}:${date ?? "none"}`;
 }
 
-const quote = (title: string) => `«${title}»`;
+const short = (date: string) => ({ date, format: "short" as const });
 
 /** The dates a conflict is about, so its key changes when they do. */
 function conflictDate(c: Conflict): string | null {
@@ -69,12 +63,12 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
   const isOverdue = (t: AlertTask) => t.status !== "done" && t.due_date !== null && t.due_date < today;
   const alerts: TaskAlert[] = [];
 
-  const push = (type: AlertType, severity: AlertSeverity, task: AlertTask, date: string | null, message_ar: string) =>
+  const push = (type: AlertType, severity: AlertSeverity, task: AlertTask, date: string | null, message: Msg) =>
     alerts.push({
       key: alertKey(type, task.id, date),
       type,
       severity,
-      message_ar,
+      message,
       task_id: task.id,
       task_title: task.title,
       href: taskHref(task.title),
@@ -85,11 +79,13 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
     if (!t.due_date) continue;
     const diff = daysBetween(today, t.due_date);
     if (diff < 0) {
-      push("overdue", "high", t, t.due_date, `${quote(t.title)} ${relativeDueLabel(t.due_date, today)} — كان موعدها ${formatShortDate(t.due_date)}.`);
+      const when = relativeDueLabel(t.due_date, today);
+      push("overdue", "high", t, t.due_date, msg("alerts.messages.overdue", { task: t.title, when, date: short(t.due_date) }));
     } else if (diff === 0) {
-      push("due_today", "medium", t, t.due_date, `${quote(t.title)} مستحقة اليوم (${formatShortDate(t.due_date)}).`);
+      push("due_today", "medium", t, t.due_date, msg("alerts.messages.dueToday", { task: t.title, date: short(t.due_date) }));
     } else if (diff <= SOON_DAYS) {
-      push("due_soon", "low", t, t.due_date, `${quote(t.title)} مستحقة ${relativeDueLabel(t.due_date, today)} (${formatShortDate(t.due_date)}).`);
+      const when = relativeDueLabel(t.due_date, today);
+      push("due_soon", "low", t, t.due_date, msg("alerts.messages.dueSoon", { task: t.title, when, date: short(t.due_date) }));
     }
   }
 
@@ -106,13 +102,15 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
     if (!blockers) continue;
     blockers.sort((a, b) => (a.due_date! < b.due_date! ? -1 : a.due_date! > b.due_date! ? 1 : a.id < b.id ? -1 : 1));
     const first = blockers[0];
-    const more = blockers.length > 1 ? ` و${blockers.length - 1 === 1 ? "مهمة أخرى" : `${blockers.length - 1} مهام أخرى`}` : "";
+    const values = { task: t.title, blocker: first.title, when: relativeDueLabel(first.due_date!, today) };
     push(
       "blocked_by_overdue",
       "medium",
       t,
       first.due_date,
-      `${quote(t.title)} لا يمكن أن تبدأ: تنتظر ${quote(first.title)} (${relativeDueLabel(first.due_date!, today)})${more}.`,
+      blockers.length > 1
+        ? msg("alerts.messages.blockedMore", { ...values, count: blockers.length - 1 })
+        : msg("alerts.messages.blocked", values),
     );
   }
 
@@ -125,7 +123,7 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
       key: alertKey(`conflict.${c.type}`, anchorId, conflictDate(c)),
       type: "conflict",
       severity: "high",
-      message_ar: c.message_ar,
+      message: c.message,
       task_id: anchor.id,
       task_title: anchor.title,
       href: taskHref(anchor.title),
@@ -142,6 +140,66 @@ export function computeAlerts(tasks: AlertTask[], deps: DependencyRow[], today: 
   );
 }
 
+/**
+ * A to-do reminder whose time has come (open to-dos only): high, so the bell counts it, and keyed
+ * by the reminder time so a new time rings again. Latest first.
+ */
+export function reminderAlerts(todos: RemindableTodo[], now: Date): TaskAlert[] {
+  return dueReminders(todos, now, new Set()).map((t) => ({
+    key: reminderKey(t.id, t.remind_at!),
+    type: "reminder" as const,
+    severity: "high" as const,
+    message: msg("alerts.messages.reminder", { task: t.title }),
+    task_id: t.id,
+    task_title: t.title,
+    href: todoHref(t.id),
+    date: todayISO(new Date(t.remind_at!)),
+  }));
+}
+
+/** An invite to a shared project (high: the bell counts it until it is answered or reviewed). */
+export function inviteAlerts(
+  invites: { id: string; project_name: string; inviter_name: string | null; created_at: string }[],
+): TaskAlert[] {
+  return invites.map((i) => ({
+    key: alertKey("invite", i.id, "pending"),
+    type: "invite" as const,
+    severity: "high" as const,
+    message: i.inviter_name
+      ? msg("alerts.messages.invite", { name: i.inviter_name, project: i.project_name })
+      : msg("alerts.messages.inviteNoName", { project: i.project_name }),
+    task_id: i.id,
+    task_title: i.project_name,
+    href: inviteLinkPath(i.id),
+    date: null,
+  }));
+}
+
+/**
+ * New chat messages in a project (medium). Keyed by the latest message time, so «تمت المراجعة»
+ * hides it until someone writes again; opening the chat clears it.
+ */
+export function messageAlerts(
+  unread: { project_id: string; project_name: string; unread: number; last_at: string }[],
+): TaskAlert[] {
+  return unread
+    .filter((u) => u.unread > 0)
+    .sort((a, b) => (a.last_at < b.last_at ? 1 : -1))
+    .map((u) => ({
+      key: alertKey("message", u.project_id, String(new Date(u.last_at).getTime())),
+      type: "message" as const,
+      severity: "medium" as const,
+      message: msg("alerts.messages.newMessages", { count: u.unread, project: u.project_name }),
+      task_id: u.project_id,
+      task_title: u.project_name,
+      href: projectHref(u.project_id, "chat"),
+      date: null,
+    }));
+}
+
+/** Opens the to-do's detail panel («الكل» shows every to-do). */
+export const todoHref = (id: string) => `/dashboard/todos?list=all&todo=${id}`;
+
 /** Alerts the user hasn't marked «تمت المراجعة». */
 export function visibleAlerts(alerts: TaskAlert[], dismissed: Iterable<string>): TaskAlert[] {
   const hidden = new Set(dismissed);
@@ -157,20 +215,4 @@ export function groupBySeverity(alerts: TaskAlert[]): { severity: AlertSeverity;
   return (["high", "medium", "low"] as const)
     .map((severity) => ({ severity, alerts: alerts.filter((a) => a.severity === severity) }))
     .filter((g) => g.alerts.length > 0);
-}
-
-/** "تنبيه واحد"، "تنبيهان"، "3 تنبيهات"، "12 تنبيهًا". */
-export function alertsCountLabel(n: number): string {
-  if (n === 1) return "تنبيه واحد";
-  if (n === 2) return "تنبيهان";
-  if (n >= 3 && n <= 10) return `${n} تنبيهات`;
-  return `${n} تنبيهًا`;
-}
-
-/** "مهمة متأخرة واحدة"، "مهمتان متأخرتان"، "3 مهام متأخرة"، "12 مهمة متأخرة". */
-export function overdueCountLabel(n: number): string {
-  if (n === 1) return "مهمة متأخرة واحدة";
-  if (n === 2) return "مهمتان متأخرتان";
-  if (n >= 3 && n <= 10) return `${n} مهام متأخرة`;
-  return `${n} مهمة متأخرة`;
 }

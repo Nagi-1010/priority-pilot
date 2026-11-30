@@ -15,18 +15,26 @@ export type ScoredTaskDetail = TaskDetail & { priority: PriorityResult; blocked:
 
 export type TaskOption = { id: string; title: string; project_id: string | null };
 export type ProjectOption = { id: string; name: string };
-export type TaskFormOptions = { projects: ProjectOption[]; tasks: TaskOption[] };
+export type TaskFormOptions = {
+  projects: ProjectOption[];
+  tasks: TaskOption[];
+  /** Shared project page: the task stays in this project (no project picker). */
+  lockedProjectId?: string;
+  /** Names suggested for «المسؤول» (the project's people); the field stays free text. */
+  assignees?: string[];
+};
 
 const DETAIL_COLUMNS =
   "id, title, description, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at, priority_score, ai_reason";
 
 /** Projects and tasks for the selects in the task form. Reads the session → inside <Suspense>. */
 export const getTaskFormOptions = cache(async (): Promise<TaskFormOptions> => {
-  await getCurrentUser();
+  const user = await getCurrentUser();
   const supabase = await createClient();
+  // Own projects and tasks only (shared projects have their own page with their own options).
   const [projects, tasks] = await Promise.all([
-    supabase.from("projects").select("id, name").order("created_at", { ascending: true }),
-    supabase.from("tasks").select("id, title, project_id").order("created_at", { ascending: true }),
+    supabase.from("projects").select("id, name").eq("owner_id", user.id).order("created_at", { ascending: true }),
+    supabase.from("tasks").select("id, title, project_id").eq("owner_id", user.id).order("created_at", { ascending: true }),
   ]);
   if (projects.error) console.error("[tasks] project options failed:", projects.error.message);
   if (tasks.error) console.error("[tasks] task options failed:", tasks.error.message);
@@ -56,14 +64,19 @@ function likePattern(q: string) {
   return `"%${q.replace(/[\\%_"(),*]/g, " ").trim()}%"`;
 }
 
-/** Tasks for "كل المهام", filtered on the server. RLS limits rows to the signed-in user. */
-export async function getTasksPage(filters: TaskFilters) {
-  await getCurrentUser();
+/**
+ * Tasks for "كل المهام", filtered on the server: the user's own tasks. With `sharedProjectId` it
+ * lists one project the user can see (owned or shared with them) for the project page instead.
+ */
+export async function getTasksPage(filters: TaskFilters, sharedProjectId?: string) {
+  const user = await getCurrentUser();
   const supabase = await createClient();
+  const [scopeColumn, scopeValue] = sharedProjectId ? ["project_id", sharedProjectId] : ["owner_id", user.id];
 
   let query = supabase
     .from("tasks")
     .select(DETAIL_COLUMNS)
+    .eq(scopeColumn, scopeValue)
     .order("due_date", { ascending: true, nullsFirst: false })
     .order("impact", { ascending: false });
   // Sorting by score happens below, after scoring.
@@ -77,10 +90,13 @@ export async function getTasksPage(filters: TaskFilters) {
 
   const [tasksRes, projectsRes, depsRes, totalRes] = await Promise.all([
     query,
-    supabase.from("projects").select("id, name, goal, delivery_date").order("created_at", { ascending: true }),
+    (sharedProjectId
+      ? supabase.from("projects").select("id, name, goal, delivery_date").eq("id", sharedProjectId)
+      : supabase.from("projects").select("id, name, goal, delivery_date").eq("owner_id", user.id)
+    ).order("created_at", { ascending: true }),
     supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
     // Every task's status (not just the filtered ones), so blocked/score stay right under filters.
-    supabase.from("tasks").select("id, status"),
+    supabase.from("tasks").select("id, status").eq(scopeColumn, scopeValue),
   ]);
 
   for (const r of [tasksRes, projectsRes, depsRes, totalRes]) {

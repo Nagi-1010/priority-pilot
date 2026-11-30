@@ -1,123 +1,120 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Check, FolderKanban, GitMerge, Gauge, Target, User, Zap } from "lucide-react";
+import { ArrowLeft, CalendarClock, FolderKanban, User, Zap } from "lucide-react";
 import { ExplainPanel } from "@/components/ai/ExplainPanel";
-import { PriorityBadge } from "@/components/ui/PriorityBadge";
+import { getT } from "@/i18n/server";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
 import type { ScoredTask } from "@/lib/dashboard/types";
 
-const FACTORS = [
-  { label: "الأثر", icon: Target },
-  { label: "الإلحاح", icon: CalendarClock },
-  { label: "الجهد", icon: Gauge },
-  { label: "التبعيات", icon: GitMerge },
-];
+/** How many rule-based reasons show as chips (strongest first). */
+const REASONS = 3;
 
-/**
- * "المهمة الأعلى أثرًا الآن" — the highest-scoring open task that isn't waiting on another one,
- * with the reasons from `scoreTask()`.
- */
+/** The due line already says "overdue / today / in 3 days", so those reasons don't repeat as chips. */
+const DUE_REASONS = new Set([
+  "priority.reasons.overdue",
+  "priority.reasons.dueToday",
+  "priority.reasons.dueTomorrow",
+  "priority.reasons.dueIn",
+]);
+
+/** Level dot on the brand gradient (solid 500 fills read in both themes). */
+const LEVEL_DOT = {
+  critical: "bg-critical-500",
+  high: "bg-high-500",
+  medium: "bg-medium-500",
+  low: "bg-low-500",
+} as const;
+
 type TopTaskHeroProps = { task?: ScoredTask; projectName?: string; today: string };
 
-export function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
+/**
+ * «المهمة الأعلى أثرًا الآن»: the highest-scoring open task that isn't waiting on another one.
+ * Title, score, due date and assignee, short reasons as chips, «اشرح بالذكاء الاصطناعي», details.
+ */
+export async function TopTaskHero({ task, projectName, today }: TopTaskHeroProps) {
+  const t = await getT();
+  const overdue = task?.due_date != null && task.due_date < today;
+  const reasons = (task?.priority.reasons ?? []).filter((r) => !(task?.due_date && DUE_REASONS.has(r.key)));
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-white shadow-card sm:p-7"
+      className="relative h-full overflow-hidden rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-on-brand shadow-card sm:p-7 dark:via-brand-600 dark:to-violet-600"
     >
-      {/* Decorative rings */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-white/10" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-10 -end-2 size-44 rounded-full border border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-on-brand/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-violet-500/30 blur-3xl" />
 
       <div className="relative">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-100 ring-1 ring-white/15">
+        <h2 id="hero-heading" className="inline-flex items-center gap-1.5 text-xs font-medium text-on-brand/75">
           <Zap className="size-3.5" aria-hidden="true" />
-          ركّز هنا أولًا
-        </p>
-        <h2 id="hero-heading" className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
-          المهمة الأعلى أثرًا الآن
+          {t("hero.title")}
         </h2>
+
         {task ? (
-          <div className="mt-4 rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-base font-semibold leading-7">{task.title}</p>
-              <span className="rounded-md bg-white ring-1 ring-white/20">
-                <PriorityBadge level={task.priority.level} score={task.priority.score} />
+          <>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <p className="text-xl leading-8 font-semibold tracking-tight sm:text-2xl sm:leading-9">{task.title}</p>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-on-brand/15 px-2.5 py-1 text-xs font-semibold text-on-brand ring-1 ring-on-brand/25">
+                <span aria-hidden="true" className={`size-2 rounded-full ring-1 ring-on-brand/60 ${LEVEL_DOT[task.priority.level]}`} />
+                {t(`priority.levels.${task.priority.level}`)}
+                <span className="tabular opacity-80">· {task.priority.score}</span>
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-100">
-              {projectName && (
-                <span className="inline-flex items-center gap-1">
-                  <FolderKanban className="size-3.5" aria-hidden="true" />
-                  {projectName}
-                </span>
-              )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-brand/80">
               {task.due_date && (
-                <span className="inline-flex items-center gap-1">
-                  <CalendarClock className="size-3.5" aria-hidden="true" />
-                  {relativeDueLabel(task.due_date, today)}
+                <span className={`inline-flex items-center gap-1.5 ${overdue ? "font-semibold text-on-brand" : ""}`}>
+                  <CalendarClock className="size-4" aria-hidden="true" />
+                  {t.cap(relativeDueLabel(task.due_date, today))}
                 </span>
               )}
               {task.assignee_name && (
-                <span className="inline-flex items-center gap-1">
-                  <User className="size-3.5" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5">
+                  <User className="size-4" aria-hidden="true" />
                   {task.assignee_name}
                 </span>
               )}
+              {projectName && (
+                <span className="inline-flex items-center gap-1.5">
+                  <FolderKanban className="size-4" aria-hidden="true" />
+                  {projectName}
+                </span>
+              )}
             </div>
-            {task.priority.reasons.length > 0 && (
-              <div className="mt-3 border-t border-white/15 pt-3">
-                <p className="text-xs font-medium text-brand-200">لماذا هذه المهمة أولًا؟</p>
-                <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
-                  {task.priority.reasons.map((r) => (
-                    <li key={r} className="inline-flex items-center gap-1 text-xs text-white">
-                      <Check className="size-3.5 text-brand-200" aria-hidden="true" />
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+
+            {reasons.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={t("priority.reasonsLabel")}>
+                {reasons.slice(0, REASONS).map((r) => (
+                  <li
+                    key={r.key}
+                    className="rounded-full bg-on-brand/12 px-2.5 py-1 text-xs font-medium text-on-brand ring-1 ring-on-brand/15"
+                  >
+                    {t(r)}
+                  </li>
+                ))}
+              </ul>
             )}
-            <ExplainPanel
-              key={task.id}
-              taskId={task.id}
-              savedReason={task.ai_reason}
-              savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
-              currentScore={task.priority.score}
-            />
-            <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-brand-200">
-              <span>
-                درجة الأولوية <span className="tabular font-semibold text-white">{task.priority.score}</span> من 100
-              </span>
+
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <ExplainPanel
+                  key={task.id}
+                  taskId={task.id}
+                  savedReason={task.ai_reason}
+                  savedScore={task.priority_score === null ? null : Math.round(Number(task.priority_score))}
+                  currentScore={task.priority.score}
+                />
+              </div>
               <Link
                 href={`/dashboard/tasks?q=${encodeURIComponent(task.title)}`}
-                className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-on-brand/90 hover:text-on-brand hover:underline"
               >
-                التفاصيل
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                {t("common.details")}
+                <ArrowLeft className="size-4 ltr:-scale-x-100" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </>
         ) : (
-          <p className="mt-2 max-w-lg text-sm leading-6 text-brand-100">
-            أضف مهام مشروعك، وسيختار لك موجّه الأولويات هنا المهمة التي تستحق أن تبدأ بها.
-          </p>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-on-brand/85">{t("hero.empty")}</p>
         )}
-
-        <div className="mt-6">
-          <p className="text-xs text-brand-200">تُحسب الأولوية من:</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {FACTORS.map(({ label, icon: Icon }) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-sm"
-              >
-                <Icon className="size-3.5 text-brand-200" aria-hidden="true" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );
