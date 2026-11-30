@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { readSupabaseEnv } from "@/lib/supabase/env";
 import { CONFIG_ERROR, translateAuthError } from "@/lib/auth/errors";
 import { isThemePref, PREF_COOKIE_MAX_AGE, THEME_COOKIE } from "@/lib/preferences/theme";
+import { NEXT_COOKIE, safeNextPath } from "@/lib/sharing/roles";
 import {
   hasErrors,
   readLoginForm,
@@ -48,7 +49,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (error) return { error: translateAuthError(error), values };
 
   await restoreSavedPreferences(supabase, data.user.id);
-  redirect("/dashboard");
+  const store = await cookies();
+  const next = safeNextPath(store.get(NEXT_COOKIE)?.value);
+  store.delete(NEXT_COOKIE);
+  redirect(next ?? "/dashboard");
 }
 
 export async function signup(_prev: SignupState, formData: FormData): Promise<SignupState> {

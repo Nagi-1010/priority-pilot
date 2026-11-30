@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/user";
 import { hasErrors, type FieldErrors } from "@/lib/auth/validation";
 import { todayISO } from "@/lib/dashboard/dates";
+import { PROJECT_FILES_BUCKET } from "@/lib/sharing/queries";
 import { buildSeed } from "@/lib/tasks/seed";
 import {
   isTaskStatus,
@@ -59,10 +60,23 @@ export async function saveProject(_prev: ProjectFormState, formData: FormData): 
 }
 
 export async function deleteProject(id: string): Promise<ActionResult> {
-  await getCurrentUser();
+  const user = await getCurrentUser();
   if (!isUuid(id)) return { error: msg("actions.projectNotFound") };
   const supabase = await createClient();
-  const { error } = await supabase.from("projects").delete().eq("id", id);
+  // Owner only (RLS too). Checked first so a member never removes their own uploads by trying.
+  const { data: project } = await supabase.from("projects").select("id").eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (!project) return { error: msg("actions.projectNotEditable") };
+
+  // Deleting the project removes the file rows (cascade) but not the bytes in Storage.
+  const { data: files } = await supabase.from("project_files").select("path").eq("project_id", id);
+  if (files?.length) {
+    const { error: storageError } = await supabase.storage
+      .from(PROJECT_FILES_BUCKET)
+      .remove(files.map((f) => f.path as string));
+    if (storageError) return { error: dbError(storageError, msg("actions.projectDeleteFailed")) };
+  }
+
+  const { error } = await supabase.from("projects").delete().eq("id", id).eq("owner_id", user.id);
   if (error) return { error: dbError(error, msg("actions.projectDeleteFailed")) };
   refresh();
   return {};

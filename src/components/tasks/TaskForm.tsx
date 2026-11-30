@@ -101,19 +101,32 @@ export function TaskForm({ options, task, defaultProjectId, onSaved, onCancel }:
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Select
-            name="projectId"
-            label={t("tasks.fields.project")}
-            defaultValue={task ? (task.project_id ?? "") : (defaultProjectId ?? "")}
-            error={errors.projectId}
-          >
-            <option value="">{noProject}</option>
-            {options.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
+          {options.lockedProjectId ? (
+            <>
+              <input type="hidden" name="projectId" value={options.lockedProjectId} />
+              <Select name="lockedProject" label={t("tasks.fields.project")} value={options.lockedProjectId} disabled>
+                {options.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            </>
+          ) : (
+            <Select
+              name="projectId"
+              label={t("tasks.fields.project")}
+              defaultValue={task ? (task.project_id ?? "") : (defaultProjectId ?? "")}
+              error={errors.projectId}
+            >
+              <option value="">{noProject}</option>
+              {options.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          )}
           <Input
             name="assigneeName"
             label={t("tasks.fields.assignee")}
@@ -121,7 +134,16 @@ export function TaskForm({ options, task, defaultProjectId, onSaved, onCancel }:
             defaultValue={task?.assignee_name ?? ""}
             error={errors.assigneeName}
             maxLength={80}
+            list={options.assignees?.length ? "assignee-options" : undefined}
+            autoComplete="off"
           />
+          {options.assignees?.length ? (
+            <datalist id="assignee-options">
+              {options.assignees.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          ) : null}
         </div>
 
         <SegmentedControl

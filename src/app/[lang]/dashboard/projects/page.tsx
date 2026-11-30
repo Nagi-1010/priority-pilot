@@ -1,7 +1,7 @@
 import { getT, pageTitle } from "@/i18n/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, FileText, FolderKanban, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, FolderKanban, Share2, Sparkles, Target } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
@@ -12,6 +12,11 @@ import { ProjectsGridSkeleton } from "@/components/shell/PageSkeletons";
 import { deadlineBadge } from "@/components/dashboard/ProjectProgress";
 import { NewProjectButton, ProjectCardButtons } from "@/components/projects/ProjectDialog";
 import { SeedButton } from "@/components/tasks/SeedButton";
+import { InviteCard } from "@/components/sharing/InviteCard";
+import { PeopleStack } from "@/components/sharing/PeopleStack";
+import { SharedProjectsGrid } from "@/components/sharing/SharedProjectsGrid";
+import { getMyInvites, getSharingOverview } from "@/lib/sharing/queries";
+import { projectHref } from "@/lib/sharing/roles";
 import { computeMetrics } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { getReportedProjectIds } from "@/lib/reports/queries";
@@ -35,9 +40,11 @@ export default async function ProjectsPage() {
 
 async function ProjectsContent() {
   const t = await getT();
-  const [{ tasks, projects, dependencies, today, loadError }, reported] = await Promise.all([
+  const [{ tasks, projects, dependencies, today, loadError }, reported, sharing, invites] = await Promise.all([
     getDashboardData(),
     getReportedProjectIds(),
+    getSharingOverview(),
+    getMyInvites(),
   ]);
   const progress = computeMetrics(tasks, projects, dependencies, today).projects;
   const openByProject = new Map<string, number>();
@@ -47,10 +54,32 @@ async function ProjectsContent() {
     }
   }
 
+  const invitesSection = invites.length > 0 && (
+    <section aria-labelledby="invites-heading" className="space-y-3">
+      <h2 id="invites-heading" className="text-sm font-semibold text-ink">
+        {t("sharing.invites.title")}
+      </h2>
+      <ul className="space-y-2">
+        {invites.map((invite) => (
+          <InviteCard key={invite.id} invite={invite} />
+        ))}
+      </ul>
+    </section>
+  );
+  const sharedSection = sharing.sharedWithMe.length > 0 && (
+    <section aria-labelledby="shared-heading" className="space-y-3">
+      <h2 id="shared-heading" className="text-sm font-semibold text-ink">
+        {t("sharing.sharedWithMe")}
+      </h2>
+      <SharedProjectsGrid items={sharing.sharedWithMe} peopleByProject={sharing.peopleByProject} today={today} />
+    </section>
+  );
+
   if (progress.length === 0) {
     return (
       <>
         {loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
+        {invitesSection}
         <EmptyState
           icon={FolderKanban}
           title={t("projects.empty.title")}
@@ -62,6 +91,7 @@ async function ProjectsContent() {
             </div>
           }
         />
+        {sharedSection}
       </>
     );
   }
@@ -69,10 +99,12 @@ async function ProjectsContent() {
   return (
     <>
       {loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
+      {invitesSection}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {progress.map(({ project, total, done, percent, daysLeft }) => {
           const d = deadlineBadge(daysLeft, total > 0 && percent === 100);
           const open = openByProject.get(project.id) ?? 0;
+          const people = sharing.peopleByProject.get(project.id) ?? [];
           return (
             <li
               key={project.id}
@@ -84,11 +116,28 @@ async function ProjectsContent() {
                     <FolderKanban className="lift-icon size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h2 dir="auto" className="auto-dir truncate text-sm font-semibold text-ink">{project.name}</h2>
-                    {d && (
-                      <Badge tone={d.tone} className="mt-1">
-                        {t(d.label)}
-                      </Badge>
+                    <h2 dir="auto" className="auto-dir truncate text-sm font-semibold text-ink">
+                      <Link href={projectHref(project.id)} className="hover:text-brand-700">
+                        {project.name}
+                      </Link>
+                    </h2>
+                    {(d || people.length > 1) && (
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {d && <Badge tone={d.tone}>{t(d.label)}</Badge>}
+                        {people.length > 1 && (
+                          <>
+                            <Badge tone="brand">
+                              <Share2 className="size-3" aria-hidden="true" />
+                              {t("sharing.shared")}
+                            </Badge>
+                            <PeopleStack
+                              names={people.map((p) => p.name)}
+                              max={3}
+                              label={t("sharing.members.count", { count: people.length })}
+                            />
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -117,7 +166,7 @@ async function ProjectsContent() {
                   <span className="text-ink-muted">
                     {total ? t("projects.doneOf", { done, total }) : t("projects.noTasks")}
                   </span>
-                  <span className="tabular font-semibold text-ink">{percent}%</span>
+                  <span dir="ltr" className="tabular font-semibold text-ink">{percent}%</span>
                 </div>
                 <ProgressBar
                   value={percent}
@@ -142,7 +191,7 @@ async function ProjectsContent() {
                       : t("projects.noDelivery")}
                   </span>
                   <Link
-                    href={`/dashboard/tasks?project=${project.id}`}
+                    href={projectHref(project.id)}
                     className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
                   >
                     {open ? t("projects.openTasks", { count: open }) : t("projects.tasks")}
@@ -154,6 +203,7 @@ async function ProjectsContent() {
           );
         })}
       </ul>
+      {sharedSection}
     </>
   );
 }

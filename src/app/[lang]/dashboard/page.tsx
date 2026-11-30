@@ -16,6 +16,7 @@ import { computeMetrics } from "@/lib/dashboard/metrics";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { taskStatusGroups } from "@/lib/dashboard/status";
 import { detectConflicts } from "@/lib/priority/conflicts";
+import { getSharingOverview } from "@/lib/sharing/queries";
 
 export const generateMetadata = pageTitle("nav.dashboard");
 
@@ -31,7 +32,10 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const t = await getT();
-  const { user, today, tasks, projects, dependencies, loadError } = await getDashboardData();
+  const [{ user, today, tasks, projects, dependencies, loadError }, sharing] = await Promise.all([
+    getDashboardData(),
+    getSharingOverview(),
+  ]);
   const metrics = computeMetrics(tasks, projects, dependencies, today);
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
   const topTask = metrics.topTask;
@@ -91,7 +95,12 @@ async function DashboardContent() {
         <UpcomingTimeline days={metrics.upcoming} today={today} />
       </div>
 
-      <ProjectProgress projects={metrics.projects} />
+      <ProjectProgress
+        projects={metrics.projects}
+        peopleByProject={sharing.peopleByProject}
+        sharedWithMe={sharing.sharedWithMe}
+        today={today}
+      />
     </div>
   );
 }

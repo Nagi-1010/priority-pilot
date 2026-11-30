@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CircleCheck, FolderKanban, ListTodo, Search } from "lucide-react";
 import { searchAction, type SearchResults } from "@/app/[lang]/dashboard/search-actions";
 import { Spinner } from "@/components/ui/Spinner";
+import { projectHref } from "@/lib/sharing/roles";
 import { useT } from "@/i18n/client";
 
 const DEBOUNCE_MS = 250;
@@ -133,7 +134,7 @@ export function SearchField() {
                   {results.projects.map((p) => (
                     <ResultLink
                       key={p.id}
-                      href={`/dashboard/tasks?project=${p.id}`}
+                      href={projectHref(p.id)}
                       onClick={close}
                       icon={FolderKanban}
                       title={p.name}

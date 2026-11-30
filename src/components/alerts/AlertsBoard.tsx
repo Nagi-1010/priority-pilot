@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { toast } from "@/components/ui/Toast";
 import { groupBySeverity, type TaskAlert } from "@/lib/alerts/alerts";
-import { ALERT_ICONS, SEVERITY_STYLE } from "./alertStyle";
+import { ALERT_ICONS, ALERT_OPEN_LABEL, SEVERITY_STYLE } from "./alertStyle";
 
 type AlertsBoardProps = {
   /** Not-yet-reviewed alerts, already sorted by `computeAlerts()`. */
@@ -109,7 +109,7 @@ function AlertItem({ alert, onReview }: { alert: TaskAlert; onReview: () => void
             href={alert.href}
             className="mt-1 inline-flex items-center gap-1 rounded text-xs font-medium text-brand-700 outline-none hover:text-brand-800 focus-visible:ring-2 focus-visible:ring-brand-200"
           >
-            {t("alerts.openTask")}
+            {t(ALERT_OPEN_LABEL[alert.type])}
             <ArrowLeft className="ltr:-scale-x-100 size-3.5" aria-hidden="true" />
           </Link>
         </div>

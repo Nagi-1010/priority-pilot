@@ -46,7 +46,7 @@ async function StatusContent({ searchParams }: Pick<PageProps<"/[lang]/dashboard
 
       {loadError && <Alert tone="error">{t("errors.loadFailed")}</Alert>}
 
-      <nav aria-label={t("nav.status")} className="flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label={t("nav.status")} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
         {TASK_STATUS_TABS.map((key) => {
           const Icon = ICONS[key];
           const active = key === tab;

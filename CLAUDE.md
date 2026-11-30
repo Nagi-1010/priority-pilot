@@ -80,6 +80,8 @@ src/
     dashboard/              # TaskStatusCard, TopTaskHero, AiInsightCard (whole card → /dashboard/ai), TodayTasksPanel,
                             # AlertsPanel, ConflictsPanel, PriorityMatrix, UpcomingTimeline, ProjectProgress, TaskRow, KpiCard, …
     reports/                # WeeklySummary (client: summarize button, copy)
+    sharing/                # MembersPanel (invite, roles), ProjectChat (Realtime), ProjectFiles (Storage), InviteCard,
+                            # SharedProjectsGrid, PeopleStack
     todos/                  # TodoApp (state, ops, shortcuts), QuickAdd (chips), TodoRow, TodoDetail (side panel), ListNav,
                             # pickers (date/reminder/repeat/list menus), Popover/ContextMenu (fixed, in viewport),
                             # ReminderWatcher + notifications.ts + EnableNotifications, useReorder, useSort
@@ -89,10 +91,12 @@ src/
     dashboard/              # queries.ts, metrics.ts, dates.ts (Riyadh "today", relativeDueLabel → Msg), today.ts,
                             # status.ts: pure taskStatusGroups() (+ status.test.ts)
     reports/                # weekly.ts: pure weeklyReport() (+ weekly.test.ts)
+    sharing/                # roles.ts: pure rules (can(), invites, files, chat, safeNextPath) (+ roles.test.ts);
+                            # queries.ts: project access, people, invites, messages, files, unread (server)
     priority/, alerts/, tasks/, auth/, supabase/   # as before; all user-facing text is returned as `Msg`
     ai/                     # SERVER ONLY. client.ts (key, model, 20s timeout, AI_FAILURE_MESSAGES keys, replyLanguage),
                             # explain.ts, conflicts.ts, weekly.ts (summary for management)
-supabase/migrations/        # schema + RLS; …profile_preferences ✅, …todos_habits ✅, …project_reports (08.2)
+supabase/migrations/        # schema + RLS; …profile_preferences ✅, …todos_habits ✅, …project_reports (08.2), …project_sharing ✅ (08.3)
 supabase/scripts/           # one-off data fixes (seed_demo_mohammed.sql, reset_demo_dates.sql, …)
 docs/v2-plan.md             # the v2 plan (sessions 08.1–08.4) — read it first
 docs/demo-script.md         # live demo script (Arabic) + pre-demo checklist (still v1: update in 08.4)
@@ -200,8 +204,15 @@ smart lists All/Completed + «اقتراحات», side detail panel (`TodoDetail
 Web Lock), «فعّل الإشعارات», keyboard shortcuts on `event.code` (`lib/todos/shortcuts.ts`). Closed-app push: plan only.
 Demo: `seed_demo_todos_v2.sql`.
 
-**Session 08.3 — project sharing** (plan §3, security-critical: show tables + RLS to the user before any code):
-3 roles (viewer / commenter / editor), invites by email, chat (Supabase Realtime) and files (private Storage bucket).
+**Session 08.3 — project sharing ✅** (plan §3, «حالة 08.3»): migration `…project_sharing` ✅ (members, invites,
+messages in Realtime, files + private bucket `project-files`, reads; `project_role()` helpers in every policy; new policies
+only; trigger keeps a project task owned by the project owner). Roles + pure rules in `lib/sharing/roles.ts` (mirrors the
+SQL, tested), reads in `lib/sharing/queries.ts`, actions in `dashboard/projects/sharing-actions.ts`, UI in
+`components/sharing/`. Project page `/dashboard/projects/view?project=&tab=`, invite link `/dashboard/projects/invite?invite=`
+(proxy keeps the page in the `after_login` cookie). No real email: «انسخ رابط الدعوة». **Personal pages read own rows only
+(`.eq("owner_id", user.id)`)**: shared projects live on the project page and «مشاريع مشتركة معي». DB check:
+`supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`nagi.ai2025+sara@gmail.com`);
+«كامل سالم» accepts no invite before the merge.
 
 **Session 08.4 — launch** (plan §4): full check on the preview, update demo script + reset SQL + docs, merge `v2` →
 `main` only after explicit approval, check the live site, remind the user of the remaining non-code tasks.

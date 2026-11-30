@@ -124,7 +124,9 @@
       "due_today": "Due today",
       "due_soon": "Due within 48 hours",
       "blocked_by_overdue": "Blocked by an overdue task",
-      "conflict": "High-severity conflict"
+      "conflict": "High-severity conflict",
+      "invite": "Project invite",
+      "message": "New messages"
     },
     "severity": {
       "high": "High",
@@ -145,7 +147,13 @@
         "one": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and 1 more task.",
         "other": "“{task}” can't start: it's waiting on “{blocker}” ({when}) and {count} more tasks."
       },
-      "reminder": "Reminder: “{task}”"
+      "reminder": "Reminder: “{task}”",
+      "invite": "{name} invited you to “{project}”",
+      "inviteNoName": "Invite to “{project}”",
+      "newMessages": {
+        "one": "1 new message in “{project}”",
+        "other": "{count} new messages in “{project}”"
+      }
     },
     "headings": {
       "high": "High severity",
@@ -179,7 +187,9 @@
       "one": "1 needs your attention",
       "other": "{count} need your attention"
     },
-    "dismissLoadFailed": "Couldn't load your reviewed alerts, so all alerts are shown for now."
+    "dismissLoadFailed": "Couldn't load your reviewed alerts, so all alerts are shown for now.",
+    "openInvite": "Open invite",
+    "openChat": "Open chat"
   },
   "actions": {
     "noPermission": "You don't have permission for this action.",
@@ -1058,5 +1068,156 @@
     "install": "Install app",
     "installed": "App installed",
     "iosHint": "On iPhone: tap Share, then Add to Home Screen."
+  },
+  "sharing": {
+    "shared": "Shared",
+    "sharedWithMe": "Shared with me",
+    "owner": "Owner: {name}",
+    "yourRole": "Your role: {role}",
+    "open": "Open project",
+    "share": "Share",
+    "roles": {
+      "owner": "owner",
+      "editor": "editor",
+      "commenter": "commenter",
+      "viewer": "viewer"
+    },
+    "roleHints": {
+      "editor": "Views, chats and edits tasks",
+      "commenter": "Views, chats and uploads files",
+      "viewer": "Views only"
+    },
+    "tabs": {
+      "tasks": "Tasks",
+      "chat": "Chat",
+      "files": "Files",
+      "members": "Members"
+    },
+    "readOnlyTasks": "View only: editors can change tasks.",
+    "members": {
+      "count": {
+        "zero": "No members",
+        "one": "1 member",
+        "other": "{count} members"
+      },
+      "you": "you",
+      "formerMember": "Former member",
+      "roleOf": "Role of {name}",
+      "remove": "Remove {name}",
+      "removeConfirm": {
+        "title": "Remove member?",
+        "message": "“{name}” will lose access to the project, its chat and its files.",
+        "confirm": "Remove"
+      },
+      "leave": "Leave project",
+      "leaveConfirm": {
+        "title": "Leave project?",
+        "message": "You won’t see “{name}” any more unless the owner invites you again.",
+        "confirm": "Leave"
+      },
+      "notShared": "This project isn’t shared yet."
+    },
+    "invite": {
+      "title": "Invite a member",
+      "email": "Email",
+      "role": "Role",
+      "submit": "Invite",
+      "pending": "Adding…",
+      "note": "No email is sent: copy the invite link and send it yourself.",
+      "pendingTitle": "Pending invites",
+      "copyLink": "Copy invite link",
+      "cancel": "Cancel invite",
+      "cancelConfirm": {
+        "title": "Cancel invite?",
+        "message": "{email} won’t be able to join with this invite.",
+        "confirm": "Cancel invite"
+      }
+    },
+    "invites": {
+      "title": "Invites for you",
+      "from": "{name} invited you to “{project}” as {role}",
+      "noName": "Invite to “{project}” as {role}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "pageTitle": "Project invite",
+      "unavailable": "This invite isn’t available for your account",
+      "unavailableHint": "It may be for another email, or it was accepted or cancelled. Make sure you signed in with the email it was sent to."
+    },
+    "chat": {
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "empty": "No messages yet",
+      "readOnly": "You’re a viewer: you can read the chat only.",
+      "delete": "Delete message",
+      "deleteConfirm": {
+        "title": "Delete message?",
+        "message": "The message will be deleted for every member.",
+        "confirm": "Delete"
+      },
+      "errors": {
+        "empty": "Write a message first.",
+        "long": "The message is longer than {max} characters.",
+        "sendFailed": "Couldn’t send the message. Try again.",
+        "deleteFailed": "Couldn’t delete the message. Try again."
+      }
+    },
+    "files": {
+      "upload": "Upload a file",
+      "uploading": "Uploading…",
+      "types": "PDF, images, Word, Excel, PowerPoint, text",
+      "maxSize": "Up to {size}",
+      "empty": "No files yet",
+      "open": "Open {name}",
+      "download": "Download {name}",
+      "delete": "Delete {name}",
+      "deleteConfirm": {
+        "title": "Delete file?",
+        "message": "“{name}” will be deleted for every member.",
+        "confirm": "Delete"
+      },
+      "readOnly": "You’re a viewer: you can download files only.",
+      "errors": {
+        "empty": "The file is empty.",
+        "tooBig": "The file is larger than {size}.",
+        "type": "This file type isn’t allowed. Allowed: PDF, images, Word, Excel, PowerPoint, text.",
+        "name": "The file name is too long.",
+        "uploadFailed": "Couldn’t upload the file. Try again.",
+        "openFailed": "Couldn’t open the file. Try again.",
+        "deleteFailed": "Couldn’t delete the file. Try again."
+      }
+    },
+    "errors": {
+      "not_authenticated": "Sign in first.",
+      "invite_not_owner": "Only the project owner can invite members.",
+      "invite_bad_role": "Choose a valid role.",
+      "invite_bad_email": "The email address isn’t valid.",
+      "invite_self": "You can’t invite your own email: you own this project.",
+      "invite_already_member": "The person with this email is already a member.",
+      "invite_already_pending": "There’s already a pending invite for this email.",
+      "invite_limit": "You’ve reached the limit of pending invites (50). Cancel some first.",
+      "invite_unconfirmed": "Confirm your email first, then open the invite.",
+      "invite_not_found": "This invite isn’t available for your account: it may be for another email, or it was accepted or cancelled.",
+      "task_owner_change": "A task can’t move from a shared project to another project.",
+      "inviteFailed": "Couldn’t add the invite. Try again.",
+      "cancelFailed": "Couldn’t cancel the invite. Try again.",
+      "roleFailed": "Couldn’t change the role. Try again.",
+      "removeFailed": "Couldn’t remove the member. Try again.",
+      "leaveFailed": "Couldn’t leave the project. Try again.",
+      "respondFailed": "Couldn’t answer the invite. Try again.",
+      "copyFailed": "Couldn’t copy the link."
+    },
+    "toasts": {
+      "invited": "Invite added for {email}",
+      "linkCopied": "Invite link copied",
+      "inviteCanceled": "Invite cancelled",
+      "roleChanged": "{name} is now {role}",
+      "removed": "Member removed",
+      "left": "You left the project",
+      "accepted": "You joined “{project}”",
+      "declined": "Invite declined",
+      "uploaded": "File uploaded",
+      "fileDeleted": "File deleted",
+      "messageDeleted": "Message deleted"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/proxy";
+import { NEXT_COOKIE, safeNextPath } from "@/lib/sharing/roles";
 
 // Next.js 16 renamed `middleware.ts` to `proxy.ts` — same idea, new name.
 
@@ -32,7 +33,13 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = AUTH_PAGES.includes(pathname);
 
   if (!user && isProtected) {
-    return redirectWithCookies(request, response, "/login");
+    const redirect = redirectWithCookies(request, response, "/login");
+    // Come back to this page after signing in (an invite link, for example). Our own pages only.
+    const next = safeNextPath(pathname + request.nextUrl.search);
+    if (next && next !== "/dashboard") {
+      redirect.cookies.set(NEXT_COOKIE, next, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 30 });
+    }
+    return redirect;
   }
 
   if (user && (isAuthPage || pathname === "/")) {

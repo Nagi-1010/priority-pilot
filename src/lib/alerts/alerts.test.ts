@@ -7,6 +7,8 @@ import {
   attentionCount,
   computeAlerts,
   groupBySeverity,
+  inviteAlerts,
+  messageAlerts,
   visibleAlerts,
   type AlertTask,
 } from "./alerts";
@@ -198,4 +200,31 @@ test("to-do reminders whose time has come are high alerts that open the to-do", 
   assert.equal(alerts[0].href, "/dashboard/todos?list=all&todo=11111111-1111-1111-1111-111111111111");
   // Fits the dismissed_alerts key check: type:uuid:[0-9a-z~#-]
   assert.match(alerts[0].key, /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/);
+});
+
+test("sharing alerts: an invite counts in the bell; new messages link to the chat, newest first", () => {
+  const invites = inviteAlerts([
+    { id: "11111111-1111-1111-1111-111111111111", project_name: "إطلاق", inviter_name: "محمد", created_at: "2026-11-30T08:00:00Z" },
+    { id: "22222222-2222-2222-2222-222222222222", project_name: "Launch", inviter_name: null, created_at: "2026-11-30T09:00:00Z" },
+  ]);
+  assert.equal(invites[0].severity, "high");
+  assert.equal(invites[0].key, "invite:11111111-1111-1111-1111-111111111111:pending");
+  assert.equal(invites[0].href, "/dashboard/projects/invite?invite=11111111-1111-1111-1111-111111111111");
+  assert.equal(invites[0].message.key, "alerts.messages.invite");
+  assert.equal(invites[1].message.key, "alerts.messages.inviteNoName");
+
+  const p1 = "33333333-3333-3333-3333-333333333333";
+  const p2 = "44444444-4444-4444-4444-444444444444";
+  const messages = messageAlerts([
+    { project_id: p1, project_name: "A", unread: 2, last_at: "2026-11-30T08:00:00Z" },
+    { project_id: p2, project_name: "B", unread: 1, last_at: "2026-11-30T09:00:00Z" },
+    { project_id: p2, project_name: "B", unread: 0, last_at: "2026-11-30T07:00:00Z" },
+  ]);
+  assert.deepEqual(messages.map((m) => m.task_id), [p2, p1]);
+  assert.equal(messages[0].href, `/dashboard/projects/view?project=${p2}&tab=chat`);
+  assert.equal(messages[0].key, `message:${p2}:${Date.parse("2026-11-30T09:00:00Z")}`);
+  assert.equal(attentionCount([...invites, ...messages]), 4);
+  // Keys pass the same check as «تمت المراجعة» (dismissAlerts).
+  const ALERT_KEY = /^[a-z_.]{3,40}:[0-9a-f-]{36}:[0-9a-z~#-]{1,40}$/;
+  for (const a of [...invites, ...messages]) assert.match(a.key, ALERT_KEY);
 });

@@ -3,6 +3,7 @@ import { daysBetween, relativeDueLabel, todayISO } from "@/lib/dashboard/dates";
 import { dueReminders, reminderKey, type RemindableTodo } from "@/lib/todos/reminders";
 import { detectConflicts, SEVERITY_ORDER, type Conflict, type ConflictTask, type Severity } from "@/lib/priority/conflicts";
 import type { DependencyRow } from "@/lib/priority/score";
+import { inviteLinkPath, projectHref } from "@/lib/sharing/roles";
 
 /**
  * Rule-based alerts (no AI). Pure: same tasks + dependencies + today → same alerts, same order.
@@ -10,7 +11,7 @@ import type { DependencyRow } from "@/lib/priority/score";
  * date in it changes (e.g. the task is rescheduled), which makes a new key.
  */
 
-export const ALERT_TYPES = ["reminder", "overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
+export const ALERT_TYPES = ["invite", "reminder", "message", "overdue", "due_today", "due_soon", "blocked_by_overdue", "conflict"] as const;
 export type AlertType = (typeof ALERT_TYPES)[number];
 export type AlertSeverity = Severity;
 
@@ -154,6 +155,46 @@ export function reminderAlerts(todos: RemindableTodo[], now: Date): TaskAlert[] 
     href: todoHref(t.id),
     date: todayISO(new Date(t.remind_at!)),
   }));
+}
+
+/** An invite to a shared project (high: the bell counts it until it is answered or reviewed). */
+export function inviteAlerts(
+  invites: { id: string; project_name: string; inviter_name: string | null; created_at: string }[],
+): TaskAlert[] {
+  return invites.map((i) => ({
+    key: alertKey("invite", i.id, "pending"),
+    type: "invite" as const,
+    severity: "high" as const,
+    message: i.inviter_name
+      ? msg("alerts.messages.invite", { name: i.inviter_name, project: i.project_name })
+      : msg("alerts.messages.inviteNoName", { project: i.project_name }),
+    task_id: i.id,
+    task_title: i.project_name,
+    href: inviteLinkPath(i.id),
+    date: null,
+  }));
+}
+
+/**
+ * New chat messages in a project (medium). Keyed by the latest message time, so «تمت المراجعة»
+ * hides it until someone writes again; opening the chat clears it.
+ */
+export function messageAlerts(
+  unread: { project_id: string; project_name: string; unread: number; last_at: string }[],
+): TaskAlert[] {
+  return unread
+    .filter((u) => u.unread > 0)
+    .sort((a, b) => (a.last_at < b.last_at ? 1 : -1))
+    .map((u) => ({
+      key: alertKey("message", u.project_id, String(new Date(u.last_at).getTime())),
+      type: "message" as const,
+      severity: "medium" as const,
+      message: msg("alerts.messages.newMessages", { count: u.unread, project: u.project_name }),
+      task_id: u.project_id,
+      task_title: u.project_name,
+      href: projectHref(u.project_id, "chat"),
+      date: null,
+    }));
 }
 
 /** Opens the to-do's detail panel («الكل» shows every to-do). */

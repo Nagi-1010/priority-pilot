@@ -50,7 +50,7 @@ async function ReportContent({ searchParams }: Pick<PageProps<"/[lang]/dashboard
   const fileName = t("report.fileName", { name: project.name, date: today });
 
   const stats = [
-    { label: t("report.kpi.completion"), value: `${r.percent}%` },
+    { label: t("report.kpi.completion"), value: `\u2066${r.percent}%\u2069` },
     { label: t("report.kpi.done"), value: t("report.kpi.ofTotal", { done: r.done.length, total: r.total }) },
     { label: t("report.kpi.overdue"), value: r.overdue, alert: r.overdue > 0 },
     { label: t("report.kpi.critical"), value: r.critical, alert: r.critical > 0 },

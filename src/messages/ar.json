@@ -154,7 +154,9 @@
       "due_today": "مستحقة اليوم",
       "due_soon": "مستحقة خلال 48 ساعة",
       "blocked_by_overdue": "محجوبة بمهمة متأخرة",
-      "conflict": "تعارض عالي الخطورة"
+      "conflict": "تعارض عالي الخطورة",
+      "invite": "دعوة إلى مشروع",
+      "message": "رسائل جديدة"
     },
     "severity": {
       "high": "عالية",
@@ -181,7 +183,16 @@
         "many": "«{task}» لا يمكن أن تبدأ: تنتظر «{blocker}» ({when}) و{count} مهمة أخرى.",
         "other": "«{task}» لا يمكن أن تبدأ: تنتظر «{blocker}» ({when}) و{count} مهمة أخرى."
       },
-      "reminder": "تذكير: «{task}»"
+      "reminder": "تذكير: «{task}»",
+      "invite": "{name} يدعوك إلى «{project}»",
+      "inviteNoName": "دعوة إلى «{project}»",
+      "newMessages": {
+        "one": "رسالة جديدة في «{project}»",
+        "two": "رسالتان جديدتان في «{project}»",
+        "few": "{count} رسائل جديدة في «{project}»",
+        "many": "{count} رسالة جديدة في «{project}»",
+        "other": "{count} رسالة جديدة في «{project}»"
+      }
     },
     "headings": {
       "high": "خطورة عالية",
@@ -230,7 +241,9 @@
       "many": "{count} تحتاج انتباهك",
       "other": "{count} تحتاج انتباهك"
     },
-    "dismissLoadFailed": "تعذّر تحميل التنبيهات المراجَعة، لذا تظهر كل التنبيهات الآن."
+    "dismissLoadFailed": "تعذّر تحميل التنبيهات المراجَعة، لذا تظهر كل التنبيهات الآن.",
+    "openInvite": "افتح الدعوة",
+    "openChat": "افتح المحادثة"
   },
   "actions": {
     "noPermission": "لا تملك صلاحية لهذا الإجراء.",
@@ -1139,5 +1152,159 @@
     "install": "ثبّت التطبيق",
     "installed": "ثُبّت التطبيق",
     "iosHint": "على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»."
+  },
+  "sharing": {
+    "shared": "مشترك",
+    "sharedWithMe": "مشاريع مشتركة معي",
+    "owner": "المالك: {name}",
+    "yourRole": "دورك: {role}",
+    "open": "افتح المشروع",
+    "share": "مشاركة",
+    "roles": {
+      "owner": "المالك",
+      "editor": "محرّر",
+      "commenter": "مُعلِّق",
+      "viewer": "مشاهد"
+    },
+    "roleHints": {
+      "editor": "يرى، ويكتب في المحادثة، ويعدّل المهام",
+      "commenter": "يرى، ويكتب في المحادثة، ويرفع ملفات",
+      "viewer": "يرى فقط"
+    },
+    "tabs": {
+      "tasks": "المهام",
+      "chat": "المحادثة",
+      "files": "الملفات",
+      "members": "الأعضاء"
+    },
+    "readOnlyTasks": "عرض فقط: تعديل المهام للمحرّرين.",
+    "members": {
+      "count": {
+        "zero": "لا أعضاء",
+        "one": "عضو واحد",
+        "two": "عضوان",
+        "few": "{count} أعضاء",
+        "many": "{count} عضوًا",
+        "other": "{count} عضو"
+      },
+      "you": "أنت",
+      "formerMember": "عضو سابق",
+      "roleOf": "دور {name}",
+      "remove": "إزالة {name}",
+      "removeConfirm": {
+        "title": "إزالة العضو؟",
+        "message": "سيفقد «{name}» الوصول إلى المشروع ومحادثته وملفاته.",
+        "confirm": "إزالة"
+      },
+      "leave": "مغادرة المشروع",
+      "leaveConfirm": {
+        "title": "مغادرة المشروع؟",
+        "message": "لن ترى «{name}» بعد الآن إلا إذا دعاك المالك من جديد.",
+        "confirm": "مغادرة"
+      },
+      "notShared": "المشروع غير مشترك بعد."
+    },
+    "invite": {
+      "title": "دعوة عضو",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "submit": "دعوة",
+      "pending": "جارٍ الإضافة…",
+      "note": "لا يُرسَل بريد: انسخ رابط الدعوة وأرسله بنفسك.",
+      "pendingTitle": "دعوات معلّقة",
+      "copyLink": "انسخ رابط الدعوة",
+      "cancel": "إلغاء الدعوة",
+      "cancelConfirm": {
+        "title": "إلغاء الدعوة؟",
+        "message": "لن يستطيع {email} الانضمام بهذه الدعوة.",
+        "confirm": "إلغاء الدعوة"
+      }
+    },
+    "invites": {
+      "title": "دعوات بانتظارك",
+      "from": "{name} يدعوك إلى «{project}» بدور {role}",
+      "noName": "دعوة إلى «{project}» بدور {role}",
+      "accept": "قبول",
+      "decline": "رفض",
+      "pageTitle": "دعوة إلى مشروع",
+      "unavailable": "هذه الدعوة غير متاحة لحسابك",
+      "unavailableHint": "قد تكون لبريد آخر، أو قُبلت أو أُلغيت. تأكّد أنك دخلت بالبريد الذي وصلته الدعوة."
+    },
+    "chat": {
+      "placeholder": "اكتب رسالة…",
+      "send": "إرسال",
+      "empty": "لا رسائل بعد",
+      "readOnly": "أنت مشاهد: تقرأ المحادثة فقط.",
+      "delete": "حذف الرسالة",
+      "deleteConfirm": {
+        "title": "حذف الرسالة؟",
+        "message": "ستُحذف الرسالة عند كل الأعضاء.",
+        "confirm": "حذف"
+      },
+      "errors": {
+        "empty": "اكتب رسالة أولًا.",
+        "long": "الرسالة أطول من {max} حرف.",
+        "sendFailed": "تعذّر إرسال الرسالة. حاول مرة أخرى.",
+        "deleteFailed": "تعذّر حذف الرسالة. حاول مرة أخرى."
+      }
+    },
+    "files": {
+      "upload": "ارفع ملفًا",
+      "uploading": "جارٍ الرفع…",
+      "types": "PDF، صور، Word، Excel، PowerPoint، نص",
+      "maxSize": "حتى {size}",
+      "empty": "لا ملفات بعد",
+      "open": "فتح {name}",
+      "download": "تنزيل {name}",
+      "delete": "حذف {name}",
+      "deleteConfirm": {
+        "title": "حذف الملف؟",
+        "message": "سيُحذف «{name}» عند كل الأعضاء.",
+        "confirm": "حذف"
+      },
+      "readOnly": "أنت مشاهد: تنزّل الملفات فقط.",
+      "errors": {
+        "empty": "الملف فارغ.",
+        "tooBig": "الملف أكبر من {size}.",
+        "type": "هذا النوع غير مسموح. المسموح: PDF، صور، Word، Excel، PowerPoint، نص.",
+        "name": "اسم الملف طويل جدًا.",
+        "uploadFailed": "تعذّر رفع الملف. حاول مرة أخرى.",
+        "openFailed": "تعذّر فتح الملف. حاول مرة أخرى.",
+        "deleteFailed": "تعذّر حذف الملف. حاول مرة أخرى."
+      }
+    },
+    "errors": {
+      "not_authenticated": "سجّل الدخول أولًا.",
+      "invite_not_owner": "مالك المشروع وحده يدعو الأعضاء.",
+      "invite_bad_role": "اختر دورًا صحيحًا.",
+      "invite_bad_email": "البريد الإلكتروني غير صالح.",
+      "invite_self": "لا يمكنك دعوة بريدك أنت، فأنت مالك المشروع.",
+      "invite_already_member": "صاحب هذا البريد عضو في المشروع بالفعل.",
+      "invite_already_pending": "توجد دعوة معلّقة لهذا البريد بالفعل.",
+      "invite_limit": "وصلت إلى حد الدعوات المعلّقة (50). ألغِ بعضها أولًا.",
+      "invite_unconfirmed": "أكّد بريدك الإلكتروني أولًا، ثم افتح الدعوة.",
+      "invite_not_found": "هذه الدعوة غير متاحة لحسابك: قد تكون لبريد آخر، أو قُبلت أو أُلغيت.",
+      "task_owner_change": "لا يمكن نقل مهمة من مشروع مشترك إلى مشروع آخر.",
+      "inviteFailed": "تعذّر إضافة الدعوة. حاول مرة أخرى.",
+      "cancelFailed": "تعذّر إلغاء الدعوة. حاول مرة أخرى.",
+      "roleFailed": "تعذّر تغيير الدور. حاول مرة أخرى.",
+      "removeFailed": "تعذّر إزالة العضو. حاول مرة أخرى.",
+      "leaveFailed": "تعذّر مغادرة المشروع. حاول مرة أخرى.",
+      "respondFailed": "تعذّر الرد على الدعوة. حاول مرة أخرى.",
+      "copyFailed": "تعذّر نسخ الرابط."
+    },
+    "toasts": {
+      "invited": "أُضيفت دعوة {email}",
+      "linkCopied": "نُسخ رابط الدعوة",
+      "inviteCanceled": "أُلغيت الدعوة",
+      "roleChanged": "دور {name} الآن: {role}",
+      "removed": "أُزيل العضو",
+      "left": "غادرت المشروع",
+      "accepted": "انضممت إلى «{project}»",
+      "declined": "رُفضت الدعوة",
+      "uploaded": "رُفع الملف",
+      "fileDeleted": "حُذف الملف",
+      "messageDeleted": "حُذفت الرسالة"
+    }
   }
 }

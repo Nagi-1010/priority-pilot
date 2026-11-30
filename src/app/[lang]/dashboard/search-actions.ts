@@ -14,9 +14,12 @@ const EMPTY: SearchResults = { tasks: [], projects: [] };
 /** `%` and `_` are wildcards in ILIKE: search for them literally. */
 const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-/** Top-bar search: tasks (by title) and projects (by name) as the user types. RLS keeps it to their rows. */
+/**
+ * Top-bar search as the user types: their own tasks (by title, they open in «كل المهام») and every
+ * project they can see by name, shared ones included (they open on the project page).
+ */
 export async function searchAction(query: string): Promise<SearchResults> {
-  await getCurrentUser();
+  const user = await getCurrentUser();
   const q = String(query ?? "").trim().slice(0, 80);
   if (q.length < 2) return EMPTY;
 
@@ -26,6 +29,7 @@ export async function searchAction(query: string): Promise<SearchResults> {
     supabase
       .from("tasks")
       .select("id, title, status, projects(name)")
+      .eq("owner_id", user.id)
       .ilike("title", pattern)
       .order("status", { ascending: true })
       .limit(LIMIT),

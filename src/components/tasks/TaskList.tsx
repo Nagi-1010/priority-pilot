@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { PriorityBadge } from "@/components/ui/PriorityBadge";
 import { relativeDueLabel } from "@/lib/dashboard/dates";
 import type { ScoredTaskDetail, TaskFormOptions } from "@/lib/tasks/queries";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StatusSelect, TaskRowButtons } from "./TaskActions";
 
 type TaskListProps = {
@@ -12,12 +13,14 @@ type TaskListProps = {
   today: string;
   projectNames: Map<string, string>;
   options: TaskFormOptions;
+  /** Viewers and commenters of a shared project: no edit, delete or status change. */
+  readOnly?: boolean;
 };
 
 const COLS = "lg:grid lg:grid-cols-[minmax(0,1fr)_10rem_9rem_8.5rem_8.5rem_5rem] lg:items-center lg:gap-4";
 
 /** «كل المهام»: a table on large screens, stacked cards on small ones. */
-export async function TaskList({ tasks, today, projectNames, options }: TaskListProps) {
+export async function TaskList({ tasks, today, projectNames, options, readOnly = false }: TaskListProps) {
   const t = await getT();
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
@@ -40,6 +43,7 @@ export async function TaskList({ tasks, today, projectNames, options }: TaskList
             today={today}
             projectName={task.project_id ? projectNames.get(task.project_id) : undefined}
             options={options}
+            readOnly={readOnly}
           />
         ))}
       </ul>
@@ -52,11 +56,13 @@ async function TaskListRow({
   today,
   projectName,
   options,
+  readOnly,
 }: {
   task: ScoredTaskDetail;
   today: string;
   projectName?: string;
   options: TaskFormOptions;
+  readOnly: boolean;
 }) {
   const t = await getT();
   const done = task.status === "done";
@@ -89,9 +95,11 @@ async function TaskListRow({
             </div>
           )}
         </div>
-        <div className="lg:hidden">
-          <TaskRowButtons task={task} options={options} />
-        </div>
+        {!readOnly && (
+          <div className="lg:hidden">
+            <TaskRowButtons task={task} options={options} />
+          </div>
+        )}
       </div>
 
       {/* Project */}
@@ -135,12 +143,14 @@ async function TaskListRow({
 
       {/* Status */}
       <div className="mt-3 lg:mt-0">
-        <StatusSelect key={task.status} task={task} />
+        {readOnly ? (
+          <StatusBadge status={task.status} overdue={overdue} />
+        ) : (
+          <StatusSelect key={task.status} task={task} />
+        )}
       </div>
 
-      <div className="hidden justify-end lg:flex">
-        <TaskRowButtons task={task} options={options} />
-      </div>
+      <div className="hidden justify-end lg:flex">{!readOnly && <TaskRowButtons task={task} options={options} />}</div>
     </li>
   );
 }

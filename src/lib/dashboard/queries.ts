@@ -9,16 +9,21 @@ const TASK_COLUMNS =
   "id, title, impact, effort, status, due_date, project_id, assignee_name, blocks_others, updated_at, priority_score, ai_reason";
 
 /**
- * Everything the dashboard needs, in two queries. RLS limits both to the
- * signed-in user's rows. Reads cookies → render inside <Suspense>.
+ * Everything the dashboard needs. Only the user's OWN projects and tasks: RLS also lets members read
+ * projects shared with them (08.3), but those live on the project page and «مشاريع مشتركة معي»,
+ * not in the personal dashboard, alerts, priorities or reports. Reads cookies → inside <Suspense>.
  */
 export const getDashboardData = cache(async () => {
   const user = await getCurrentUser(); // also awaits connection() and redirects when signed out
   const supabase = await createClient();
 
   const [tasksRes, projectsRes, depsRes] = await Promise.all([
-    supabase.from("tasks").select(TASK_COLUMNS).order("due_date", { ascending: true, nullsFirst: false }),
-    supabase.from("projects").select("id, name, goal, delivery_date").order("created_at", { ascending: true }),
+    supabase.from("tasks").select(TASK_COLUMNS).eq("owner_id", user.id).order("due_date", { ascending: true, nullsFirst: false }),
+    supabase
+      .from("projects")
+      .select("id, name, goal, delivery_date")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: true }),
     supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
   ]);
 

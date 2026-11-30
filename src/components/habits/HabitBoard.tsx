@@ -90,7 +90,7 @@ export function HabitBoard({ habits, logs, today }: { habits: Habit[]; logs: Hab
             />
             <KpiCard
               label={t(offset === 0 ? "habits.kpi.weekRate" : "habits.kpi.weekRateOf")}
-              value={`${overall.percent}%`}
+              value={`\u2066${overall.percent}%\u2069`}
               icon={Target}
               tone="brand"
               footer={<ProgressBar value={overall.percent} label={t("habits.kpi.weekRate")} />}
@@ -222,7 +222,7 @@ export function HabitBoard({ habits, logs, today }: { habits: Habit[]; logs: Hab
                         <td className="px-4 py-2.5">
                           <div className="ms-auto flex w-24 items-center justify-end gap-2">
                             <ProgressBar value={r.percent} tone={r.percent >= 80 ? "success" : "brand"} className="flex-1" />
-                            <span className="tabular w-9 text-end text-xs font-medium text-ink">{r.percent}%</span>
+                            <span dir="ltr" className="tabular w-9 text-end text-xs font-medium text-ink">{r.percent}%</span>
                           </div>
                         </td>
                       </tr>

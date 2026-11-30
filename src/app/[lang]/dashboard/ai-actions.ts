@@ -29,12 +29,15 @@ type TaskRow = ConflictTask & { description: string | null; assignee_name: strin
 /** "" = all projects, "none" = tasks without a project, otherwise a project id. */
 const isProjectFilter = (v: string) => v === "" || v === "none" || isUuid(v);
 
+/** The user's own tasks (shared projects are not part of their AI insight). */
 async function loadTasks() {
+  const user = await getCurrentUser();
   const supabase = await createClient();
   const [tasksRes, depsRes] = await Promise.all([
     supabase
       .from("tasks")
-      .select("id, title, description, assignee_name, project_id, impact, effort, due_date, status, blocks_others"),
+      .select("id, title, description, assignee_name, project_id, impact, effort, due_date, status, blocks_others")
+      .eq("owner_id", user.id),
     supabase.from("task_dependencies").select("task_id, depends_on_task_id"),
   ]);
   if (tasksRes.error || depsRes.error) {

@@ -128,7 +128,7 @@ async function ReportContent({ searchParams }: Pick<Props, "searchParams">) {
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="font-medium text-ink">{completion}</span>
-            <span className="tabular font-semibold text-ink">{r.dueThisWeek.percent}%</span>
+            <span dir="ltr" className="tabular font-semibold text-ink">{r.dueThisWeek.percent}%</span>
           </div>
           <ProgressBar value={r.dueThisWeek.percent} tone="success" label={completion} className="mt-3" />
           <p className="tabular mt-2 text-xs text-ink-subtle">
