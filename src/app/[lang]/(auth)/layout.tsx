@@ -40,7 +40,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       </div>
 
       {/* Brand panel (left in RTL) */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 dark:via-brand-600 dark:to-violet-600 text-on-brand lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
+      <aside className="relative hidden overflow-clip bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 dark:via-brand-600 dark:to-violet-600 text-on-brand lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <div aria-hidden="true" className="pointer-events-none absolute -top-40 -start-40 size-[32rem] rounded-full border border-on-brand/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -top-20 -start-20 size-80 rounded-full border border-on-brand/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -end-20 size-96 rounded-full bg-violet-500/30 blur-3xl" />

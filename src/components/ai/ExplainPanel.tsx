@@ -80,7 +80,7 @@ export function ExplainPanel({ taskId, savedReason, savedScore, currentScore, to
             {t("ai.explanation")}
             {stale && <span className={s.stale}>· {t("ai.stale")}</span>}
           </p>
-          <p className={`mt-1.5 text-sm leading-6 ${s.text}`}>{reason}</p>
+          <p dir="auto" className={`auto-dir mt-1.5 text-sm leading-6 ${s.text}`}>{reason}</p>
         </div>
       )}
 

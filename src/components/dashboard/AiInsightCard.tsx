@@ -18,7 +18,7 @@ export async function AiInsightCard({ enabled, conflictsCount, highConflicts }: 
       href="/dashboard/ai"
       className="group lift block h-full rounded-xl bg-gradient-to-br from-brand-300 via-violet-500 to-brand-500 p-px shadow-card outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
     >
-      <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(0.75rem-1px)] bg-surface p-5 sm:p-6">
+      <div className="relative flex h-full flex-col overflow-clip rounded-[calc(0.75rem-1px)] bg-surface p-5 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -start-16 size-40 rounded-full bg-brand-100/70 blur-3xl" />
         <div className="relative flex items-center justify-between gap-3">
           <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-violet-600 text-on-brand shadow-brand">

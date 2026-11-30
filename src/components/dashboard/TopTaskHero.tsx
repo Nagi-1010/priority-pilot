@@ -37,7 +37,7 @@ export async function TopTaskHero({ task, projectName, today }: TopTaskHeroProps
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative h-full overflow-hidden rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-on-brand shadow-card sm:p-7 dark:via-brand-600 dark:to-violet-600"
+      className="relative h-full overflow-clip rounded-xl bg-gradient-to-bl from-brand-600 via-brand-700 to-brand-900 p-6 text-on-brand shadow-card sm:p-7 dark:via-brand-600 dark:to-violet-600"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -end-16 size-72 rounded-full border border-on-brand/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-violet-500/30 blur-3xl" />
