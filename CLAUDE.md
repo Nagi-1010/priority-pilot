@@ -214,5 +214,6 @@ SQL, tested), reads in `lib/sharing/queries.ts`, actions in `dashboard/projects/
 `supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`nagi.ai2025+sara@gmail.com`);
 «كامل سالم» accepts no invite before the merge.
 
-**Session 08.4 — launch** (plan §4): full check on the preview, update demo script + reset SQL + docs, merge `v2` →
-`main` only after explicit approval, check the live site, remind the user of the remaining non-code tasks.
+**Session 08.4 — launch ✅** (plan §4, «حالة 08.4»): `v2` merged into `main` (tags `v1.0` = old main, `v2.0`), production
+https://priority-pilot-drab.vercel.app runs v2; preview https://priority-pilot-git-v2-nagi-1010.vercel.app stays (judges' link):
+keep `v2` equal to `main` (commit on main, then fast-forward v2). Still v1: `docs/demo-script.md`. Deferred: closed-app push.
