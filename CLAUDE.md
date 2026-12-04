@@ -100,7 +100,7 @@ supabase/migrations/        # schema + RLS; …profile_preferences ✅, …todos
 supabase/scripts/           # one-off data fixes (seed_demo_mohammed.sql, reset_demo_dates.sql, …)
 docs/v2-plan.md             # the v2 plan (sessions 08.1–08.4) — read it first
 docs/demo-script.md         # live demo script (Arabic) + pre-demo checklist (still v1: update in 08.4)
-claude/priority-pilot-handoff.md   # short handoff for the user (links, accounts, status)
+claude/priority-pilot-handoff.md   # short handoff for the user (local only, git-ignored)
 ```
 
 ## Conventions
@@ -157,7 +157,7 @@ claude/priority-pilot-handoff.md   # short handoff for the user (links, accounts
 - **Database:** schema changes go in a **new** migration (`supabase/migrations/YYYYMMDDHHMMSS_name.sql`), never edit an
   applied one. **v2 shares the live database: migrations must be additive only** (no DROP/RENAME/type change; RLS may
   widen, never narrow). The user runs SQL himself; any SQL with DELETE is shown to him first.
-- **Persona:** demo user **محمد عبدالله**. Never touch the account «كامل سالم».
+- **Persona:** demo user **محمد عبدالله**. Never touch any other real user account.
 - **Keep it simple:** no new libraries without a clear reason. Small, well-named files.
 
 ## Data model (summary)
@@ -211,8 +211,7 @@ SQL, tested), reads in `lib/sharing/queries.ts`, actions in `dashboard/projects/
 `components/sharing/`. Project page `/dashboard/projects/view?project=&tab=`, invite link `/dashboard/projects/invite?invite=`
 (proxy keeps the page in the `after_login` cookie). No real email: «انسخ رابط الدعوة». **Personal pages read own rows only
 (`.eq("owner_id", user.id)`)**: shared projects live on the project page and «مشاريع مشتركة معي». DB check:
-`supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`sara@example.com`);
-«كامل سالم» accepts no invite before the merge.
+`supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`sara@example.com`).
 
 **Session 08.4 — launch ✅** (plan §4, «حالة 08.4»): `v2` merged into `main` (tags `v1.0` = old main, `v2.0`), production
 https://priority-pilot-drab.vercel.app runs v2; preview https://priority-pilot-git-v2-nagi-1010.vercel.app stays (judges' link):

@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local handoff notes (not published)
+/claude/priority-pilot-handoff.md
