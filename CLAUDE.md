@@ -211,7 +211,7 @@ SQL, tested), reads in `lib/sharing/queries.ts`, actions in `dashboard/projects/
 `components/sharing/`. Project page `/dashboard/projects/view?project=&tab=`, invite link `/dashboard/projects/invite?invite=`
 (proxy keeps the page in the `after_login` cookie). No real email: «انسخ رابط الدعوة». **Personal pages read own rows only
 (`.eq("owner_id", user.id)`)**: shared projects live on the project page and «مشاريع مشتركة معي». DB check:
-`supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`nagi.ai2025+sara@gmail.com`);
+`supabase/scripts/check_sharing_rls.sql` (rolls back every write). Test account «Sarah» (`sara@example.com`);
 «كامل سالم» accepts no invite before the merge.
 
 **Session 08.4 — launch ✅** (plan §4, «حالة 08.4»): `v2` merged into `main` (tags `v1.0` = old main, `v2.0`), production

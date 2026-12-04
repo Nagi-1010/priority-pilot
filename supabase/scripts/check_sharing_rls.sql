@@ -12,7 +12,7 @@
 -- Edit the two values below, then run the whole file in the Supabase SQL Editor.
 -- ============================================================================
 
-select set_config('check.member_email', 'nagi.ai2025+sara@gmail.com', false);
+select set_config('check.member_email', 'sara@example.com', false);
 select set_config('check.project_name', 'تجربة المشاركة (مؤقت)', false);
 
 drop table if exists pg_temp.sharing_check;
